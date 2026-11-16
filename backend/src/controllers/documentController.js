@@ -2,6 +2,7 @@
 const { getIp } = require('../utils/request');
 const docService = require('../services/documentService');
 const documentStorage = require('../services/documentStorageService');
+const { DocumentCopy } = require('../models');
 const audit = require('../services/auditService');
 const notificationService = require('../services/notificationService');
 const usersService = require('../services/usersService');
@@ -105,6 +106,16 @@ async function download(req, res, next) {
     // Sin huella ni archivo: ese formato nunca existió para este documento
     if (!doc[`${format}_sha256`]) {
       return res.status(404).json({ error: true, message: 'Archivo no disponible' });
+    }
+    // Archivado: ya no está en línea, sí en el equipo y el disco externo de la JAL
+    const archived = await DocumentCopy.findOne({ where: { document_id: doc.id, format, destination: 'drive', retire_reason: 'archivo_historico' } });
+    if (archived) {
+      const local = await DocumentCopy.findOne({ where: { document_id: doc.id, format, destination: 'local', status: 'verificado' } });
+      return res.status(503).json({
+        error: true,
+        code: 'FILE_ARCHIVED',
+        message: `El archivo ${format.toUpperCase()} está archivado en el equipo de la JAL${local?.remote_ref ? ` (${local.remote_ref})` : ''}. Pídale al administrador que lo reponga; no hay descarga inmediata.`,
+      });
     }
     // Hay registro pero ninguna copia verificada a mano: no se entrega nada dudoso.
     return res.status(503).json({

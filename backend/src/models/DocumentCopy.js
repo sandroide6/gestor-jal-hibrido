@@ -1,7 +1,8 @@
 'use strict';
 const { DataTypes } = require('sequelize');
 
-// Una copia de un formato (docx|pdf) de un documento en un destino (storage|drive|local).
+// Una copia de un formato (docx|pdf) de un documento en un destino (storage|drive|local|externo).
+// status: pendiente | verificado | atencion | retirando | retirado
 module.exports = (sequelize) =>
   sequelize.define('DocumentCopy', {
     id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
@@ -17,4 +18,7 @@ module.exports = (sequelize) =>
     remote_ref: { type: DataTypes.STRING(500) },
     verified_at: { type: DataTypes.DATE },
     release_db: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    medio: { type: DataTypes.STRING(64) },
+    retired_at: { type: DataTypes.DATE },
+    retire_reason: { type: DataTypes.STRING(40) },
   }, { tableName: 'document_copies', underscored: true });

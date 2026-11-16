@@ -2,8 +2,7 @@
 set -e
 
 # Arranca Tailscale antes que Node. Desde que la base de datos vive en Supabase (no en
-# el PC local), esto ya solo hace falta para Ollama/chat IA y para el receptor local de
-# documentos (recibir_documentos.bat) — DATABASE_URL se conecta directo a Supabase, sin
+# el PC local), esto ya solo hace falta para Ollama/chat IA — DATABASE_URL se conecta directo a Supabase, sin
 # pasar por el tailnet. Si no usas ninguna de las dos cosas, TS_AUTHKEY puede quedar
 # vacío y este bloque entero se salta sin afectar la BD.
 TAILSCALE_SOCKET=/tmp/tailscaled.sock

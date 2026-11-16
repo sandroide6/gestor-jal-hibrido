@@ -71,8 +71,6 @@ services:
         sync: false
       - key: STORAGE_BUCKET
         value: documentos-temporales
-      - key: LOCAL_AGENT_TOKEN
-        sync: false
 
       # ── Almacenamiento — caché local no persistente en free tier ───
       - key: STORAGE_PATH

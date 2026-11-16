@@ -201,6 +201,26 @@ async function verifyDocumentFile(jalId, fileId, sha256, size) {
   }
 }
 
+// Manda un archivo de documento a la papelera de Drive (recuperable 30 días; el espacio
+// se libera cuando Google lo borra al día 30). Nunca se vacía la papelera de la cuenta.
+async function trashDocumentFile(jalId, fileId) {
+  const { drive } = await getDriveForJal(jalId);
+  try {
+    await drive.files.update({ fileId, requestBody: { trashed: true } });
+  } catch (err) {
+    if (Number(err.code || err.status) !== 404) throw err; // ya no estaba: nada que hacer
+  }
+}
+
+// Capacidad de la cuenta (bytes). `limit` falta si es ilimitada. null si no se puede leer.
+async function getQuota(jalId) {
+  const { drive } = await getDriveForJal(jalId);
+  const { data } = await drive.about.get({ fields: 'storageQuota' });
+  const q = data.storageQuota || {};
+  const n = (v) => (v == null ? null : Number(v));
+  return { limit: n(q.limit), usage: n(q.usage), usageInDrive: n(q.usageInDrive), usageInDriveTrash: n(q.usageInDriveTrash) };
+}
+
 // Escribe data/documentos.json (sin el binario) y archivos/<id>.docx|pdf. El binario
 // sale del disco si existe y, si no, de la copia en BD (file_docx/file_pdf) — en Render
 // el disco no persiste y antes el zip quedaba sin archivos, mientras el JSON cargaba
@@ -488,4 +508,4 @@ async function checkAutoBackups() {
   }
 }
 
-module.exports = { addDocumentsToZip, addDocTypesToZip, getAuthUrl, exchangeCode, getUserEmail, runBackup, checkAutoBackups, calcNextBackup, listLocalBackups, isLocalBackupOf, getLocalBackupsPath, decryptTokens, getDriveForJal, storeDocumentFile, downloadDocumentFile, verifyDocumentFile };
+module.exports = { addDocumentsToZip, addDocTypesToZip, getAuthUrl, exchangeCode, getUserEmail, runBackup, checkAutoBackups, calcNextBackup, listLocalBackups, isLocalBackupOf, getLocalBackupsPath, decryptTokens, getDriveForJal, storeDocumentFile, downloadDocumentFile, verifyDocumentFile, trashDocumentFile, getQuota };
