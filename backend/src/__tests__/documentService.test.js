@@ -12,6 +12,7 @@ const models           = require('../models');
 const docGenerator     = require('../services/documentGeneratorService');
 const audit            = require('../services/auditService');
 const radicadoService  = require('../services/radicadoService');
+const documentStorage  = require('../services/documentStorageService');
 const { createDocument } = require('../services/documentService');
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -67,6 +68,11 @@ beforeEach(() => {
   vi.spyOn(docGenerator,    'generateDocx');
   vi.spyOn(docGenerator,    'generatePdfFor');
   vi.spyOn(audit,           'log');
+  // Las copias (Storage/Drive/local) tienen sus propias pruebas: aquí solo se comprueba
+  // que createDocument las registra.
+  vi.spyOn(documentStorage, 'assertCanAccept').mockResolvedValue(undefined);
+  vi.spyOn(documentStorage, 'registerFiles').mockResolvedValue(undefined);
+  vi.spyOn(documentStorage, 'runOnce').mockResolvedValue(undefined);
   // assignNumeroRadicado hace un INSERT real (ON CONFLICT) contra `radicado_counters` —
   // se mockea para que este test siga siendo un test unitario de createDocument y no
   // dependa de una BD real ni de que 'jal-1' exista como fila válida (violaría la FK).
@@ -339,6 +345,9 @@ describe('createDocument — PT-09', () => {
     expect(models.Document.create).toHaveBeenCalledOnce();
     expect(models.Document.create.mock.calls[0][0]).toMatchObject({ file_pdf: null, file_path_pdf: null });
     expect(result.doc.update).not.toHaveBeenCalled();
+    // El DOCX queda registrado para sus copias; el PDF no (nunca se emitió)
+    expect(documentStorage.registerFiles).toHaveBeenCalledOnce();
+    expect(documentStorage.registerFiles.mock.calls[0][1]).toEqual({ docx: expect.any(Buffer) });
     expect(audit.log).toHaveBeenCalledOnce();
   });
 

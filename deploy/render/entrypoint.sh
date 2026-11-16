@@ -40,13 +40,6 @@ else
     PROXY_LOCAL_PORT=11434 PROXY_TARGET_PORT=11434 PROXY_SOCKS_PORT="$SOCKS_PORT" \
       node /app/tailscale-db-proxy.js &
   fi
-
-  # Forwarder local para el receptor de documentos (recibir_documentos.bat, puerto 4001
-  # por defecto). LOCAL_DOC_RECEIVER_URL debe apuntar a http://127.0.0.1:4001.
-  if [ -n "$PROXY_TARGET_HOST" ] && [ -n "$LOCAL_DOC_RECEIVER_URL" ]; then
-    PROXY_LOCAL_PORT=4001 PROXY_TARGET_PORT=4001 PROXY_SOCKS_PORT="$SOCKS_PORT" \
-      node /app/tailscale-db-proxy.js &
-  fi
 fi
 
 # Migraciones al desplegar (auditoría 2026-11-05, P2-5). Render Free no tiene

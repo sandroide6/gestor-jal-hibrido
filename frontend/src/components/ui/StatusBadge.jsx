@@ -30,3 +30,34 @@ DocumentStatus.propTypes = {
   syncStatus: PropTypes.string,
   reviewed: PropTypes.bool,
 };
+
+// Dónde está el archivo (almacenamiento) y si ya hay respaldo en el equipo de la JAL,
+// por separado: un documento puede estar guardado en Drive y aún sin respaldo local.
+const STORAGE_LABEL = {
+  guardando: ['info', 'Guardando archivo'],
+  temporal: ['warning', 'Guardado temporal'],
+  guardado: ['success', 'Guardado en Drive'],
+  base_de_datos: ['neutral', 'Guardado en el sistema'],
+  atencion: ['danger', 'Archivo: requiere atención'],
+};
+const BACKUP_LABEL = {
+  pendiente: ['warning', 'Respaldo local pendiente'],
+  respaldado: ['success', 'Respaldado en el equipo'],
+  atencion: ['danger', 'Respaldo: requiere atención'],
+};
+
+export function CopyStatus({ estado }) {
+  if (!estado) return null;
+  const a = STORAGE_LABEL[estado.almacenamiento];
+  const r = BACKUP_LABEL[estado.respaldo];
+  return (
+    <>
+      {a && <StatusBadge tone={a[0]}>{a[1]}</StatusBadge>}
+      {r && <StatusBadge tone={r[0]}>{r[1]}</StatusBadge>}
+    </>
+  );
+}
+
+CopyStatus.propTypes = {
+  estado: PropTypes.shape({ almacenamiento: PropTypes.string, respaldo: PropTypes.string }),
+};

@@ -75,6 +75,11 @@ module.exports = (sequelize) =>
         type: DataTypes.BLOB('long'),
         allowNull: true,
       },
+      // Huella y tamaño de la versión emitida: toda copia se verifica contra ellos
+      docx_sha256: { type: DataTypes.STRING(64), allowNull: true },
+      docx_size: { type: DataTypes.INTEGER, allowNull: true },
+      pdf_sha256: { type: DataTypes.STRING(64), allowNull: true },
+      pdf_size: { type: DataTypes.INTEGER, allowNull: true },
       sync_status: {
         type: DataTypes.ENUM(...SYNC_STATUSES),
         defaultValue: 'synced',

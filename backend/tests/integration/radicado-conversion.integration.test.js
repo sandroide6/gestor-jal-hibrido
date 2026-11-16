@@ -96,12 +96,26 @@ describe('Radicado y conversión a PDF (integración, base real)', () => {
   it('si el PDF falta (conversión fallida), la descarga lo genera desde el DOCX', async () => {
     const res = await crear(h.uniq());
     const id = res.body.id ?? res.body.document?.id;
-    await Document.update({ file_pdf: null, file_path_pdf: null }, { where: { id } });
+    // Conversión fallida = el PDF nunca se emitió (sin huella)
+    await Document.update({ file_pdf: null, file_path_pdf: null, pdf_sha256: null, pdf_size: null }, { where: { id } });
 
     const dl = await request(app).get(`/v1/documents/${id}/download?format=pdf`).set('Cookie', session.cookie);
     expect(dl.status).toBe(200);
     expect(dl.headers['content-type']).toContain('application/pdf');
     const doc = await Document.findByPk(id);
     expect(doc.file_pdf.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(doc.pdf_sha256).toMatch(/^[0-9a-f]{64}$/);
+  }, 60000);
+
+  it('si el PDF ya emitido no tiene ninguna copia verificada, NO se regenera (503)', async () => {
+    const res = await crear(h.uniq());
+    const id = res.body.id ?? res.body.document?.id;
+    await Document.update({ file_pdf: null, file_path_pdf: null }, { where: { id } });
+
+    const dl = await request(app).get(`/v1/documents/${id}/download?format=pdf`).set('Cookie', session.cookie);
+    expect(dl.status).toBe(503);
+    expect(dl.body.code).toBe('FILE_UNAVAILABLE');
+    const doc = await Document.findByPk(id);
+    expect(doc.file_pdf).toBeNull();
   }, 60000);
 });

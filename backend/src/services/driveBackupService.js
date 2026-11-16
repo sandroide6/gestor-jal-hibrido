@@ -114,9 +114,7 @@ async function getOrCreateSubfolder(drive, parentId, name) {
   return folder.data.id;
 }
 
-// Crea (o reutiliza) una cadena de subcarpetas anidadas, una llamada por nivel — mismo
-// patrón tipo/fecha/beneficiario que scripts/local_doc_receiver.js usa en el PC local,
-// para que ambos destinos queden organizados igual.
+// Crea (o reutiliza) una cadena de subcarpetas anidadas, una llamada por nivel.
 async function getOrCreateNestedFolder(drive, rootId, segments) {
   let parentId = rootId;
   for (const segment of segments) {
@@ -130,94 +128,76 @@ function safeSegment(value, fallback) {
   return s.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 80) || fallback;
 }
 
-// Sube el DOCX/PDF de un documento recién generado a Drive, en una subcarpeta separada
-// de los backups periódicos. Deliberadamente silencioso si Drive no está conectado (es
-// el caso normal para JALs que no configuraron esta función) y no relanza errores — no
-// debe tumbar ni retrasar la respuesta de "documento creado" al usuario; se llama
-// fire-and-forget desde documentService.js después de que la transacción ya confirmó.
-async function uploadGeneratedDocument(jalId, doc, docxBuffer, pdfBuffer) {
+// ── Archivos de documentos (almacenamiento principal) ────
+// Los usa documentStorageService, que lleva la cola, los reintentos y los estados.
+// Estas funciones lanzan los errores de Google tal cual (con `kind` cuando Drive no está
+// conectado) para que la cola los clasifique; nunca los silencian.
+
+async function getDriveForJal(jalId) {
   const jal = await Jal.findByPk(jalId);
   const cfg = jal?.config?.drive_backup || {};
   const tokens = decryptTokens(cfg.tokens);
-  if (!tokens) return;
-
-  try {
-    const client = await getAuthedClient(tokens);
-    const drive  = getGoogle().drive({ version: 'v3', auth: client });
-
-    const rootFolderId = cfg.folder_id || await getOrCreateFolder(drive);
-    const docsFolderId = cfg.docs_folder_id || await getOrCreateSubfolder(drive, rootFolderId, DOCS_FOLDER_NAME);
-
-    if (!cfg.folder_id || !cfg.docs_folder_id) {
-      const fresh = await Jal.findByPk(jalId);
-      await Jal.update({
-        config: {
-          ...fresh.config,
-          drive_backup: { ...(fresh.config?.drive_backup || {}), folder_id: rootFolderId, docs_folder_id: docsFolderId },
-        },
-      }, { where: { id: jalId } });
-    }
-
-    // Misma estructura tipo/fecha/beneficiario que scripts/local_doc_receiver.js —
-    // decisión explícita del usuario para que Drive y el PC local queden organizados
-    // igual.
-    const dateFolder = new Date().toISOString().slice(0, 10);
-    const targetFolderId = await getOrCreateNestedFolder(drive, docsFolderId, [
-      safeSegment(doc.doc_type_name, 'documento'),
-      dateFolder,
-      safeSegment(doc.beneficiary_id, 'sin_id'),
-    ]);
-
-    const baseName = doc.numero_radicado || doc.id;
-    const uploads = {};
-
-    if (docxBuffer) {
-      const stream = new Readable(); stream.push(docxBuffer); stream.push(null);
-      uploads.docx = drive.files.create({
-        requestBody: { name: `${baseName}.docx`, parents: [targetFolderId] },
-        media: { mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', body: stream },
-        fields: 'id',
-      });
-    }
-    if (pdfBuffer) {
-      const stream = new Readable(); stream.push(pdfBuffer); stream.push(null);
-      uploads.pdf = drive.files.create({
-        requestBody: { name: `${baseName}.pdf`, parents: [targetFolderId] },
-        media: { mimeType: 'application/pdf', body: stream },
-        fields: 'id',
-      });
-    }
-
-    const [docxRes, pdfRes] = await Promise.all([uploads.docx, uploads.pdf]);
-    logger.info('Documento subido a Google Drive', { jalId, documentId: doc.id });
-    return { docxFileId: docxRes?.data?.id || null, pdfFileId: pdfRes?.data?.id || null };
-  } catch (err) {
-    logger.error('uploadGeneratedDocument: fallo subiendo documento a Drive', {
-      jalId, documentId: doc.id, error: err.message,
-    });
-    return null;
-  }
+  if (!tokens) throw Object.assign(new Error('Google Drive no está conectado'), { kind: 'no_conectado' });
+  const client = await getAuthedClient(tokens);
+  return { drive: getGoogle().drive({ version: 'v3', auth: client }), cfg };
 }
 
-// Borra (best-effort) los archivos de Drive asociados a un documento — llamado desde
-// documentService.deleteDocument() cuando el usuario borra un documento en la app, para
-// que el borrado se propague a la copia en Drive. Si Drive no está conectado, el archivo
-// ya no existe ahí, o falla la llamada, no relanza — el borrado del documento en la app
-// no debe fallar por un problema de Drive.
-async function deleteDriveFiles(jalId, driveFileIds = []) {
-  const ids = driveFileIds.filter(Boolean);
-  if (!ids.length) return;
+const FILE_FIELDS = 'id, size, sha256Checksum, md5Checksum, trashed';
 
-  const jal = await Jal.findByPk(jalId);
-  const tokens = decryptTokens(jal?.config?.drive_backup?.tokens);
-  if (!tokens) return;
+function matches(file, bytes, sha256) {
+  if (!file || file.trashed || Number(file.size) !== bytes.length) return false;
+  if (file.sha256Checksum) return file.sha256Checksum === sha256;
+  return file.md5Checksum === require('crypto').createHash('md5').update(bytes).digest('hex');
+}
 
+// Sube un archivo y lo verifica con la huella que calcula Drive. Idempotente: busca
+// primero por appProperties (documento + formato), así un reintento tras un tiempo
+// agotado que en realidad sí subió el archivo no crea un duplicado.
+async function storeDocumentFile(jalId, { documentId, format, sha256, bytes, mimeType, name, folder }) {
+  const { drive, cfg } = await getDriveForJal(jalId);
+  const found = await drive.files.list({
+    q: `appProperties has { key='doc' and value='${documentId}' } and appProperties has { key='fmt' and value='${format}' } and trashed=false`,
+    fields: `files(${FILE_FIELDS})`,
+  });
+  const existing = (found.data.files || []).find((f) => matches(f, bytes, sha256));
+  if (existing) return existing.id;
+
+  const rootFolderId = cfg.folder_id || await getOrCreateFolder(drive);
+  const docsFolderId = cfg.docs_folder_id || await getOrCreateSubfolder(drive, rootFolderId, DOCS_FOLDER_NAME);
+  if (!cfg.folder_id || !cfg.docs_folder_id) {
+    const fresh = await Jal.findByPk(jalId);
+    await Jal.update({
+      config: { ...fresh.config, drive_backup: { ...(fresh.config?.drive_backup || {}), folder_id: rootFolderId, docs_folder_id: docsFolderId } },
+    }, { where: { id: jalId } });
+  }
+  const parent = await getOrCreateNestedFolder(drive, docsFolderId, folder.map((f) => safeSegment(f, 'documento')));
+  const created = await drive.files.create({
+    requestBody: { name, parents: [parent], appProperties: { doc: documentId, fmt: format, sha256 } },
+    media: { mimeType, body: Readable.from([bytes]) },
+    fields: FILE_FIELDS,
+  });
+  if (!matches(created.data, bytes, sha256)) {
+    throw Object.assign(new Error('Drive devolvió una huella distinta'), { kind: 'corrupto' });
+  }
+  return created.data.id;
+}
+
+async function downloadDocumentFile(jalId, fileId) {
+  const { drive } = await getDriveForJal(jalId);
+  const res = await drive.files.get({ fileId, alt: 'media' }, { responseType: 'arraybuffer' });
+  return Buffer.from(res.data);
+}
+
+// true si el archivo sigue en Drive, fuera de la papelera, con ese tamaño y esa huella
+async function verifyDocumentFile(jalId, fileId, sha256, size) {
+  const { drive } = await getDriveForJal(jalId);
   try {
-    const client = await getAuthedClient(tokens);
-    const drive  = getGoogle().drive({ version: 'v3', auth: client });
-    await Promise.all(ids.map((id) => drive.files.delete({ fileId: id }).catch(() => {})));
+    const { data } = await drive.files.get({ fileId, fields: FILE_FIELDS });
+    if (data.trashed || Number(data.size) !== Number(size)) return false;
+    return data.sha256Checksum ? data.sha256Checksum === sha256 : true;
   } catch (err) {
-    logger.error('deleteDriveFiles: fallo borrando archivos de Drive', { jalId, error: err.message });
+    if (Number(err.code || err.status) === 404) return false;
+    throw err;
   }
 }
 
@@ -508,4 +488,4 @@ async function checkAutoBackups() {
   }
 }
 
-module.exports = { addDocumentsToZip, addDocTypesToZip, getAuthUrl, exchangeCode, getUserEmail, runBackup, checkAutoBackups, calcNextBackup, listLocalBackups, isLocalBackupOf, getLocalBackupsPath, decryptTokens, uploadGeneratedDocument, deleteDriveFiles };
+module.exports = { addDocumentsToZip, addDocTypesToZip, getAuthUrl, exchangeCode, getUserEmail, runBackup, checkAutoBackups, calcNextBackup, listLocalBackups, isLocalBackupOf, getLocalBackupsPath, decryptTokens, getDriveForJal, storeDocumentFile, downloadDocumentFile, verifyDocumentFile };

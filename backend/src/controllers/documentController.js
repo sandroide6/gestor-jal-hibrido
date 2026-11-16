@@ -1,13 +1,11 @@
 'use strict';
 const { getIp } = require('../utils/request');
-const fs = require('fs');
-const path = require('path');
 const docService = require('../services/documentService');
+const documentStorage = require('../services/documentStorageService');
 const audit = require('../services/auditService');
 const notificationService = require('../services/notificationService');
 const usersService = require('../services/usersService');
 
-const STORAGE_ROOT = path.resolve(process.env.STORAGE_PATH || path.join(__dirname, '..', '..', 'data', 'output'));
 
 // Schemas en src/validations/documents.js — validate middleware aplicado en routes/documents.js
 
@@ -40,9 +38,11 @@ async function create(req, res, next) {
       });
     }
 
+    const estado = (await documentStorage.statusForDocuments([doc]))[doc.id];
     res.status(duplicate ? 200 : 201).json({
       id: doc.id,
       duplicate: !!duplicate,
+      estado,
       document_number: doc.document_number,
       numero_radicado: doc.numero_radicado,
       doc_type_name: docType.name,
@@ -76,55 +76,57 @@ async function download(req, res, next) {
       return res.status(404).json({ error: true, message: 'Documento no encontrado' });
     }
 
-    const filePath = format === 'docx' ? doc.file_path_docx : doc.file_path_pdf;
-    const fileBytes = format === 'docx' ? doc.file_docx : doc.file_pdf;
-
-    const mimeType = format === 'docx'
-      ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-      : 'application/pdf';
-
-    // Camino rápido: el archivo sigue en el disco local (caso normal cuando el
-    // backend corre en el PC / tiene disco persistente).
-    if (filePath) {
-      const resolvedPath = path.resolve(filePath);
-      if (!resolvedPath.startsWith(STORAGE_ROOT + path.sep) && resolvedPath !== STORAGE_ROOT) {
-        return res.status(403).json({ error: true, message: 'Acceso denegado' });
-      }
-      if (fs.existsSync(resolvedPath)) {
-        res.setHeader('Content-Type', mimeType);
-        res.setHeader('Content-Disposition', `attachment; filename="documento_${doc.id.slice(0, 8)}.${format}"`);
-        return res.sendFile(resolvedPath);
-      }
-    }
-
-    // El disco no tiene el archivo (ej. backend en Render tras un redeploy, disco
-    // efímero) — usar la copia guardada en Postgres.
-    if (fileBytes) {
+    const mimeType = documentStorage.MIME[format];
+    const send = (bytes) => {
       res.setHeader('Content-Type', mimeType);
       res.setHeader('Content-Disposition', `attachment; filename="documento_${doc.id.slice(0, 8)}.${format}"`);
-      return res.send(fileBytes);
+      return res.send(bytes);
+    };
+
+    // Drive (principal) → Storage (temporal) → Postgres → disco, cada copia verificada
+    // contra la huella de la versión emitida. Nunca se regenera un archivo ya emitido.
+    const got = await documentStorage.getVerifiedBytes(doc, format);
+    if (got) return send(got.bytes);
+
+    // El PDF se genera después de guardar el documento (P2-2). Si esa conversión falló,
+    // el PDF nunca se emitió (no tiene huella): se genera ahora, una sola vez, desde el
+    // DOCX emitido y verificado, y queda registrado como la versión emitida.
+    if (format === 'pdf' && !doc.pdf_sha256) {
+      const docx = await documentStorage.getVerifiedBytes(doc, 'docx');
+      if (docx) {
+        const pdf = await require('../services/documentGeneratorService').docxBufferToPdf(docx.bytes);
+        await doc.update({ file_pdf: pdf });
+        await documentStorage.registerFiles(doc, { pdf });
+        documentStorage.runOnce();
+        return send(pdf);
+      }
     }
 
-    // El PDF se genera después de guardar el documento (P2-2); si esa conversión falló,
-    // se genera ahora desde el DOCX guardado y se deja en la base para la próxima vez.
-    if (format === 'pdf' && doc.file_docx) {
-      const pdf = await require('../services/documentGeneratorService').docxBufferToPdf(doc.file_docx);
-      await doc.update({ file_pdf: pdf });
-      res.setHeader('Content-Type', mimeType);
-      res.setHeader('Content-Disposition', `attachment; filename="documento_${doc.id.slice(0, 8)}.pdf"`);
-      return res.send(pdf);
+    // Sin huella ni archivo: ese formato nunca existió para este documento
+    if (!doc[`${format}_sha256`]) {
+      return res.status(404).json({ error: true, message: 'Archivo no disponible' });
     }
-
-    return res.status(404).json({ error: true, message: `Archivo ${format.toUpperCase()} no disponible` });
+    // Hay registro pero ninguna copia verificada a mano: no se entrega nada dudoso.
+    return res.status(503).json({
+      error: true,
+      code: 'FILE_UNAVAILABLE',
+      message: `El archivo ${format.toUpperCase()} no está disponible en este momento. El administrador fue avisado; intente más tarde.`,
+    });
   } catch (err) {
     next(err);
   }
 }
 
+// Añade a cada documento su estado de almacenamiento y de respaldo, por separado
+async function withEstado(result) {
+  const estados = await documentStorage.statusForDocuments(result.data);
+  return { ...result, data: result.data.map((d) => ({ ...(d.toJSON ? d.toJSON() : d), estado: estados[d.id] })) };
+}
+
 async function list(req, res, next) {
   try {
     const result = await docService.listOwnDocuments(req.user.jal_id, req.user.sub, req.query);
-    res.json(result);
+    res.json(await withEstado(result));
   } catch (err) {
     next(err);
   }
@@ -150,7 +152,7 @@ async function findPerson(req, res, next) {
 async function listForEdil(req, res, next) {
   try {
     const result = await docService.listDocumentsForEdil(req.user.jal_id, req.query);
-    res.json(result);
+    res.json(await withEstado(result));
   } catch (err) {
     next(err);
   }

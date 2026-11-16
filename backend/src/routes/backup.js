@@ -8,6 +8,7 @@ const authenticate = require('../middleware/authenticate');
 const authorize    = require('../middleware/authorize');
 const { Jal, BackupLog } = require('../models');
 const drive = require('../services/driveBackupService');
+const documentStorage = require('../services/documentStorageService');
 const logger = require('../config/logger');
 const { encryptJSON } = require('../utils/crypto');
 const validate = require('../middleware/validate');
@@ -74,6 +75,9 @@ router.get('/callback', async (req, res) => {
     await Jal.update({
       config: { ...jal.config, drive_backup: { ...(jal.config?.drive_backup || {}), tokens: encryptJSON(tokens) } },
     }, { where: { id: jal.id } });
+    // Las copias detenidas por falta de autorización vuelven a la cola
+    await documentStorage.retryStopped(jal.id, 'drive');
+    documentStorage.runOnce();
 
     goto('?connected=1');
   } catch (err) {
@@ -182,6 +186,24 @@ router.get('/logs', async (req, res, next) => {
       limit: 50,
     });
     res.json(logs);
+  } catch (err) { next(err); }
+});
+
+// ── Copias de documentos (Drive, equipo local, Storage temporal) ──
+
+router.get('/copies', async (req, res, next) => {
+  try {
+    const jal = await Jal.findByPk(req.user.jal_id);
+    res.json({ ...(await documentStorage.adminStatus(req.user.jal_id)), agente_local_visto: jal.config?.local_agent?.last_seen_at || null });
+  } catch (err) { next(err); }
+});
+
+router.post('/copies/retry', async (req, res, next) => {
+  try {
+    const destination = ['drive', 'local', 'storage'].includes(req.body?.destination) ? req.body.destination : undefined;
+    const reintentadas = await documentStorage.retryStopped(req.user.jal_id, destination);
+    documentStorage.runOnce();
+    res.json({ ok: true, reintentadas });
   } catch (err) { next(err); }
 });
 

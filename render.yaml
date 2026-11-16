@@ -63,12 +63,15 @@ services:
       - key: PROXY_TARGET_HOST
         sync: false
 
-      # ── Receptor local de documentos (opcional) ──────────────────────
-      # Cada documento generado se envía en tiempo real a
-      # recibir_documentos.bat en el PC. Deja ambas vacías si no lo usas.
-      - key: LOCAL_DOC_RECEIVER_URL
+      # ── Copias de documentos: Storage temporal y agente del equipo local ──
+      # Ver docs/07_OPERACION/RESPALDO_Y_RESTAURACION.md, sección 6.
+      - key: SUPABASE_URL
         sync: false
-      - key: LOCAL_DOC_RECEIVER_TOKEN
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: STORAGE_BUCKET
+        value: documentos-temporales
+      - key: LOCAL_AGENT_TOKEN
         sync: false
 
       # ── Almacenamiento — caché local no persistente en free tier ───

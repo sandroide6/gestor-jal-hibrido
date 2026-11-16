@@ -42,6 +42,59 @@ function Section({ title, icon, children, id }) {
     </section>
   );
 }
+const DEST_LABEL = { drive: 'Google Drive (principal)', local: 'Equipo de la JAL (respaldo)', storage: 'Depósito temporal' };
+const COPY_STATUS = { pendiente: 'pendientes', verificado: 'verificadas', atencion: 'requieren atención', retirado: 'temporales ya retiradas' };
+const ERROR_LABEL = {
+  timeout: 'el servicio tardó demasiado', caido: 'el servicio no respondió', permisos: 'faltan permisos',
+  revocado: 'la autorización de Google se venció o se revocó: vuelva a conectar Drive', cuota: 'no hay espacio en el destino',
+  no_conectado: 'Google Drive no está conectado', corrupto: 'la copia no coincidió con el original', ausente: 'el archivo de origen no está',
+};
+
+// Estado de las copias de cada documento: cuántas hay en cada destino, la más antigua
+// pendiente, el último error y cuándo se vio por última vez el agente del equipo local.
+function CopiesSection({ copies, retrying, onRetry }) {
+  if (!copies) return null;
+  const rows = copies.copias || [];
+  const stopped = rows.some((r) => r.status === 'atencion');
+  const uso = copies.uso_storage;
+  return (
+    <Section id="s-copias" title="Copias de los documentos" icon="copia">
+      <div className="space-y-4">
+        {uso && (
+          <p className="text-ink-muted">
+            Depósito temporal: <strong className="text-ink">{Math.round(uso.bytes / 1048576)} MB de {Math.round(uso.quota / 1048576)} MB</strong>.
+            {' '}Cada archivo se retira de ahí {copies.retencion_dias} días después de estar en Drive y en el equipo.
+          </p>
+        )}
+        {!copies.storage_configurado && (
+          <Notice tone="info">El depósito temporal no está configurado: los archivos se conservan en la base de datos hasta que Drive y el equipo local los confirmen.</Notice>
+        )}
+        <p className="text-ink-muted">
+          Agente del equipo local: <strong className="text-ink">{copies.agente_local_visto ? `visto ${fmtDate(copies.agente_local_visto)}` : 'nunca se ha conectado'}</strong>
+        </p>
+        {rows.length === 0 ? <p className="text-ink-muted">Aún no hay copias registradas.</p> : (
+          <ul className="space-y-2">
+            {rows.map((r) => (
+              <li key={`${r.destination}-${r.status}`} className="flex flex-wrap items-center gap-2">
+                <StatusBadge tone={r.status === 'atencion' ? 'danger' : r.status === 'pendiente' ? 'warning' : 'success'}>{r.n} {COPY_STATUS[r.status] || r.status}</StatusBadge>
+                <span>{DEST_LABEL[r.destination] || r.destination}</span>
+                {r.status !== 'verificado' && r.status !== 'retirado' && <span className="text-ink-muted">· desde {fmtDate(r.oldest)}</span>}
+                {r.status === 'atencion' && r.last_error_kind && <span className="text-danger-fg">· {ERROR_LABEL[r.last_error_kind] || r.last_error_kind}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {stopped && (
+          <button type="button" onClick={onRetry} disabled={retrying} className="btn-secondary btn-sm" aria-busy={retrying || undefined}>
+            {retrying && <Spinner />}Reintentar las copias detenidas
+          </button>
+        )}
+      </div>
+    </Section>
+  );
+}
+CopiesSection.propTypes = { copies: PropTypes.object, retrying: PropTypes.bool, onRetry: PropTypes.func.isRequired };
+
 Section.propTypes = {
   title: PropTypes.string.isRequired,
   icon: PropTypes.string.isRequired,
@@ -53,6 +106,8 @@ export default function BackupPage() {
   const token = useAuthStore(s => s.token);
   const [cfg, setCfg]               = useState(null);
   const [logs, setLogs]             = useState([]);
+  const [copies, setCopies]         = useState(null);
+  const [retrying, setRetrying]     = useState(false);
   const [localFiles, setLocalFiles] = useState([]);
   const [loading, setLoading]       = useState(true);
   const [saving, setSaving]         = useState(false);
@@ -67,11 +122,13 @@ export default function BackupPage() {
 
   const load = useCallback(async () => {
     try {
-      const [c, l, lf] = await Promise.all([
+      const [c, l, lf, cp] = await Promise.all([
         backupService.getConfig(token),
         backupService.getLogs(token),
         backupService.getLocalFiles(token).catch(() => []),
+        backupService.getCopies(token).catch(() => null),
       ]);
+      setCopies(cp);
       setCfg(c);
       setLogs(l);
       setLocalFiles(lf);
@@ -94,6 +151,16 @@ export default function BackupPage() {
     if (p.get('error'))     showToast(`Error al conectar: ${p.get('error')}`, 'error');
     window.history.replaceState({}, '', window.location.pathname);
   }, [load]);
+
+  async function retryCopies() {
+    setRetrying(true);
+    try {
+      const { reintentadas } = await backupService.retryCopies(token);
+      showToast(reintentadas ? `${reintentadas} copias vuelven a intentarse.` : 'No había copias detenidas.');
+      setTimeout(load, 3000);
+    } catch { showToast('No se pudieron reintentar las copias.', 'error'); }
+    finally { setRetrying(false); }
+  }
 
   async function connectDrive() {
     try {
@@ -221,6 +288,8 @@ GOOGLE_CLIENT_SECRET=tu_client_secret_aqui`}
             </div>
           )}
         </Section>
+
+        <CopiesSection copies={copies} retrying={retrying} onRetry={retryCopies} />
 
         {cfg?.connected && (<>
           <Section id="s-manual" title="Copia manual" icon="copia">

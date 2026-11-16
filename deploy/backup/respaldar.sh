@@ -7,6 +7,8 @@
 #   gestor_jal_<fecha>.dump.gpg   pg_dump en formato custom, cifrado con AES256 (gpg)
 #   gestor_jal_<fecha>.conteos    filas por tabla en el momento del respaldo (sin datos)
 #   gestor_jal_<fecha>.sha256     huella del archivo cifrado
+#   gestor_jal_<fecha>.manifiesto.csv  por documento: huellas y dónde está cada copia
+#                                 (Drive, equipo local, Storage). Sin datos de la persona.
 #
 # Solo se respalda el esquema public (el de la aplicación). En Supabase, los esquemas
 # internos (auth, storage, …) no los usa la app y no se pueden restaurar en un Postgres
@@ -42,6 +44,12 @@ ORDER BY table_name
 SQL
 if psql "$DATABASE_URL" -X -A -t -c "SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='documents' AND column_name='file_pdf'" | grep -q 1; then
   echo "documents_con_pdf|$(psql "$DATABASE_URL" -X -A -t -c 'SELECT count(*) FROM public.documents WHERE file_pdf IS NOT NULL')" >> "${BASE}.conteos"
+fi
+
+# Manifiesto de archivos: con él y el respaldo se sabe qué archivo corresponde a cada
+# documento y en qué destino buscarlo al restaurar.
+if psql "$DATABASE_URL" -X -A -t -c "SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='document_copies'" | grep -q 1; then
+  psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c "\\copy (SELECT d.id, d.jal_id, d.numero_radicado, d.created_at, d.deleted_at, d.docx_sha256, d.docx_size, d.pdf_sha256, d.pdf_size, c.format, c.destination, c.status, c.remote_ref, c.verified_at FROM public.documents d LEFT JOIN public.document_copies c ON c.document_id = d.id ORDER BY d.created_at, c.format, c.destination) TO STDOUT WITH CSV HEADER" > "${BASE}.manifiesto.csv"
 fi
 
 gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 3 \

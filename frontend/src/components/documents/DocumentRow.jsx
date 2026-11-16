@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import Radicado from '../ui/Radicado';
 import Spinner from '../ui/Spinner';
-import { DocumentStatus } from '../ui/StatusBadge';
+import { DocumentStatus, CopyStatus } from '../ui/StatusBadge';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -36,6 +36,7 @@ export default function DocumentRow({ doc, downloading, onDownload, showStatus =
       <div className="flex flex-wrap items-center gap-3">
         <Radicado value={doc.numero_radicado} />
         {showStatus && <DocumentStatus syncStatus={doc.sync_status} reviewed={doc.reviewed} />}
+        <CopyStatus estado={doc.estado} />
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
         {['pdf', 'docx'].map((fmt) => {
@@ -71,6 +72,7 @@ DocumentRow.propTypes = {
     created_at: PropTypes.string,
     sync_status: PropTypes.string,
     reviewed: PropTypes.bool,
+    estado: PropTypes.object,
   }).isRequired,
   downloading: PropTypes.string,
   onDownload: PropTypes.func.isRequired,
