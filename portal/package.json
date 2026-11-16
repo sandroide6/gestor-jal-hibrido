@@ -1,0 +1,20 @@
+{
+  "name": "gestor-jal-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal público de presentación, documentación, tutoriales y ayuda de Gestor JAL. Sitio estático, independiente del aplicativo.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node build.mjs && node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/public-sans": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.1",
+    "marked": "14.1.4"
+  }
+}
