@@ -46,7 +46,7 @@ const budgetBytes = () => Math.min(num('STORAGE_BUDGET_MB', num('STORAGE_QUOTA_M
 const warnRatio = () => num('STORAGE_WARN_PCT', 70) / 100;
 const localMaxAgeDays = () => num('LOCAL_MAX_AGE_DAYS', 30); // verificación local vigente
 const driveReverifyDays = () => num('DRIVE_REVERIFY_DAYS', 7);
-const inboxMax = () => num('STORAGE_INBOX_MAX', 25);
+const inboxMax = () => (process.env.STORAGE_INBOX_MAX === '0' ? 0 : num('STORAGE_INBOX_MAX', 25)); // 0 = nunca dejar archivos en Postgres
 const retentionDays = () => num('TEMP_RETENTION_DAYS', 7);
 const driveGraceMin = () => num('DRIVE_FIRST_GRACE_MIN', 30);
 

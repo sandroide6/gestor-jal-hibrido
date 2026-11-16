@@ -6,6 +6,9 @@ export default defineConfig({
     environment: 'node',
     include: ['src/__tests__/**/*.test.js', 'tests/**/*.test.js'],
     testTimeout: 20000,
+    // Los archivos de integración comparten la base: las pasadas de copias de uno liberarían
+    // los archivos de los documentos de otro. Uno a la vez.
+    fileParallelism: false,
     reporters: ['verbose'],
     env: {
       // Force HS256 fallback so test tokens are verifiable without RSA keys

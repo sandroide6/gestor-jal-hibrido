@@ -462,9 +462,12 @@ describe('Requisitos de almacenamiento y respaldo', () => {
   it('disco local lleno: no escribe, informa el error y reintenta más tarde', async () => {
     const id = docId(await crear());
     process.env.LOCAL_MIN_FREE_MB = String(1e12);
-    const { fallidos } = await agentMod().cycle();
-    expect(fallidos).toBeGreaterThanOrEqual(1);
-    const c = (await copies(id)).find((x) => x.destination === 'local' && x.last_error_kind);
+    let c;
+    for (let i = 0; i < 5 && !c; i++) { // el agente toma 20 por pasada, las más antiguas primero
+      const { fallidos } = await agentMod().cycle();
+      expect(fallidos).toBeGreaterThanOrEqual(1);
+      c = (await copies(id)).find((x) => x.destination === 'local' && x.last_error_kind);
+    }
     expect(c.last_error_kind).toBe('sin_espacio');
     expect(c.status).toBe('pendiente');
     expect(c.next_attempt_at.getTime()).toBeGreaterThan(Date.now()); // espera progresiva en el servidor
@@ -568,6 +571,7 @@ describe('Requisitos de almacenamiento y respaldo', () => {
     await DocumentCopy.update({ verified_at: new Date(Date.now() - 30 * 86400000) }, { where: { id: dc.id } });
     await ds._internals.reverifyDrive(50);
     expect((await DocumentCopy.findByPk(dc.id)).last_error_kind).toBe('ausente');
+    await ds.runOnce(); // puede ser la pasada que ya estaba en curso
     await ds.runOnce(); // se sube de nuevo desde Storage
     const again = byDest(await copies(id), 'pdf', 'drive');
     expect(again.status).toBe('verificado');
