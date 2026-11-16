@@ -22,7 +22,7 @@ Revisión hecha sobre el repositorio `sandroide6/gestor-jal-hibrido`, rama `main
 | Backend | Node.js ≥ 20 (probado en 22), Express 4.22, Sequelize 6.37, Joi, helmet, express-rate-limit, multer, JWT (RS256 en producción) | `backend/package.json`, `backend/src/app.js` |
 | Generación de documentos en el servidor | docxtemplater + módulo de imágenes (firma), conversión a PDF con LibreOffice (Linux) o Word COM (Windows) | `backend/src/services/documentGeneratorService.js`, `libreOfficeConverter.js`, `wordConverter.js` |
 | Base de datos | PostgreSQL (16 en pruebas, 18 en Docker, Supabase en la nube), 26 migraciones reversibles, RLS activado | `backend/migrations/` |
-| Integraciones opcionales | Google Drive (OAuth, copias y copia de cada documento), Ollama (chat IA) a través de Tailscale, receptor local de documentos, ngrok | `driveBackupService.js`, `routes/chat.js`, `localDocSyncService.js`, `scripts/` |
+| Integraciones opcionales | Google Drive (OAuth, copias y copia de cada documento), Ollama (chat IA) a través de Tailscale, agente de respaldo local de documentos, ngrok | `driveBackupService.js`, `documentStorageService.js`, `routes/chat.js`, `scripts/agente_respaldo_local.js` |
 | Scripts de operación | Python 3.10+ (`gestor.py`, `scripts/*.py`) y `.bat` para Windows | raíz y `scripts/` |
 | Despliegues previstos | (1) Nube: Vercel + Render (Docker) + Supabase; (2) Docker Compose con nginx; (3) Windows local con `.bat` y ngrok | `render.yaml`, `frontend/vercel.json`, `deploy/` |
 | Pruebas | Vitest + Supertest (backend, 35 archivos), Vitest + Testing Library (frontend, 13 archivos) | `backend/src/__tests__`, `frontend/src/__tests__` |

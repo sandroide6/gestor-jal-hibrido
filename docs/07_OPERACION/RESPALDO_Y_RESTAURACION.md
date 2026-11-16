@@ -72,3 +72,77 @@ Detalle en [respaldo-restauracion.txt](../11_CALIDAD/evidencias/2026-10-29/respa
 2. Cifrado de los zip del panel y de Drive en origen.
 3. Código de salida distinto de 0 en `gestor.py` cuando la restauración falla (los scripts nuevos de `deploy/backup/` ya lo hacen).
 4. ~~Probar el respaldo contra Supabase~~: lo hace el workflow diario en cuanto se configuren los secretos. La primera ejecución real queda pendiente de esa configuración.
+
+## 6. Archivos de los documentos: tres destinos
+
+Cada documento emitido (DOCX y PDF) se guarda en tres destinos. No son tres cuentas de Drive:
+
+| Destino | Papel | Quién copia |
+|---|---|---|
+| Google Drive de la JAL | Almacenamiento **principal** de los definitivos | El backend, desde la cola |
+| Equipo de la JAL | Respaldo **independiente** | `scripts/agente_respaldo_local.js`, que se conecta hacia el servidor (no abre puertos) |
+| Supabase Storage privado (`documentos-temporales`) | Depósito **temporal** de lo reciente y lo pendiente | El backend, desde la cola |
+
+### Flujo
+
+1. Al crear el documento se registra la huella SHA-256 y el tamaño de la versión emitida, y una fila por copia en `document_copies` (estado `pendiente`). El documento lleva un id único y, si viene de sin conexión, `client_local_id`: reenviarlo no crea otro.
+2. Mientras Storage no confirma, el binario queda en Postgres como bandeja de entrada acotada (`STORAGE_INBOX_MAX`). Postgres no es el almacén.
+3. La cola sube a Storage, **descarga y compara la huella**, y solo entonces vacía el binario de Postgres.
+4. La cola copia a Drive (búsqueda idempotente por `appProperties`: un reintento no duplica), compara la huella que devuelve Drive y guarda el id del archivo.
+5. El agente del equipo pide lo pendiente, escribe en un temporal, renombra, calcula la huella del archivo **ya escrito** y la confirma. El servidor la rechaza si no coincide.
+6. La copia temporal se retira solo cuando Drive y el equipo están verificados, pasó `TEMP_RETENTION_DAYS` y Drive confirma **en ese momento** que el archivo sigue ahí con la misma huella. Nunca se retira la última copia.
+
+En pantalla se ven por separado el **almacenamiento** (guardando, guardado temporal, guardado en Drive, requiere atención) y el **respaldo** (pendiente, respaldado en el equipo, requiere atención). El administrador ve el detalle en *Copias de seguridad › Copias de los documentos*.
+
+### Fallas
+
+| Falla | Qué pasa |
+|---|---|
+| Tiempo agotado, servicio caído, archivo corrupto | Reintento con espera de 1, 5, 15, 60 y 360 minutos; tras 8 intentos queda en *requiere atención* y se avisa |
+| Permisos, autorización revocada, cuota llena, Drive no conectado, origen ausente | Se detiene al primer intento y se avisa. Al reconectar Drive las copias se reanudan solas; también hay un botón *Reintentar* |
+| Storage al 70 % de `STORAGE_QUOTA_MB` | Aviso |
+| Storage al 90 %, o demasiados documentos esperando Storage | Se rechazan documentos nuevos con un mensaje claro (507 `STORAGE_FULL`) |
+| Render se reinicia a mitad | La fila vuelve a estar disponible al vencer su arriendo (10 minutos) y se termina |
+| Equipo apagado | Las copias locales siguen pendientes y se ven así; al encenderlo, el agente las retoma |
+| Descarga sin ninguna copia verificada | 503 y aviso. Un documento ya emitido **nunca** se regenera; solo un PDF que nunca se emitió (falló la conversión) se genera una vez desde el DOCX verificado |
+
+Las descargas siguen autorizadas por usuario, rol y JAL (el autor, o edil/administrador de la misma JAL). Se sirven en este orden: Drive → Storage → Postgres, cada una comparada con la huella.
+
+**Límite de Render gratuito:** el servicio se duerme tras 15 minutos sin tráfico, y entonces la cola no corre. Se reanuda al despertar: con cualquier petición, con el keepalive (05:00 a 21:00) o cuando el agente local consulta. Un documento creado de noche puede quedar en Storage o Postgres hasta la mañana; sigue protegido mientras tanto.
+
+### Configuración (sin secretos en el repositorio)
+
+En Render, *Environment*: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (clave de servicio, nunca en el frontend), `STORAGE_BUCKET` (por defecto `documentos-temporales`), `STORAGE_QUOTA_MB` (1024), `STORAGE_INBOX_MAX` (25), `TEMP_RETENTION_DAYS` (7) y `LOCAL_AGENT_TOKEN` (32 caracteres o más, aleatorio). En Supabase › Storage, crear el bucket `documentos-temporales` **privado**. Sin las dos primeras variables el sistema funciona igual, pero los archivos quedan en Postgres hasta que Drive y el equipo los confirman.
+
+Equipo de la JAL: Node 18 o superior. Definir las variables de usuario `GESTOR_URL` y `LOCAL_AGENT_TOKEN` (el mismo valor de Render) y programar `recibir_documentos.bat` al iniciar sesión. Los archivos quedan en `documentos_locales/<jal>/<año>/<tipo>/<radicado>_<id>.<formato>` y un manifiesto diario en `documentos_locales/manifiestos/`. Esa carpeta debe estar en un disco cifrado (BitLocker) con acceso restringido.
+
+### Respaldo de la base con manifiesto
+
+`respaldar.sh` genera además `gestor_jal_<fecha>.manifiesto.csv`: por documento, huellas, y estado y ubicación de cada copia. Con el respaldo de la base y el manifiesto se sabe qué archivo corresponde a cada documento y dónde buscarlo.
+
+**Custodia de claves:** `BACKUP_PASSPHRASE` en GitHub y en un gestor de contraseñas fuera de GitHub, a cargo del responsable técnico; `SUPABASE_SERVICE_ROLE_KEY` y `LOCAL_AGENT_TOKEN` solo en Render (y el token también en el equipo). Si se filtra el token del agente: cambiarlo en Render y en el equipo; no da acceso a nada más que a las copias pendientes.
+
+### Migración de los binarios existentes
+
+`backend/scripts/migrar_archivos.js` (reanudable e idempotente; escribe un informe JSON sin datos personales):
+
+1. `node scripts/migrar_archivos.js` — ensayo: cuenta lo que haría, no cambia nada.
+2. `node scripts/migrar_archivos.js --aplicar` — registra huellas y crea las copias pendientes. **No vacía Postgres.** Requiere aprobación para producción.
+3. Esperar a que Drive y el equipo confirmen (panel de administración).
+4. `node scripts/migrar_archivos.js --liberar-bd --confirmar` — vacía el binario de Postgres solo donde Drive (comprobado en ese momento) y el equipo tienen copia verificada. Hacer antes un respaldo diario. Luego `VACUUM FULL documents;` en horario sin uso para devolver el espacio.
+5. Reversión: `node scripts/migrar_archivos.js --rehidratar` vuelve a llenar Postgres desde las copias verificadas. Las tablas nuevas son aditivas: el código anterior las ignora.
+
+Los documentos con borrado lógico se dejan como están salvo que se pase `--incluir-eliminados`.
+
+### Restaurar un documento
+
+- `node scripts/restaurar_documento.js <id> pdf --extraer` escribe el archivo desde la mejor copia verificada.
+- Si Drive y Storage lo perdieron: `node scripts/restaurar_documento.js <id> pdf --reponer documentos_locales/.../archivo.pdf`. Solo se acepta si la huella coincide con la emitida; el archivo vuelve a Postgres y la cola lo copia de nuevo a Drive.
+- Pérdida de la base: restaurar el respaldo diario (sección 1); los binarios que ya no estaban en Postgres se reponen desde Drive o el equipo con el manifiesto.
+
+### Objetivos propuestos [Propuesta, pendiente de aprobación]
+
+| | Base de datos | Archivos de documentos |
+|---|---|---|
+| RPO | 24 h (respaldo diario) | 0 para lo aceptado: un documento no se confirma sin una copia en Postgres o Storage; la copia en Drive, en minutos mientras Render está despierto |
+| RTO | 1 día hábil | Un documento: minutos (`restaurar_documento.js`). Todos: depende del volumen de Drive; con el volumen actual, menos de una hora |

@@ -1,27 +1,23 @@
 @echo off
-title Gestor JAL — Receptor local de documentos
+title Gestor JAL - Respaldo local de documentos
 cd /d "%~dp0"
 
 :: ============================================================
-::  Recibe en este PC, en tiempo real, cada documento que se
-::  genere desde la app en la nube. Requiere Tailscale conectado
-::  (ver docs/DESPLIEGUE_HIBRIDO.md, seccion 4).
+::  Guarda en este PC una copia verificada de cada documento
+::  emitido. El agente llama al servidor (no abre puertos).
+::  Si el PC estuvo apagado, al encenderlo retoma lo pendiente.
+::  GESTOR_URL: direccion de la app (por ejemplo la de Cloudflare)
+::  LOCAL_AGENT_TOKEN: el mismo valor configurado en Render.
+::  Mejor definirlas como variables de entorno del usuario
+::  que escribirlas aqui.
 :: ============================================================
-set LOCAL_DOC_RECEIVER_TOKEN=tu_token_aqui
-set LOCAL_DOC_RECEIVER_PORT=4001
-set LOCAL_DOC_OUTPUT_PATH=%~dp0documentos_locales
+if "%GESTOR_URL%"=="" set GESTOR_URL=https://gestor-jal.pages.dev
+if "%LOCAL_DOC_OUTPUT_PATH%"=="" set LOCAL_DOC_OUTPUT_PATH=%~dp0documentos_locales
 
-echo.
-echo  =============================================
-echo   GESTOR JAL - Receptor local de documentos
-echo  =============================================
 echo.
 echo  Guardando en: %LOCAL_DOC_OUTPUT_PATH%
-echo  Puerto: %LOCAL_DOC_RECEIVER_PORT%
-echo.
-echo  Deja esta ventana abierta. Cada documento generado desde
-echo  la app en la nube va a aparecer aqui automaticamente.
+echo  Deja esta ventana abierta (o programa este archivo al iniciar sesion).
 echo.
 
-node scripts\local_doc_receiver.js
+node scripts\agente_respaldo_local.js
 pause

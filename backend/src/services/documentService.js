@@ -14,8 +14,7 @@ function getDocumentGeneratorService() {
 const radicadoService = require('./radicadoService');
 const documentNumberService = require('./documentNumberService');
 const audit = require('./auditService');
-const driveBackupService = require('./driveBackupService');
-const localDocSyncService = require('./localDocSyncService');
+const documentStorage = require('./documentStorageService');
 const logger = require('../config/logger');
 
 const MAX_SIGNATURE_MB = parseInt(process.env.MAX_FILE_SIZE_MB || '10', 10);
@@ -178,6 +177,9 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
   // del mismo jal_id + año + tipo_tramite quedaba bloqueado durante toda la conversión.
   // Si la conversión fallara, el documento ya existe con su DOCX y la descarga del PDF lo
   // genera en ese momento (documentController.download).
+  // Antes de reclamar el radicado: si no hay dónde conservar el archivo, no se acepta
+  await documentStorage.assertCanAccept();
+
   let prepared;
   try {
   await Document.sequelize.transaction(async (t) => {
@@ -230,6 +232,8 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
       tipo_tramite: docType.tipo_tramite,
       client_local_id: clientLocalId || null,
     }, { transaction: t });
+    // Huella del DOCX emitido y sus copias pendientes, en la misma transacción
+    await documentStorage.registerFiles(doc, { docx: docxBuffer }, { transaction: t });
   });
   } catch (err) {
     // Dos envíos simultáneos con el mismo identificador: el segundo choca con el índice
@@ -244,6 +248,7 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
   try {
     pdfBuffer = await getDocumentGeneratorService().generatePdfFor(prepared);
     await doc.update({ file_pdf: pdfBuffer, file_path_pdf: prepared.pdfPath });
+    await documentStorage.registerFiles(doc, { pdf: pdfBuffer });
   } catch (err) {
     // El documento y su radicado ya son válidos: se registra y el PDF se generará al
     // descargarlo. No se revierte (eso dejaría un hueco en la numeración oficial).
@@ -253,27 +258,9 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
     errorTracking.captureError(err, { path: 'createDocument:pdf' });
   }
 
-  // Fire-and-forget: si la JAL tiene Drive conectado, sube el DOCX/PDF ya generado.
-  // No se espera (`await`) ni se propaga su error — no debe retrasar ni tumbar la
-  // respuesta de "documento creado" por un problema de red/cuota con Drive. Los IDs de
-  // Drive se guardan en `metadata` (sin migración: reutiliza la columna JSONB existente)
-  // para poder borrar el archivo de Drive si luego se borra el documento.
-  driveBackupService.uploadGeneratedDocument(jalId, doc, docxBuffer, pdfBuffer)
-    .then((result) => {
-      if (!result) return;
-      return doc.update({
-        metadata: { ...doc.metadata, drive_file_id_docx: result.docxFileId, drive_file_id_pdf: result.pdfFileId },
-      });
-    })
-    .catch((err) => logger.error('documentService: fallo subiendo documento a Drive', {
-      documentId: doc.id, error: err.message,
-    }));
-
-  // Igual patrón, para el receptor local en el PC del usuario (recibir_documentos.bat).
-  localDocSyncService.syncToLocalReceiver(jalId, doc, docxBuffer, pdfBuffer)
-    .catch((err) => logger.error('documentService: fallo sincronizando documento al PC local', {
-      documentId: doc.id, error: err.message,
-    }));
+  // Las copias a Storage, Drive y el equipo local las hace la cola persistente
+  // (documentStorageService); aquí solo se adelanta una pasada sin esperarla.
+  documentStorage.runOnce();
 
   await audit.log({
     userId,
@@ -310,7 +297,7 @@ async function listOwnDocuments(jalId, userId, { page, limit }) {
     order: [['created_at', 'DESC']],
     limit,
     offset,
-    attributes: ['id', 'document_number', 'numero_radicado', 'tipo_tramite', 'doc_type_name', 'beneficiary_name', 'beneficiary_id', 'sync_status', 'reviewed', 'created_at'],
+    attributes: ['id', 'document_number', 'numero_radicado', 'tipo_tramite', 'doc_type_name', 'beneficiary_name', 'beneficiary_id', 'sync_status', 'reviewed', 'created_at', 'docx_sha256', 'pdf_sha256'],
   });
   return { data: rows, total: count, page, limit, pages: Math.ceil(count / limit) };
 }
@@ -400,14 +387,8 @@ async function deleteDocument(id, jalId, deletedBy, ip) {
     if (filePath) { try { fs.unlinkSync(filePath); } catch { /* ya no estaba en disco (la copia en BD es la fuente) */ } }
   }
 
-  // Fire-and-forget: propaga el borrado a la copia en Drive (si se subió una). No
-  // bloquea ni puede hacer fallar el borrado del documento en la app.
-  driveBackupService
-    .deleteDriveFiles(jalId, [doc.metadata?.drive_file_id_docx, doc.metadata?.drive_file_id_pdf])
-    .catch((err) => logger.error('documentService: fallo borrando documento de Drive', {
-      documentId: id, error: err.message,
-    }));
-
+  // Las copias en Drive, Storage y el equipo local NO se borran: un borrado accidental
+  // no debe propagarse a los respaldos. El registro queda con borrado lógico.
   await doc.destroy(); // soft-delete via paranoid
 
   await audit.log({

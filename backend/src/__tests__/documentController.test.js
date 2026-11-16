@@ -158,7 +158,7 @@ describe('GET /v1/documents/:id/download', () => {
     expect(res.status).toBe(404);
   });
 
-  it('403 si la ruta del archivo intenta salir del directorio de almacenamiento (path traversal)', async () => {
+  it('no entrega un archivo cuya ruta sale del directorio de almacenamiento (path traversal)', async () => {
     mockOfflineDb();
     vi.spyOn(docService, 'findDocumentInJal').mockResolvedValue({
       id: VALID_DOC_ID, user_id: 'aux-1', file_path_pdf: '/etc/passwd', file_path_docx: null,
@@ -166,7 +166,8 @@ describe('GET /v1/documents/:id/download', () => {
     const res = await request(app)
       .get(`/v1/documents/${VALID_DOC_ID}/download?format=pdf`)
       .set('Authorization', `Bearer ${auxiliarToken()}`);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
+    expect(res.text).not.toContain('root:');
   });
 
   // ── Fix: IDOR en descarga — solo el autor o edil/administrador de la JAL ──────

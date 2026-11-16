@@ -18,6 +18,7 @@ const SyncQueue = require('./SyncQueue')(sequelize);
 const AuditLog = require('./AuditLog')(sequelize);
 const Notification = require('./Notification')(sequelize);
 const BackupLog    = require('./BackupLog')(sequelize);
+const DocumentCopy = require('./DocumentCopy')(sequelize);
 
 // ── Asociaciones ──────────────────────────────────────────
 
@@ -55,6 +56,10 @@ Document.belongsTo(User, { foreignKey: 'edil_id', as: 'edil' });
 DocType.hasMany(Document, { foreignKey: 'doc_type_id', as: 'documents' });
 Document.belongsTo(DocType, { foreignKey: 'doc_type_id', as: 'docType' });
 
+// Documento → Copias de sus archivos en cada destino
+Document.hasMany(DocumentCopy, { foreignKey: 'document_id', as: 'copies' });
+DocumentCopy.belongsTo(Document, { foreignKey: 'document_id', as: 'document' });
+
 // Usuario → Cola de sincronización
 User.hasMany(SyncQueue, { foreignKey: 'user_id', as: 'syncQueue' });
 SyncQueue.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
@@ -74,4 +79,5 @@ module.exports = {
   AuditLog,
   Notification,
   BackupLog,
+  DocumentCopy,
 };

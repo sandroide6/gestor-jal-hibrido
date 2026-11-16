@@ -13,6 +13,7 @@ export default defineConfig({
       JWT_PUBLIC_KEY: '',
       JWT_SECRET: 'dev-secret-change-in-production',
       // env.js exige DATABASE_URL al cargar app.js; los tests mockean los modelos y nunca conectan.
+      DOC_COPIES_WORKER: 'off', // copias-documentos.integration.test.js lo enciende
       DATABASE_URL: process.env.DATABASE_URL || 'postgresql://test:test@localhost:5432/gestor_jal_test',
     },
     coverage: {

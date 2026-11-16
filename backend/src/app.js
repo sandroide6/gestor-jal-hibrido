@@ -21,6 +21,7 @@ const adminRouter        = require('./routes/admin');
 const notificationsRouter = require('./routes/notifications');
 const chatRouter          = require('./routes/chat');
 const backupRouter        = require('./routes/backup');
+const backupAgentRouter   = require('./routes/backupAgent');
 const sanitize           = require('./middleware/sanitize');
 const errorHandler       = require('./middleware/errorHandler');
 const requestId          = require('./middleware/requestId');
@@ -166,6 +167,7 @@ app.use('/v1/reports',       reportsRouter);
 app.use('/v1/admin',         adminRouter);
 app.use('/v1/notifications', notificationsRouter);
 app.use('/v1/chat',          chatRouter);
+app.use('/v1/backup/agent', backupAgentRouter);
 app.use('/v1/backup/drive', backupRouter);
 
 if (process.env.NODE_ENV !== 'production') {

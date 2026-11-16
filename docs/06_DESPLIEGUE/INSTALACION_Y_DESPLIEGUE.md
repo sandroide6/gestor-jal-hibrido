@@ -105,7 +105,7 @@ Resumen; el paso a paso está en [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.m
 | `STORAGE_PATH`, `TEMPLATES_PATH`, `MAX_FILE_SIZE_MB`, `BACKUPS_LOCAL_PATH` | No | Rutas y límites |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Solo para Drive | |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | Solo para el chat | |
-| `LOCAL_DOC_RECEIVER_URL`, `LOCAL_DOC_RECEIVER_TOKEN` | Solo para el receptor local | |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `STORAGE_BUCKET`, `LOCAL_AGENT_TOKEN` | Copias de documentos (ver 07_OPERACION/RESPALDO_Y_RESTAURACION.md §6) | |
 | `LOG_SQL` | No | Depuración |
 
 No las lee el backend (ver D6 y D7 del [Estado real](../00_LEEME/ESTADO_REAL_DEL_PROYECTO.md)): `JAL_NOMBRE`, `JAL_NOMBRE_CORTO`, `VAPID_*`. Frontend: `VITE_API_URL` (normalmente `/v1`), `VITE_JAL_NOMBRE` y, opcional, `VITE_SENTRY_DSN` / `VITE_SENTRY_ENVIRONMENT` (el SDK solo se descarga si hay DSN).

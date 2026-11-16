@@ -33,7 +33,8 @@ function errorHandler(err, req, res, next) {
   const status  = err.status || err.statusCode || 500;
   // En producción un 5xx no expone el mensaje interno (errores de Sequelize/pg incluyen
   // nombres de tablas, constraints o fragmentos SQL); el detalle queda en el log.
-  const message = status >= 500 && process.env.NODE_ENV === 'production'
+  // `expose`: mensaje escrito para el usuario (p. ej. STORAGE_FULL), se muestra siempre.
+  const message = status >= 500 && !err.expose && process.env.NODE_ENV === 'production'
     ? 'Error interno del servidor'
     : err.message || 'Error interno del servidor';
   const code    = err.code || (status >= 500 ? E.INTERNAL : E.VALIDATION);
