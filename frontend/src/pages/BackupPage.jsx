@@ -42,44 +42,84 @@ function Section({ title, icon, children, id }) {
     </section>
   );
 }
-const DEST_LABEL = { drive: 'Google Drive (principal)', local: 'Equipo de la JAL (respaldo)', storage: 'Depósito temporal' };
-const COPY_STATUS = { pendiente: 'pendientes', verificado: 'verificadas', atencion: 'requieren atención', retirado: 'temporales ya retiradas' };
+const DEST_LABEL = { drive: 'Google Drive (principal)', local: 'Equipo de la JAL (respaldo)', storage: 'Depósito temporal', externo: 'Disco externo' };
+const COPY_STATUS = { pendiente: 'pendientes', verificado: 'verificadas', atencion: 'requieren atención', retirando: 'retirándose', retirado: 'retiradas' };
 const ERROR_LABEL = {
-  timeout: 'el servicio tardó demasiado', caido: 'el servicio no respondió', permisos: 'faltan permisos',
+  timeout: 'el servicio tardó demasiado', caido: 'el servicio no respondió', permisos: 'faltan permisos (en el equipo: carpeta sin permiso de escritura)',
   revocado: 'la autorización de Google se venció o se revocó: vuelva a conectar Drive', cuota: 'no hay espacio en el destino',
-  no_conectado: 'Google Drive no está conectado', corrupto: 'la copia no coincidió con el original', ausente: 'el archivo de origen no está',
+  no_conectado: 'Google Drive no está conectado', corrupto: 'la copia no coincidió con el original', ausente: 'el archivo no está donde debía',
+  sin_espacio: 'sin espacio (depósito en su presupuesto o disco del equipo lleno)', modificado: 'el archivo del equipo fue cambiado',
+  origen_no_disponible: 'no hay una copia en línea para descargar',
 };
+const BLOCK_LABEL = {
+  sin_copia_local: 'sin copia verificada en el equipo', copia_local_sin_verificar_reciente: 'la copia del equipo no se verificó hace poco',
+  sin_disco_externo: 'sin copia verificada en un disco externo', disco_externo_sin_verificar_reciente: 'el disco externo no se verificó hace poco',
+  mismo_disco: 'el disco externo es el mismo disco del equipo',
+};
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
-// Estado de las copias de cada documento: cuántas hay en cada destino, la más antigua
-// pendiente, el último error y cuándo se vio por última vez el agente del equipo local.
-function CopiesSection({ copies, retrying, onRetry }) {
+function Row({ label, children }) {
+  return <div className="flex flex-wrap gap-x-2"><dt className="text-ink-muted">{label}:</dt><dd className="font-semibold text-ink">{children}</dd></div>;
+}
+Row.propTypes = { label: PropTypes.string.isRequired, children: PropTypes.node };
+
+// Panel de copias: capacidad por destino, equipo de la JAL, pendientes y errores,
+// archivo histórico de Drive y las copias de un documento.
+function CopiesSection({ copies, retrying, onRetry, onAgentToken, onRevoke, newToken, lookup }) {
+  const [ref, setRef] = useState('');
+  const [doc, setDoc] = useState(null);
   if (!copies) return null;
   const rows = copies.copias || [];
   const stopped = rows.some((r) => r.status === 'atencion');
   const uso = copies.uso_storage;
+  const dq = copies.drive_capacidad;
+  const ag = copies.agente;
+  const plan = copies.archivo_drive;
+  const search = async (e) => { e.preventDefault(); setDoc(await lookup(ref.trim())); };
   return (
     <Section id="s-copias" title="Copias de los documentos" icon="copia">
-      <div className="space-y-4">
-        {uso && (
-          <p className="text-ink-muted">
-            Depósito temporal: <strong className="text-ink">{Math.round(uso.bytes / 1048576)} MB de {Math.round(uso.quota / 1048576)} MB</strong>.
-            {' '}Cada archivo se retira de ahí {copies.retencion_dias} días después de estar en Drive y en el equipo.
-          </p>
-        )}
-        {!copies.storage_configurado && (
-          <Notice tone="info">El depósito temporal no está configurado: los archivos se conservan en la base de datos hasta que Drive y el equipo local los confirmen.</Notice>
-        )}
-        <p className="text-ink-muted">
-          Agente del equipo local: <strong className="text-ink">{copies.agente_local_visto ? `visto ${fmtDate(copies.agente_local_visto)}` : 'nunca se ha conectado'}</strong>
-        </p>
+      <div className="space-y-5">
+        <dl className="grid gap-2 sm:grid-cols-2">
+          <Row label="Google Drive">
+            {dq?.limit ? `${fmt(dq.usage)} de ${fmt(dq.limit)} (${pct(dq.usage, dq.limit)} %)` : dq ? `${fmt(dq.usage)} usados` : `no se pudo consultar (${ERROR_LABEL[copies.drive_error] || copies.drive_error || '—'})`}
+          </Row>
+          {uso && <Row label="Depósito temporal">{fmt(uso.bytes)} de {fmt(uso.budget)} de presupuesto (cuota {fmt(uso.quota)})</Row>}
+          <Row label="En espera en la base">{copies.bandeja} de {copies.bandeja_max} documentos</Row>
+          <Row label="Último respaldo de la base">{fmtDate(copies.respaldo_bd?.last_success_at)}</Row>
+        </dl>
+        {copies.aviso_storage && !copies.suspension_storage && <Notice tone="warning">El depósito temporal pasó el umbral de aviso. Se libera solo cuando el equipo de la JAL confirma sus copias.</Notice>}
+        {copies.suspension_storage && <Notice tone="warning" title="No se están creando copias temporales">{copies.suspension_storage} Encienda el equipo de la JAL para que descargue lo pendiente.</Notice>}
+        {!copies.storage_configurado && <Notice tone="info">El depósito temporal no está configurado: los archivos se conservan en la base de datos hasta que Drive los confirme.</Notice>}
+
+        <div className="space-y-2 rounded-md border border-line p-4">
+          <h3 className="font-semibold text-ink">Equipo de la JAL</h3>
+          {ag ? (
+            <dl className="space-y-1">
+              <Row label="Última conexión">{ag.visto ? fmtDate(ag.visto) : 'nunca se ha conectado'}</Row>
+              {ag.reporte && <Row label="Último ciclo">{ag.reporte.ok} copiados, {ag.reporte.fallidos} con error{ag.reporte.libre_bytes ? `, ${fmt(ag.reporte.libre_bytes)} libres` : ''}</Row>}
+              {ag.reporte?.errores?.length > 0 && <Row label="Errores">{ag.reporte.errores.slice(0, 3).join(' · ')}</Row>}
+            </dl>
+          ) : <p className="text-ink-muted">Sin equipo configurado. Cree una credencial e instálela con <code>scripts/windows/instalar.bat</code>.</p>}
+          {newToken && (
+            <Notice tone="success" title="Credencial del equipo (se muestra una sola vez)">
+              <p className="select-all break-all font-mono">{newToken}</p>
+              <p className="mt-1">Péguela cuando el instalador la pida en el equipo de la JAL. No la envíe por chat ni correo.</p>
+            </Notice>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-secondary btn-sm" onClick={onAgentToken}>{ag ? 'Crear una credencial nueva (revoca la actual)' : 'Crear credencial del equipo'}</button>
+            {ag && <button type="button" className="btn-danger-outline btn-sm" onClick={onRevoke}>Revocar credencial</button>}
+          </div>
+        </div>
+
         {rows.length === 0 ? <p className="text-ink-muted">Aún no hay copias registradas.</p> : (
           <ul className="space-y-2">
             {rows.map((r) => (
               <li key={`${r.destination}-${r.status}`} className="flex flex-wrap items-center gap-2">
                 <StatusBadge tone={r.status === 'atencion' ? 'danger' : r.status === 'pendiente' ? 'warning' : 'success'}>{r.n} {COPY_STATUS[r.status] || r.status}</StatusBadge>
                 <span>{DEST_LABEL[r.destination] || r.destination}</span>
-                {r.status !== 'verificado' && r.status !== 'retirado' && <span className="text-ink-muted">· desde {fmtDate(r.oldest)}</span>}
-                {r.status === 'atencion' && r.last_error_kind && <span className="text-danger-fg">· {ERROR_LABEL[r.last_error_kind] || r.last_error_kind}</span>}
+                {r.status === 'pendiente' && <span className="text-ink-muted">· desde {fmtDate(r.oldest)}</span>}
+                {['atencion', 'pendiente'].includes(r.status) && r.last_error_kind && <span className="text-danger-fg">· {ERROR_LABEL[r.last_error_kind] || r.last_error_kind}</span>}
               </li>
             ))}
           </ul>
@@ -89,11 +129,47 @@ function CopiesSection({ copies, retrying, onRetry }) {
             {retrying && <Spinner />}Reintentar las copias detenidas
           </button>
         )}
+
+        {plan && (
+          <div className="space-y-1 rounded-md border border-line p-4">
+            <h3 className="font-semibold text-ink">Archivo histórico de Drive</h3>
+            <p className="text-ink-muted">Documentos de más de {Math.round(plan.activos_dias / 365 * 10) / 10} años: {plan.candidatos} archivos candidatos, {plan.autorizados} se podrían retirar ({fmt(plan.bytes_recuperables)}).</p>
+            {Object.entries(plan.bloqueos || {}).map(([k, n]) => <p key={k} className="text-ink-muted">· {n} bloqueados: {BLOCK_LABEL[k] || k}</p>)}
+            <p className="text-ink-muted">Nada se retira de Drive automáticamente. El procedimiento (simulación primero) está en la guía de respaldo.</p>
+          </div>
+        )}
+
+        <form onSubmit={search} className="flex flex-wrap items-end gap-2">
+          <div>
+            <label className="label" htmlFor="buscar-copias">Copias de un documento</label>
+            <input id="buscar-copias" className="input" placeholder="Radicado" value={ref} onChange={(e) => setRef(e.target.value)} />
+          </div>
+          <button type="submit" className="btn-secondary btn-sm" disabled={!ref.trim()}>Ver copias</button>
+        </form>
+        {doc === false && <p className="text-ink-muted">No se encontró ese documento.</p>}
+        {doc && (
+          <ul className="space-y-1">
+            {doc.copias.map((c) => (
+              <li key={`${c.format}-${c.destination}`} className="flex flex-wrap gap-2">
+                <StatusBadge tone={c.status === 'verificado' ? 'success' : c.status === 'atencion' ? 'danger' : 'warning'}>{c.format.toUpperCase()} · {DEST_LABEL[c.destination] || c.destination}</StatusBadge>
+                <span>{COPY_STATUS[c.status]?.replace(/s$/, '') || c.status}{c.verified_at ? ` el ${fmtDate(c.verified_at)}` : ''}</span>
+                {c.retire_reason && <span className="text-ink-muted">· motivo: {c.retire_reason}</span>}
+                {c.last_error_kind && c.status !== 'verificado' && <span className="text-danger-fg">· {ERROR_LABEL[c.last_error_kind] || c.last_error_kind}</span>}
+                {['local', 'externo'].includes(c.destination) && c.remote_ref && <span className="break-all text-ink-muted">· {c.remote_ref}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </Section>
   );
 }
-CopiesSection.propTypes = { copies: PropTypes.object, retrying: PropTypes.bool, onRetry: PropTypes.func.isRequired };
+CopiesSection.propTypes = {
+  copies: PropTypes.object, retrying: PropTypes.bool, onRetry: PropTypes.func.isRequired,
+  onAgentToken: PropTypes.func.isRequired, onRevoke: PropTypes.func.isRequired, newToken: PropTypes.string, lookup: PropTypes.func.isRequired,
+};
+
+Section.propTypes = { copies: PropTypes.object, retrying: PropTypes.bool, onRetry: PropTypes.func.isRequired };
 
 Section.propTypes = {
   title: PropTypes.string.isRequired,
@@ -108,6 +184,7 @@ export default function BackupPage() {
   const [logs, setLogs]             = useState([]);
   const [copies, setCopies]         = useState(null);
   const [retrying, setRetrying]     = useState(false);
+  const [newToken, setNewToken]     = useState('');
   const [localFiles, setLocalFiles] = useState([]);
   const [loading, setLoading]       = useState(true);
   const [saving, setSaving]         = useState(false);
@@ -160,6 +237,23 @@ export default function BackupPage() {
       setTimeout(load, 3000);
     } catch { showToast('No se pudieron reintentar las copias.', 'error'); }
     finally { setRetrying(false); }
+  }
+
+  async function createAgentToken() {
+    try {
+      const { token: t } = await backupService.createAgentToken('Equipo de la JAL', token);
+      setNewToken(t);
+      load();
+    } catch (err) { showToast(err.message || 'No se pudo crear la credencial', 'error'); }
+  }
+
+  async function revokeAgentToken() {
+    try { await backupService.revokeAgentToken(token); setNewToken(''); showToast('Credencial revocada: el equipo ya no puede descargar.'); load(); }
+    catch (err) { showToast(err.message, 'error'); }
+  }
+
+  async function lookupCopies(ref) {
+    try { return await backupService.getDocumentCopies(ref, token); } catch { return false; }
   }
 
   async function connectDrive() {
@@ -289,7 +383,7 @@ GOOGLE_CLIENT_SECRET=tu_client_secret_aqui`}
           )}
         </Section>
 
-        <CopiesSection copies={copies} retrying={retrying} onRetry={retryCopies} />
+        <CopiesSection copies={copies} retrying={retrying} onRetry={retryCopies} onAgentToken={createAgentToken} onRevoke={revokeAgentToken} newToken={newToken} lookup={lookupCopies} />
 
         {cfg?.connected && (<>
           <Section id="s-manual" title="Copia manual" icon="copia">

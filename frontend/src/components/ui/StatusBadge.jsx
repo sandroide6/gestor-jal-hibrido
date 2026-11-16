@@ -37,11 +37,13 @@ const STORAGE_LABEL = {
   guardando: ['info', 'Guardando archivo'],
   temporal: ['warning', 'Guardado temporal'],
   guardado: ['success', 'Guardado en Drive'],
+  archivado: ['neutral', 'Archivado en el equipo de la JAL'],
   base_de_datos: ['neutral', 'Guardado en el sistema'],
   atencion: ['danger', 'Archivo: requiere atención'],
 };
 const BACKUP_LABEL = {
   pendiente: ['warning', 'Respaldo local pendiente'],
+  sin_temporal: ['warning', 'Respaldo pendiente · sin copia temporal'],
   respaldado: ['success', 'Respaldado en el equipo'],
   atencion: ['danger', 'Respaldo: requiere atención'],
 };

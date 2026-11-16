@@ -436,11 +436,22 @@ export default function GeneratorPage() {
       {/* PASO 4 — Resultado: solo se muestra cuando el sistema confirmó la creación */}
       {step === STEPS.RESULT && result && (
         <div key="result" className="anim-step space-y-6">
-          <Notice tone={result.offline ? 'info' : 'success'} title={result.offline ? 'Guardado en este equipo, pendiente de enviar' : 'Quedó guardado en el sistema'}>
-            {result.offline
-              ? 'Se enviará al sistema cuando vuelva internet. Mientras tanto, descárgalo aquí.'
-              : <>Lo encuentras cuando quieras en <Link to="/inicio" className="link">Inicio › Mis documentos recientes</Link>.</>}
-          </Notice>
+          {(() => {
+            // Éxito solo si el archivo quedó en Drive; si no, se dice qué está garantizado
+            const enDrive = result.offline || !result.estado || ['guardado', 'base_de_datos'].includes(result.estado.almacenamiento);
+            if (!enDrive) return (
+              <Notice tone="warning" title="Documento registrado, pero aún no está guardado en Google Drive">
+                El radicado quedó asignado y el archivo se conserva de forma provisional {result.estado.almacenamiento === 'temporal' ? 'en el depósito temporal' : 'en el sistema'}; se seguirá intentando guardarlo en Drive. Puedes descargarlo ahora. Si este aviso se repite, avisa al administrador.
+              </Notice>
+            );
+            return (
+              <Notice tone={result.offline ? 'info' : 'success'} title={result.offline ? 'Guardado en este equipo, pendiente de enviar' : 'Quedó guardado en el sistema'}>
+                {result.offline
+                  ? 'Se enviará al sistema cuando vuelva internet. Mientras tanto, descárgalo aquí.'
+                  : <>Lo encuentras cuando quieras en <Link to="/inicio" className="link">Inicio › Mis documentos recientes</Link>.</>}
+              </Notice>
+            );
+          })()}
 
           <article className="sheet px-5 py-6 sm:px-10 sm:py-8">
             <h2 className="title-section">{selectedType?.name}</h2>
