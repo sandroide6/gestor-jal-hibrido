@@ -598,6 +598,8 @@ describe('Requisitos de almacenamiento y respaldo', () => {
     // Nada más que este documento debe quedar autorizado en la base compartida
     await DocumentCopy.update({ status: 'atencion' }, { where: { destination: 'externo', document_id: { [require('sequelize').Op.ne]: id } } });
     sim = await run([doc.jal_id]);
+    const mios = (await ds.planDriveArchive(doc.jal_id, { limit: 1e9 }))._todos.filter((i) => i.document_id === id);
+    expect(mios.map((i) => i.motivos)).toEqual([[], []]);
     expect(sim.autorizados).toBe(2);
     const out = await run([doc.jal_id, '--aplicar', '--confirmar']);
     expect(out.archivados).toBe(2);
