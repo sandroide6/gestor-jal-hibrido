@@ -591,7 +591,12 @@ function revisarSensibles(archivos) {
 }
 
 // ---------- principal ----------
+// Prefijo para publicar en una subcarpeta (p. ej. GitHub Pages de proyecto: PORTAL_BASE=/gestor-jal-hibrido).
+const BASE = (process.env.PORTAL_BASE || '').replace(/\/+$/, '');
+const conBase = (html) => (BASE ? html.replace(/(\s(?:href|src|action)=")\/(?!\/)/g, `$1${BASE}/`) : html);
+
 function escribir(url, html) {
+  html = conBase(html);
   const destino = url.endsWith('/') ? path.join(DIST, url, 'index.html') : path.join(DIST, url);
   fs.mkdirSync(path.dirname(destino), { recursive: true });
   fs.writeFileSync(destino, html);

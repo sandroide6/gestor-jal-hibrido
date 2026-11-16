@@ -2,6 +2,9 @@
 // Todo funciona sin JavaScript salvo el buscador, que lo avisa.
 import { buscar } from './buscador.mjs';
 
+// Raíz del sitio, para que funcione también publicado en una subcarpeta.
+const BASE = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
+
 // Menú: en celular se pliega tras un botón.
 const btnMenu = document.querySelector('.btn-menu');
 const menu = document.getElementById('menu');
@@ -29,17 +32,17 @@ if (resultados) {
     if (!consulta.trim()) { resultados.innerHTML = ''; return; }
     if (!indice) {
       resultados.innerHTML = '<p role="status">Buscando…</p>';
-      try { indice = await (await fetch('/buscador.json')).json(); }
-      catch { resultados.innerHTML = '<div class="aviso aviso-danger"><p>No se pudo cargar el buscador. Revisa tu conexión y vuelve a intentar, o usa el <a href="/ayuda/">centro de ayuda</a>.</p></div>'; return; }
+      try { indice = await (await fetch(`${BASE}/buscador.json`)).json(); }
+      catch { resultados.innerHTML = `<div class="aviso aviso-danger"><p>No se pudo cargar el buscador. Revisa tu conexión y vuelve a intentar, o usa el <a href="${BASE}/ayuda/">centro de ayuda</a>.</p></div>`; return; }
     }
     const r = buscar(indice, consulta);
     if (!r.length) { resultados.innerHTML = '<p class="sr-only">Sin resultados.</p>'; vacio.hidden = false; return; }
     resultados.innerHTML = `<h2 class="resultados-t">${r.length === 1 ? '1 respuesta' : `${r.length} respuestas`} para «${esc(consulta)}»</h2><ol class="lista-resultados">${r.map(({ e }, i) => `
       <li class="resultado${i === 0 ? ' resultado-mejor' : ''}">
         ${i === 0 ? '<p class="rotulo">La mejor respuesta</p>' : ''}
-        <h3><a href="${esc(e.url)}">${esc(e.seccion && e.seccion !== e.titulo ? `${e.titulo} › ${e.seccion}` : e.titulo)}</a></h3>
+        <h3><a href="${esc(BASE + e.url)}">${esc(e.seccion && e.seccion !== e.titulo ? `${e.titulo} › ${e.seccion}` : e.titulo)}</a></h3>
         <p>${esc(e.extracto)}${e.extracto.length >= 220 ? '…' : ''}</p>
-        <p class="resultado-fuente">Fuente: ${esc(e.tipo)} · <a href="${esc(e.url)}">${esc(e.titulo)}</a></p>
+        <p class="resultado-fuente">Fuente: ${esc(e.tipo)} · <a href="${esc(BASE + e.url)}">${esc(e.titulo)}</a></p>
       </li>`).join('')}</ol>`;
   }
   mostrar(q);

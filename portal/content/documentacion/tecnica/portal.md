@@ -13,6 +13,7 @@ preguntas:
   - cómo edito el portal
   - cómo agrego un tutorial
   - cómo se publica el portal
+  - dirección del portal
   - dominio del portal
 ---
 
@@ -51,15 +52,11 @@ La compilación falla si falta un metadato obligatorio, si un enlace interno est
 
 ## Publicación
 
-Se recomienda un proyecto de Cloudflare Pages **separado** del aplicativo, con:
+El portal se publica en **GitHub Pages** con el flujo `.github/workflows/portal.yml`: cada cambio en `portal/` que llega a `main` se compila, se prueba y se publica solo. La dirección es `https://sandroide6.github.io/gestor-jal-hibrido/`. Las pull requests solo compilan y prueban.
 
-- Directorio raíz: `portal`
-- Comando de compilación: `npm ci && npm run build`
-- Carpeta de salida: `dist`
+Para publicar en una subcarpeta, la compilación usa la variable `PORTAL_BASE` (en GitHub Pages, `/gestor-jal-hibrido`). Sin ella, el sitio queda listo para la raíz de un dominio.
 
-El plan gratuito alcanza: es un sitio estático sin funciones. La dirección sería `https://<nombre>.pages.dev`. Un dominio propio (por ejemplo, `ayuda.` y `app.` como subdominios de un mismo dominio) es opcional, tiene costo anual y requiere una decisión de la JAL.
-
-> **Pendiente:** la publicación del portal no se ha hecho; requiere autorización.
+Alternativa sin costo: un proyecto de Cloudflare Pages separado del aplicativo, con raíz `portal`, compilación `npm ci && npm run build` y salida `dist`. Un dominio propio (por ejemplo, `ayuda.` y `app.` como subdominios de un mismo dominio) es opcional, tiene costo anual y requiere una decisión de la JAL.
 
 ## Conexión con el aplicativo
 

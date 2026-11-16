@@ -1,0 +1,56 @@
+# Publica el portal público (portal/) en GitHub Pages. No toca el aplicativo.
+# Requisito único: Settings → Pages → Source: «GitHub Actions».
+name: Portal
+
+on:
+  push:
+    branches: [main]
+    paths: ['portal/**', '.github/workflows/portal.yml']
+  pull_request:
+    paths: ['portal/**', '.github/workflows/portal.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+      - run: npm ci
+      # Compilación y pruebas en la raíz; la de Pages lleva el prefijo del repositorio.
+      - run: npm run verify
+      - run: npm run build
+        env:
+          PORTAL_BASE: /${{ github.event.repository.name }}
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: portal/dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

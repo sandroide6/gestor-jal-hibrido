@@ -32,9 +32,11 @@ La guía para agregar contenido, las validaciones y la publicación está en `co
 
 Falla si falta `titulo`, `descripcion`, `actualizado` o `estado`; si un enlace interno, ancla, captura o relacionado no existe; o si encuentra algo que parece dato sensible (correos reales salvo `@ejemplo.test`, números de 8 a 10 dígitos, tokens, claves, direcciones de servicios internos). Avisa de páginas con más de 180 días sin revisar.
 
-## Publicación (no realizada; requiere autorización)
+## Publicación
 
-Proyecto de Cloudflare Pages separado: raíz `portal`, compilación `npm ci && npm run build`, salida `dist`. Plan gratuito, dirección `*.pages.dev`. Un dominio propio es opcional y tiene costo.
+GitHub Pages, con `.github/workflows/portal.yml`: cada cambio en `portal/` que llega a `main` se compila con `PORTAL_BASE=/gestor-jal-hibrido`, se prueba y se publica en `https://sandroide6.github.io/gestor-jal-hibrido/`. Requisito único en el repositorio: *Settings → Pages → Source: GitHub Actions*.
+
+Alternativa: proyecto de Cloudflare Pages separado (raíz `portal`, `npm ci && npm run build`, salida `dist`), sin `PORTAL_BASE`.
 
 ## Inventario de material audiovisual
 
