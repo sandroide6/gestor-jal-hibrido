@@ -17,7 +17,7 @@ Para pasar el sistema del desarrollador a un responsable técnico institucional.
 
 ## 2. Secretos que se deben entregar o regenerar
 
-`DATABASE_URL`, `JWT_SECRET`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `ENCRYPTION_KEY`, `METRICS_TOKEN`, `GOOGLE_CLIENT_SECRET`, `LOCAL_AGENT_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY`, autenticación de Tailscale y ngrok, contraseña del administrador.
+`DATABASE_URL`, `JWT_SECRET`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `ENCRYPTION_KEY`, `METRICS_TOKEN`, `GOOGLE_CLIENT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, credencial del equipo de respaldo (DPAPI en ese equipo), autenticación de Tailscale y ngrok, contraseña del administrador.
 
 **Recomendación:** después de transferir, **regenerar** todos con `node deploy/generar-claves.js` y en cada servicio. Efectos: se cierran las sesiones (claves JWT) y hay que reconectar Drive (`ENCRYPTION_KEY`). Ver [Operación](../07_OPERACION/OPERACION_Y_MANTENIMIENTO.md#5-cambio-de-claves-ante-sospecha-de-filtración).
 

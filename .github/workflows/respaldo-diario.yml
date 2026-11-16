@@ -94,6 +94,11 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+      # El panel de administración muestra la fecha del último respaldo verificado
+      - name: Registrar el respaldo en la aplicación
+        run: |
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -c "UPDATE jals SET config = jsonb_set(COALESCE(config, '{}'::jsonb), '{db_backup}', jsonb_build_object('last_success_at', NOW(), 'run_id', '${{ github.run_id }}'))"
+
       - name: Avisar si falló
         if: failure()
         env:

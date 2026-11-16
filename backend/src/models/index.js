@@ -19,6 +19,7 @@ const AuditLog = require('./AuditLog')(sequelize);
 const Notification = require('./Notification')(sequelize);
 const BackupLog    = require('./BackupLog')(sequelize);
 const DocumentCopy = require('./DocumentCopy')(sequelize);
+const LocalAgent   = require('./LocalAgent')(sequelize);
 
 // ── Asociaciones ──────────────────────────────────────────
 
@@ -80,4 +81,5 @@ module.exports = {
   Notification,
   BackupLog,
   DocumentCopy,
+  LocalAgent,
 };

@@ -258,8 +258,10 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
     errorTracking.captureError(err, { path: 'createDocument:pdf' });
   }
 
-  // Las copias a Storage, Drive y el equipo local las hace la cola persistente
-  // (documentStorageService); aquí solo se adelanta una pasada sin esperarla.
+  // Se intenta guardar en Drive (y luego en Storage) ANTES de responder, con tope de
+  // tiempo: la respuesta dice la verdad sobre dónde quedó. Lo que no alcance lo termina
+  // la cola persistente (documentStorageService).
+  await documentStorage.saveNow(doc.id);
   documentStorage.runOnce();
 
   await audit.log({

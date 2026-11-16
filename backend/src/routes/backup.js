@@ -6,7 +6,10 @@ const { spawn } = require('child_process');
 const { Router } = require('express');
 const authenticate = require('../middleware/authenticate');
 const authorize    = require('../middleware/authorize');
-const { Jal, BackupLog } = require('../models');
+const { Jal, BackupLog, LocalAgent } = require('../models');
+const crypto = require('crypto');
+const audit = require('../services/auditService');
+const { hashToken } = require('./backupAgent');
 const drive = require('../services/driveBackupService');
 const documentStorage = require('../services/documentStorageService');
 const logger = require('../config/logger');
@@ -73,7 +76,9 @@ router.get('/callback', async (req, res) => {
     const jal = await Jal.findByPk(jalId);
     if (!jal) return goto('?error=no_jal');
     await Jal.update({
-      config: { ...jal.config, drive_backup: { ...(jal.config?.drive_backup || {}), tokens: encryptJSON(tokens) } },
+      // Las carpetas guardadas pueden ser de otra cuenta o de una autorización anterior que
+      // ya no las ve (scope drive.file): se vuelven a buscar o crear con la nueva.
+      config: { ...jal.config, drive_backup: { ...(jal.config?.drive_backup || {}), tokens: encryptJSON(tokens), folder_id: undefined, docs_folder_id: undefined } },
     }, { where: { id: jal.id } });
     // Las copias detenidas por falta de autorización vuelven a la cola
     await documentStorage.retryStopped(jal.id, 'drive');
@@ -150,7 +155,10 @@ router.get('/auth-url', (req, res) => {
     return res.status(503).json({ error: true, message: 'Configura GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en backend/.env' });
   }
   const redirectUri = `${req.protocol}://${req.get('host')}/v1/backup/drive/callback`;
-  const state = signOAuthState(req.user.jal_id, req.user.sub, req.get('origin'));
+  // Un GET del mismo origen (vía el proxy /v1 de Pages) no manda Origin: se toma del Referer
+  let origin = req.get('origin');
+  try { origin = origin || new URL(req.get('referer')).origin; } catch { /* sin Referer */ }
+  const state = signOAuthState(req.user.jal_id, req.user.sub, origin);
   res.json({ url: drive.getAuthUrl(redirectUri, state) });
 });
 
@@ -160,6 +168,7 @@ router.delete('/disconnect', async (req, res, next) => {
     const cfg = { ...(jal.config?.drive_backup || {}) };
     delete cfg.tokens;
     delete cfg.folder_id;
+    delete cfg.docs_folder_id;
     cfg.auto_enabled  = false;
     cfg.next_backup_at = null;
     await Jal.update({ config: { ...jal.config, drive_backup: cfg } }, { where: { id: req.user.jal_id } });
@@ -193,8 +202,53 @@ router.get('/logs', async (req, res, next) => {
 
 router.get('/copies', async (req, res, next) => {
   try {
-    const jal = await Jal.findByPk(req.user.jal_id);
-    res.json({ ...(await documentStorage.adminStatus(req.user.jal_id)), agente_local_visto: jal.config?.local_agent?.last_seen_at || null });
+    const jalId = req.user.jal_id;
+    const jal = await Jal.findByPk(jalId);
+    const agent = await LocalAgent.findOne({ where: { jal_id: jalId, revoked_at: null }, order: [['created_at', 'DESC']] });
+    // Capacidad de Drive: solo si se puede consultar ahora (no bloquea el panel)
+    let drive_capacidad = null; let drive_error = null;
+    try {
+      drive_capacidad = await Promise.race([drive.getQuota(jalId), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
+    } catch (err) { drive_error = err.kind || (/invalid_grant/.test(err.message) ? 'revocado' : 'no_disponible'); }
+    const plan = await documentStorage.planDriveArchive(jalId, { limit: 50 });
+    delete plan._todos;
+    res.json({
+      ...(await documentStorage.adminStatus(jalId)),
+      agente: agent ? { nombre: agent.name, creado: agent.created_at, visto: agent.last_seen_at, reporte: agent.last_report } : null,
+      drive_capacidad, drive_error,
+      respaldo_bd: jal.config?.db_backup || null,
+      archivo_drive: plan,
+    });
+  } catch (err) { next(err); }
+});
+
+// Copias de un documento por radicado o id
+router.get('/copies/document/:ref', async (req, res, next) => {
+  try {
+    const out = await documentStorage.copiesOfDocument(req.user.jal_id, String(req.params.ref).slice(0, 60));
+    if (!out) return res.status(404).json({ error: true, message: 'Documento no encontrado' });
+    res.json(out);
+  } catch (err) { next(err); }
+});
+
+// Credencial del equipo de respaldo: se crea una nueva (revocando la anterior) y se
+// muestra UNA sola vez. Solo se guarda su sha256.
+router.post('/agent-token', async (req, res, next) => {
+  try {
+    const name = String(req.body?.name || 'Equipo de la JAL').slice(0, 100);
+    const token = crypto.randomBytes(32).toString('base64url');
+    await LocalAgent.update({ revoked_at: new Date() }, { where: { jal_id: req.user.jal_id, revoked_at: null } });
+    await LocalAgent.create({ jal_id: req.user.jal_id, name, token_hash: hashToken(token), created_by: req.user.sub });
+    await audit.log({ userId: req.user.sub, action: 'backup.agent_token.create', resource: `jals/${req.user.jal_id}`, result: 'success', metadata: { name } });
+    res.status(201).json({ token, nombre: name });
+  } catch (err) { next(err); }
+});
+
+router.delete('/agent-token', async (req, res, next) => {
+  try {
+    const [n] = await LocalAgent.update({ revoked_at: new Date() }, { where: { jal_id: req.user.jal_id, revoked_at: null } });
+    await audit.log({ userId: req.user.sub, action: 'backup.agent_token.revoke', resource: `jals/${req.user.jal_id}`, result: 'success', metadata: { revocadas: n } });
+    res.json({ ok: true, revocadas: n });
   } catch (err) { next(err); }
 });
 
