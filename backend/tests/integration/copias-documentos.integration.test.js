@@ -107,7 +107,7 @@ const byDest = (list, format, destination) => list.find((c) => c.format === form
 const dueNow = () => DocumentCopy.update({ next_attempt_at: new Date(0) }, { where: { status: 'pendiente' } });
 
 describe('Copias de documentos en tres destinos', () => {
-  it('flujo completo: Storage verificado libera la base, Drive verificado, el equipo local queda pendiente', async () => {
+  it('flujo completo: primero Drive, luego Storage; con las dos verificadas se libera la base y el equipo local queda pendiente', async () => {
     const res = await crear();
     expect(res.status).toBe(201);
     const id = docId(res);
@@ -125,7 +125,9 @@ describe('Copias de documentos en tres destinos', () => {
       expect(byDest(list, f, 'local').status).toBe('pendiente');
     }
     doc = await Document.findByPk(id);
-    expect(doc.file_docx).toBeNull(); // Postgres no es el almacén: solo bandeja hasta verificar Storage
+    const drv = byDest(list, 'docx', 'drive'); const sto = byDest(list, 'docx', 'storage');
+    expect(drv.verified_at.getTime()).toBeLessThanOrEqual(sto.verified_at.getTime()); // Drive primero
+    expect(doc.file_docx).toBeNull(); // Postgres no es el almacén: solo bandeja hasta tener dos copias
     expect(doc.file_pdf).toBeNull();
     expect((await estado(id))).toEqual({ almacenamiento: 'guardado', respaldo: 'pendiente' });
 
@@ -172,12 +174,35 @@ describe('Copias de documentos en tres destinos', () => {
     expect(dc.status).toBe('atencion');
     expect(dc.last_error_kind).toBe('revocado');
     expect((await estado(id)).almacenamiento).toBe('atencion');
+    // Excepción al orden: con Drive en atención, Storage se crea igual; con una sola copia la base no se vacía
+    expect(byDest(await copies(id), 'docx', 'storage').status).toBe('verificado');
+    expect((await Document.findByPk(id)).file_docx).not.toBeNull();
 
     driveMode.error = null;
     const doc = await Document.findByPk(id);
     expect(await ds.retryStopped(doc.jal_id, 'drive')).toBeGreaterThanOrEqual(2);
     await ds.runOnce();
     expect(byDest(await copies(id), 'docx', 'drive').status).toBe('verificado');
+    expect((await Document.findByPk(id)).file_docx).toBeNull(); // Drive + Storage: ya hay dos copias
+  }, 60000);
+
+  it('Storage espera a Drive; si Drive no confirma en DRIVE_FIRST_GRACE_MIN, Storage se crea igual', async () => {
+    const id = docId(await crear());
+    driveMode.error = Object.assign(new Error('timeout'), { name: 'TimeoutError' }); // transitorio: Drive sigue pendiente
+    await ds.runOnce();
+    let list = await copies(id);
+    expect(byDest(list, 'docx', 'drive').status).toBe('pendiente');
+    expect(byDest(list, 'docx', 'storage').status).toBe('pendiente');
+    expect(byDest(list, 'docx', 'storage').attempts).toBe(0); // ni siquiera se intentó
+
+    // created_at no se puede cambiar con update() de Sequelize: SQL directo
+    await DocumentCopy.sequelize.query("UPDATE document_copies SET created_at = NOW() - interval '31 minutes' WHERE document_id = :id", { replacements: { id } });
+    await dueNow();
+    await ds.runOnce();
+    list = await copies(id);
+    expect(byDest(list, 'docx', 'storage').status).toBe('verificado');
+    expect((await Document.findByPk(id)).file_docx).not.toBeNull(); // una sola copia fuera: la bandeja la retiene
+    expect(await ds._internals.inboxCount()).toBeGreaterThanOrEqual(1);
   }, 60000);
 
   it('se reintenta un número limitado de veces y luego queda en atención', async () => {

@@ -86,9 +86,9 @@ Cada documento emitido (DOCX y PDF) se guarda en tres destinos. No son tres cuen
 ### Flujo
 
 1. Al crear el documento se registra la huella SHA-256 y el tamaño de la versión emitida, y una fila por copia en `document_copies` (estado `pendiente`). El documento lleva un id único y, si viene de sin conexión, `client_local_id`: reenviarlo no crea otro.
-2. Mientras Storage no confirma, el binario queda en Postgres como bandeja de entrada acotada (`STORAGE_INBOX_MAX`). Postgres no es el almacén.
-3. La cola sube a Storage, **descarga y compara la huella**, y solo entonces vacía el binario de Postgres.
-4. La cola copia a Drive (búsqueda idempotente por `appProperties`: un reintento no duplica), compara la huella que devuelve Drive y guarda el id del archivo.
+2. El binario queda en Postgres como bandeja de entrada acotada (`STORAGE_INBOX_MAX`) hasta que haya **dos** copias verificadas fuera de Postgres (Drive, Storage o el equipo). Postgres no es el almacén.
+3. **Primero Drive:** la cola sube desde la bandeja (búsqueda idempotente por `appProperties`: un reintento no duplica), compara la huella que devuelve Drive y guarda el id del archivo.
+4. **Después Storage:** con Drive verificado, la cola sube a Storage, **descarga y compara la huella**. Con Drive y Storage verificados se vacía la bandeja. Excepción: si Drive no confirma en `DRIVE_FIRST_GRACE_MIN` (30) minutos o queda en atención (revocado, sin cuota), Storage se crea igual para no depender solo de la bandeja.
 5. El agente del equipo pide lo pendiente, escribe en un temporal, renombra, calcula la huella del archivo **ya escrito** y la confirma. El servidor la rechaza si no coincide.
 6. La copia temporal se retira solo cuando Drive y el equipo están verificados, pasó `TEMP_RETENTION_DAYS` y Drive confirma **en ese momento** que el archivo sigue ahí con la misma huella. Nunca se retira la última copia.
 
@@ -112,7 +112,7 @@ Las descargas siguen autorizadas por usuario, rol y JAL (el autor, o edil/admini
 
 ### Configuración (sin secretos en el repositorio)
 
-En Render, *Environment*: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (clave de servicio, nunca en el frontend), `STORAGE_BUCKET` (por defecto `documentos-temporales`), `STORAGE_QUOTA_MB` (1024), `STORAGE_INBOX_MAX` (25), `TEMP_RETENTION_DAYS` (7) y `LOCAL_AGENT_TOKEN` (32 caracteres o más, aleatorio). En Supabase › Storage, crear el bucket `documentos-temporales` **privado**. Sin las dos primeras variables el sistema funciona igual, pero los archivos quedan en Postgres hasta que Drive y el equipo los confirman.
+En Render, *Environment*: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (clave de servicio, nunca en el frontend), `STORAGE_BUCKET` (por defecto `documentos-temporales`), `STORAGE_QUOTA_MB` (1024), `STORAGE_INBOX_MAX` (25), `TEMP_RETENTION_DAYS` (7), `DRIVE_FIRST_GRACE_MIN` (30) y `LOCAL_AGENT_TOKEN` (32 caracteres o más, aleatorio). En Supabase › Storage, crear el bucket `documentos-temporales` **privado**. Sin las dos primeras variables el sistema funciona igual, pero los archivos quedan en Postgres hasta que Drive y el equipo los confirman.
 
 Equipo de la JAL: Node 18 o superior. Definir las variables de usuario `GESTOR_URL` y `LOCAL_AGENT_TOKEN` (el mismo valor de Render) y programar `recibir_documentos.bat` al iniciar sesión. Los archivos quedan en `documentos_locales/<jal>/<año>/<tipo>/<radicado>_<id>.<formato>` y un manifiesto diario en `documentos_locales/manifiestos/`. Esa carpeta debe estar en un disco cifrado (BitLocker) con acceso restringido.
 

@@ -11,9 +11,13 @@
 // reinicia a mitad, la fila vuelve a estar disponible al vencer el arriendo. Nada vive
 // solo en memoria ni en el disco efímero.
 //
-// Mientras la copia de Storage no está verificada, el binario sigue en Postgres
-// (file_docx/file_pdf) como bandeja de entrada acotada (INBOX_MAX documentos): así un
-// documento aceptado nunca se queda sin ninguna copia. Al verificar Storage se vacía.
+// Orden: primero Drive, después Storage (temporal) y luego el equipo local. Excepción:
+// si Drive no confirma en DRIVE_FIRST_GRACE_MIN o queda en atención (revocado, sin
+// cuota), Storage se crea igual para no depender solo de la bandeja.
+//
+// Mientras no haya DOS copias verificadas fuera de Postgres, el binario sigue en
+// file_docx/file_pdf como bandeja de entrada acotada (INBOX_MAX documentos): así un
+// documento aceptado nunca se queda con una sola copia.
 const crypto = require('crypto');
 const { Op } = require('sequelize');
 const { Document, DocumentCopy } = require('../models');
@@ -35,6 +39,7 @@ const num = (name, def) => Number(process.env[name]) || def;
 const quotaBytes = () => num('STORAGE_QUOTA_MB', 1024) * 1024 * 1024; // Supabase Free: 1 GB
 const inboxMax = () => num('STORAGE_INBOX_MAX', 25);
 const retentionDays = () => num('TEMP_RETENTION_DAYS', 7);
+const driveGraceMin = () => num('DRIVE_FIRST_GRACE_MIN', 30);
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
@@ -97,6 +102,30 @@ async function storageUsage() {
   return { bytes: Number(row.bytes), pending: row.pending, quota: quotaBytes() };
 }
 
+// Documentos cuyo binario sigue en la bandeja de Postgres esperando a Drive o Storage
+// (el equipo local no cuenta: si está apagado días, no debe bloquear la emisión).
+async function inboxCount() {
+  const [[row]] = await Document.sequelize.query(`
+    SELECT COUNT(DISTINCT d.id)::int AS n
+    FROM documents d JOIN document_copies c ON c.document_id = d.id
+    WHERE c.release_db AND c.destination IN ('drive', 'storage') AND c.status IN ('pendiente', 'atencion')
+      AND ((c.format = 'docx' AND d.file_docx IS NOT NULL) OR (c.format = 'pdf' AND d.file_pdf IS NOT NULL))`);
+  return row.n;
+}
+
+// Vacía la bandeja de un formato solo si ya hay dos copias verificadas fuera de Postgres.
+// Un único UPDATE condicional: dos procesos a la vez no pueden vaciarla antes de tiempo.
+async function releaseIfSafe(documentId, format) {
+  if (!FORMATS.includes(format)) return;
+  await Document.sequelize.query(`
+    UPDATE documents SET file_${format} = NULL
+    WHERE id = :documentId AND file_${format} IS NOT NULL
+      AND EXISTS (SELECT 1 FROM document_copies WHERE document_id = :documentId AND format = :format AND release_db)
+      AND (SELECT COUNT(*) FROM document_copies WHERE document_id = :documentId AND format = :format
+           AND destination IN ('drive', 'storage', 'local') AND status = 'verificado') >= 2`,
+  { replacements: { documentId, format } });
+}
+
 // Llamado antes de aceptar un documento. Rechaza si no hay dónde conservarlo con
 // seguridad: Storage al 90 % de la cuota, o demasiados documentos sin copia en Storage
 // (la bandeja de Postgres no debe crecer sin límite si Storage no responde).
@@ -107,7 +136,7 @@ async function assertCanAccept() {
   if (ratio >= 0.7) {
     sendAlert('storage.capacidad', { summary: `Storage temporal al ${Math.round(ratio * 100)} % de su cuota` }).catch(() => {});
   }
-  if (ratio >= 0.9 || u.pending / 2 >= inboxMax()) {
+  if (ratio >= 0.9 || await inboxCount() >= inboxMax()) {
     throw Object.assign(new Error(
       'No hay espacio seguro para guardar documentos nuevos. Avise al administrador: debe revisar las copias pendientes en Configuración › Copias de seguridad.'
     ), { status: 507, code: 'STORAGE_FULL', expose: true });
@@ -166,16 +195,23 @@ function readDisk(filePath) {
 
 // ── Cola ─────────────────────────────────────────────────
 
+// Storage espera a Drive: solo toma copias cuyo Drive ya está verificado o en atención,
+// o que llevan más de DRIVE_FIRST_GRACE_MIN sin que Drive confirme (la excepción).
+const AFTER_DRIVE = `AND (c.created_at <= NOW() - (:grace || ' minutes')::interval OR NOT EXISTS (
+  SELECT 1 FROM document_copies dc WHERE dc.document_id = c.document_id AND dc.format = c.format
+    AND dc.destination = 'drive' AND dc.status = 'pendiente'))`;
+
 // Toma hasta `limit` copias vencidas de un destino con FOR UPDATE SKIP LOCKED: dos
 // procesos (o dos ticks) nunca trabajan la misma fila.
 async function claim(destination, limit = 10) {
   const [rows] = await Document.sequelize.query(`
     UPDATE document_copies SET next_attempt_at = NOW() + (:lease || ' milliseconds')::interval, updated_at = NOW()
     WHERE id IN (
-      SELECT id FROM document_copies
-      WHERE destination = :destination AND status = 'pendiente' AND next_attempt_at <= NOW()
-      ORDER BY next_attempt_at LIMIT :limit FOR UPDATE SKIP LOCKED)
-    RETURNING id`, { replacements: { destination, limit, lease: String(LEASE_MS) } });
+      SELECT c.id FROM document_copies c
+      WHERE c.destination = :destination AND c.status = 'pendiente' AND c.next_attempt_at <= NOW()
+      ${destination === 'storage' ? AFTER_DRIVE : ''}
+      ORDER BY c.next_attempt_at LIMIT :limit FOR UPDATE OF c SKIP LOCKED)
+    RETURNING id`, { replacements: { destination, limit, lease: String(LEASE_MS), grace: String(driveGraceMin()) } });
   if (!rows.length) return [];
   return DocumentCopy.findAll({ where: { id: rows.map((r) => r.id) } });
 }
@@ -206,10 +242,8 @@ async function processStorage(copy) {
   }
   const back = await storage.download(path);
   if (sha256(back) !== expected) throw Object.assign(new Error('la copia en Storage no coincide con la huella'), { kind: 'corrupto' });
-  await Document.sequelize.transaction(async (transaction) => {
-    await copy.update({ status: 'verificado', remote_ref: path, verified_at: new Date(), last_error_kind: null }, { transaction });
-    if (copy.release_db && src) await doc.update({ [`file_${copy.format}`]: null }, { transaction });
-  });
+  await copy.update({ status: 'verificado', remote_ref: path, verified_at: new Date(), last_error_kind: null });
+  await releaseIfSafe(doc.id, copy.format);
 }
 
 async function processDrive(copy) {
@@ -226,6 +260,7 @@ async function processDrive(copy) {
     folder: [doc.doc_type_name, new Date(doc.created_at).toISOString().slice(0, 10)],
   });
   await copy.update({ status: 'verificado', remote_ref: fileId, verified_at: new Date(), last_error_kind: null });
+  await releaseIfSafe(doc.id, copy.format);
 }
 
 // Retira la copia temporal solo si Drive y el equipo local están verificados, pasó la
@@ -264,7 +299,7 @@ async function cleanupTemp() {
 }
 
 let running = null;
-// Una pasada: Storage, Drive y limpieza. Nunca lanza. Se llama al arrancar, cada minuto
+// Una pasada: Drive, Storage y limpieza. Nunca lanza. Se llama al arrancar, cada minuto
 // mientras Render está despierto, tras crear un documento y cuando el agente local
 // consulta (así encender el equipo también despierta y adelanta la cola).
 function runOnce() {
@@ -274,7 +309,7 @@ function runOnce() {
   if (running) return running;
   running = (async () => {
     try {
-      for (const [destination, handler] of [['storage', processStorage], ['drive', processDrive]]) {
+      for (const [destination, handler] of [['drive', processDrive], ['storage', processStorage]]) {
         if (destination === 'storage' && !storage.isConfigured()) continue;
         for (const copy of await claim(destination)) {
           try { await handler(copy); } catch (err) { await markFailure(copy, err); }
@@ -346,6 +381,6 @@ async function adminStatus(jalId) {
 
 module.exports = {
   FORMATS, MIME, sha256, classify, registerFiles, assertCanAccept, getVerifiedBytes,
-  runOnce, retryStopped, statusForDocuments, adminStatus, storageUsage, summarize,
-  _internals: { claim, processStorage, processDrive, cleanupTemp, markFailure, nextDelayMs },
+  runOnce, retryStopped, statusForDocuments, adminStatus, storageUsage, summarize, releaseIfSafe,
+  _internals: { claim, inboxCount, processStorage, processDrive, cleanupTemp, markFailure, nextDelayMs },
 };

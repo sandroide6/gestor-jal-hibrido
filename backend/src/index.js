@@ -19,7 +19,7 @@ const server = app.listen(PORT, BIND_HOST, () => {
   logger.info(`Entorno: ${process.env.NODE_ENV || 'development'}`);
   // Verificar backups automáticos cada 5 minutos
   setInterval(checkAutoBackups, 5 * 60 * 1000);
-  // Cola de copias de documentos (Storage → Drive → limpieza). Mientras Render duerme no
+  // Cola de copias de documentos (Drive → Storage → limpieza). Mientras Render duerme no
   // corre: al despertar (petición, keepalive o el agente local) retoma lo pendiente.
   documentStorage.runOnce();
   setInterval(() => documentStorage.runOnce(), 60 * 1000);

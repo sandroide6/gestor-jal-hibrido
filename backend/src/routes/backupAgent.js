@@ -89,6 +89,7 @@ router.post('/confirm', async (req, res, next) => {
       return res.status(409).json({ error: true, message: 'La huella no coincide; vuelva a descargar' });
     }
     await copy.update({ status: 'verificado', verified_at: new Date(), remote_ref: String(req.body.path || '').slice(0, 500), last_error_kind: null });
+    await documentStorage.releaseIfSafe(doc.id, copy.format);
     res.json({ ok: true });
   } catch (err) { next(err); }
 });
