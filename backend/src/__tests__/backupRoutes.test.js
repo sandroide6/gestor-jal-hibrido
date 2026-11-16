@@ -160,6 +160,25 @@ describe('GET /v1/backup/drive/auth-url — genera state atado al admin autentic
     expect(decoded.jal_id).toBe('jal-77');
     expect(decoded.type).toBe('drive_oauth_state');
   });
+
+  it('sin cabecera Origin (GET del mismo origen tras el proxy) toma el origen del Referer', async () => {
+    mockOfflineDb();
+    const spy = vi.spyOn(drive, 'getAuthUrl').mockReturnValue('https://accounts.google.com/fake');
+    process.env.GOOGLE_CLIENT_ID = 'x';
+    process.env.GOOGLE_CLIENT_SECRET = 'y';
+    const prev = process.env.ALLOWED_ORIGINS;
+    process.env.ALLOWED_ORIGINS = 'https://gestor-jal.pages.dev';
+    try {
+      await request(app)
+        .get('/v1/backup/drive/auth-url')
+        .set('Authorization', `Bearer ${adminToken()}`)
+        .set('Referer', 'https://gestor-jal.pages.dev/admin/configuracion/backup');
+      const decoded = jwt.verify(spy.mock.calls[0][1], JWT_SECRET, { algorithms: ['HS256'] });
+      expect(decoded.origin).toBe('https://gestor-jal.pages.dev');
+    } finally {
+      process.env.ALLOWED_ORIGINS = prev;
+    }
+  });
 });
 
 describe('Resto de rutas de /v1/backup/drive siguen exigiendo auth de administrador', () => {

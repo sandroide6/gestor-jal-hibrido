@@ -73,7 +73,9 @@ router.get('/callback', async (req, res) => {
     const jal = await Jal.findByPk(jalId);
     if (!jal) return goto('?error=no_jal');
     await Jal.update({
-      config: { ...jal.config, drive_backup: { ...(jal.config?.drive_backup || {}), tokens: encryptJSON(tokens) } },
+      // Las carpetas guardadas pueden ser de otra cuenta o de una autorización anterior que
+      // ya no las ve (scope drive.file): se vuelven a buscar o crear con la nueva.
+      config: { ...jal.config, drive_backup: { ...(jal.config?.drive_backup || {}), tokens: encryptJSON(tokens), folder_id: undefined, docs_folder_id: undefined } },
     }, { where: { id: jal.id } });
     // Las copias detenidas por falta de autorización vuelven a la cola
     await documentStorage.retryStopped(jal.id, 'drive');
@@ -150,7 +152,10 @@ router.get('/auth-url', (req, res) => {
     return res.status(503).json({ error: true, message: 'Configura GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en backend/.env' });
   }
   const redirectUri = `${req.protocol}://${req.get('host')}/v1/backup/drive/callback`;
-  const state = signOAuthState(req.user.jal_id, req.user.sub, req.get('origin'));
+  // Un GET del mismo origen (vía el proxy /v1 de Pages) no manda Origin: se toma del Referer
+  let origin = req.get('origin');
+  try { origin = origin || new URL(req.get('referer')).origin; } catch { /* sin Referer */ }
+  const state = signOAuthState(req.user.jal_id, req.user.sub, origin);
   res.json({ url: drive.getAuthUrl(redirectUri, state) });
 });
 
@@ -160,6 +165,7 @@ router.delete('/disconnect', async (req, res, next) => {
     const cfg = { ...(jal.config?.drive_backup || {}) };
     delete cfg.tokens;
     delete cfg.folder_id;
+    delete cfg.docs_folder_id;
     cfg.auto_enabled  = false;
     cfg.next_backup_at = null;
     await Jal.update({ config: { ...jal.config, drive_backup: cfg } }, { where: { id: req.user.jal_id } });
