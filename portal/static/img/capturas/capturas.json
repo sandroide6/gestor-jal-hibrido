@@ -1,0 +1,184 @@
+{
+  "login": {
+    "ancho": 1200,
+    "alto": 750,
+    "fuente": "rediseno-v2/01-login-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Pantalla para iniciar sesión"
+  },
+  "login-movil": {
+    "ancho": 390,
+    "alto": 844,
+    "fuente": "rediseno-v2/01-login-390.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Iniciar sesión en el celular"
+  },
+  "login-error": {
+    "ancho": 510,
+    "alto": 280,
+    "fuente": "auditoria/correcciones-2026-11/evidencias/14-e2e-capturas/08.png",
+    "fecha": "2026-11-05",
+    "descripcion": "Aviso de correo o contraseña incorrectos"
+  },
+  "privacidad": {
+    "ancho": 1200,
+    "alto": 675,
+    "fuente": "auditoria/correcciones-2026-11/evidencias/14-e2e-capturas/01.png",
+    "fecha": "2026-11-05",
+    "descripcion": "Política de privacidad que se acepta la primera vez"
+  },
+  "cambio-clave": {
+    "ancho": 520,
+    "alto": 580,
+    "fuente": "auditoria/correcciones-2026-11/evidencias/14-e2e-capturas/02.png",
+    "fecha": "2026-11-05",
+    "descripcion": "Ventana para elegir una contraseña propia"
+  },
+  "inicio": {
+    "ancho": 1200,
+    "alto": 750,
+    "fuente": "rediseno-v2/02-inicio-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Inicio: fichas de documentos y documentos recientes"
+  },
+  "inicio-completo": {
+    "ancho": 1200,
+    "alto": 1173,
+    "fuente": "rediseno-v2/02-inicio-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Inicio completo con Mis documentos recientes"
+  },
+  "inicio-movil": {
+    "ancho": 390,
+    "alto": 844,
+    "fuente": "rediseno-v2/02-inicio-390.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Inicio en el celular"
+  },
+  "inicio-sin-firma": {
+    "ancho": 1200,
+    "alto": 712,
+    "fuente": "auditoria/correcciones-2026-11/evidencias/14-e2e-capturas/04.png",
+    "fecha": "2026-11-05",
+    "descripcion": "Aviso para registrar la firma antes del primer documento"
+  },
+  "crear-elegir": {
+    "ancho": 1200,
+    "alto": 750,
+    "fuente": "rediseno-v2/03-crear-elegir-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Crear documento: elegir el tipo"
+  },
+  "crear-datos": {
+    "ancho": 1200,
+    "alto": 917,
+    "fuente": "rediseno-v2/04-crear-datos-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Crear documento: escribir los datos"
+  },
+  "crear-datos-movil": {
+    "ancho": 390,
+    "alto": 844,
+    "fuente": "rediseno-v2/04-crear-datos-390.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Formulario en el celular"
+  },
+  "crear-revision": {
+    "ancho": 1200,
+    "alto": 750,
+    "fuente": "rediseno-v2/05a-crear-revision-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Crear documento: revisión antes de crear"
+  },
+  "crear-listo": {
+    "ancho": 1200,
+    "alto": 778,
+    "fuente": "rediseno-v2/05b-crear-listo-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Documento creado con radicado y descargas"
+  },
+  "buscar": {
+    "ancho": 1200,
+    "alto": 833,
+    "fuente": "rediseno-v2/06-buscar-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Buscar documentos con filtros y revisión"
+  },
+  "buscar-movil": {
+    "ancho": 390,
+    "alto": 844,
+    "fuente": "rediseno-v2/06-buscar-390.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Buscar documentos en el celular"
+  },
+  "resumen": {
+    "ancho": 1200,
+    "alto": 833,
+    "fuente": "rediseno-v2/07-resumen-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Resumen para administración"
+  },
+  "usuarios": {
+    "ancho": 1200,
+    "alto": 583,
+    "fuente": "rediseno-v2/08-usuarios-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Usuarios de la JAL"
+  },
+  "tipos": {
+    "ancho": 1200,
+    "alto": 667,
+    "fuente": "rediseno-v2/09-tipos-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Tipos de documento"
+  },
+  "reportes": {
+    "ancho": 1200,
+    "alto": 833,
+    "fuente": "rediseno-v2/10-reportes-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Reportes con gráficas y descarga en Excel"
+  },
+  "auditoria": {
+    "ancho": 1200,
+    "alto": 667,
+    "fuente": "rediseno-v2/11-auditoria-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Registro de auditoría"
+  },
+  "configuracion": {
+    "ancho": 1200,
+    "alto": 833,
+    "fuente": "rediseno-v2/12-configuracion-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Configuración de la JAL"
+  },
+  "perfil": {
+    "ancho": 1200,
+    "alto": 833,
+    "fuente": "rediseno-v2/14-perfil-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Mi perfil, firma y verificación en dos pasos"
+  },
+  "ayuda-app": {
+    "ancho": 1200,
+    "alto": 750,
+    "fuente": "rediseno-v2/15-ayuda-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Página Ayuda dentro del aplicativo"
+  },
+  "menu-movil": {
+    "ancho": 390,
+    "alto": 844,
+    "fuente": "rediseno-v2/16-menu-movil-390.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Menú del celular"
+  },
+  "notificaciones": {
+    "ancho": 1200,
+    "alto": 583,
+    "fuente": "rediseno-v2/17-notificaciones-1440.png",
+    "fecha": "2026-10-29",
+    "descripcion": "Panel de notificaciones"
+  }
+}
