@@ -12,9 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ping backend (despierta Render y consulta la base)
+        env:
+          # Variable del repositorio FRONTEND_URL (p. ej. la de Cloudflare Pages); si no existe, Vercel.
+          FRONTEND_URL: ${{ vars.FRONTEND_URL || 'https://gestor-jal-frontend-navy.vercel.app' }}
         run: |
           for i in 1 2 3 4 5 6; do
-            code=$(curl -s -m 90 -o /dev/null -w '%{http_code}' https://gestor-jal-frontend-navy.vercel.app/v1/health || true)
+            code=$(curl -s -m 90 -o /dev/null -w '%{http_code}' "$FRONTEND_URL/v1/health" || true)
             echo "intento $i: $code"
             [ "$code" = "200" ] && exit 0
             sleep 30

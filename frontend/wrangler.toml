@@ -1,0 +1,10 @@
+# Configuración de Cloudflare Pages (frontend). Con este archivo en la carpeta raíz del
+# proyecto de Pages (frontend/), el panel toma de aquí el directorio de salida y las
+# variables. Guía: docs/06_DESPLIEGUE/CLOUDFLARE_PAGES.md
+name = "gestor-jal"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Backend real. Las funciones de functions/ reenvían /v1/* y /health aquí.
+BACKEND_URL = "https://gestor-jal-backend.onrender.com"
