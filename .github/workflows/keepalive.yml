@@ -34,7 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      HEALTH_URL: ${{ vars.HEALTH_URL || 'https://gestor-jal-frontend-navy.vercel.app/v1/health' }}
+      # HEALTH_URL, o FRONTEND_URL (p. ej. Cloudflare Pages) + /v1/health; si no existen, Vercel.
+      HEALTH_URL: ${{ vars.HEALTH_URL || format('{0}/v1/health', vars.FRONTEND_URL || 'https://gestor-jal-frontend-navy.vercel.app') }}
     steps:
       - name: Consultar /v1/health (despierta Render y consulta la base)
         run: |

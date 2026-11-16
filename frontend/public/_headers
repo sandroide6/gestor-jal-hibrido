@@ -1,0 +1,17 @@
+# Cabeceras de Cloudflare Pages para los archivos estáticos (no aplican a /v1, que
+# responde el backend a través de functions/).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Archivos con hash de Vite: nunca cambian de contenido
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# El service worker y la página deben revisarse siempre para que lleguen las actualizaciones
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
