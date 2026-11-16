@@ -77,6 +77,9 @@ beforeEach(async () => {
   for (const k of ['STORAGE_QUOTA_MB', 'STORAGE_BUDGET_MB', 'TEMP_RETENTION_DAYS', 'LOCAL_MIN_FREE_MB', 'LOCAL_MAX_AGE_DAYS', 'DRIVE_ACTIVE_DAYS']) delete process.env[k];
   process.env.STORAGE_INBOX_MAX = '100000'; // la base de pruebas es compartida entre corridas
   process.env.LOCAL_DOC_OUTPUT_PATH = fs.mkdtempSync(path.join(os.tmpdir(), 'agente-'));
+  // Cada prueba empieza con la cola del equipo vacía: el agente toma 50 por pasada y las
+  // copias locales sobrantes de pruebas anteriores dejarían fuera las de la prueba actual.
+  await DocumentCopy.update({ next_attempt_at: new Date('2100-01-01') }, { where: { destination: 'local', status: ['pendiente', 'atencion'] } });
   vi.spyOn(require('../../src/services/libreOfficeConverter'), 'convert').mockResolvedValue(PDF);
   vi.spyOn(drive, 'storeDocumentFile').mockImplementation(async (jalId, f) => {
     if (driveMode.error) throw driveMode.error;
