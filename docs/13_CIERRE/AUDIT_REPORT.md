@@ -1,6 +1,6 @@
 # Informe de auditoría integral — Gestor JAL 2.1.0
 
-**Fecha:** 17 de noviembre de 2026 · **Base revisada:** `main` en `6509256` (PR #38) más los cambios de la versión candidata 2.1.0 · **Punto de restauración previo:** etiqueta `pre-cierre-2026-11-17` (= `6509256`).
+**Fecha:** 17 de noviembre de 2026 · **Base revisada:** `main` en `6509256` (PR #38) más los cambios de la versión candidata 2.1.0 · **Punto de restauración previo:** commit `6509256` de `main` (etiqueta prevista `pre-cierre-2026-11-17`).
 
 Este informe continúa las auditorías anteriores y no las repite: la de octubre ([`docs/AUDITORIA_2026-10.md`](../AUDITORIA_2026-10.md) y [`00_LEEME/ESTADO_REAL_DEL_PROYECTO.md`](../00_LEEME/ESTADO_REAL_DEL_PROYECTO.md)) y la de producción del 5 de noviembre con sus correcciones (copias en la carpeta de entrega del proyecto: `auditoria/AUDITORIA_PRODUCCION_2026-11-05.md` y `auditoria/CORRECCIONES_2026-11.md`). Todo lo que aquí se afirma se volvió a comprobar hoy, salvo donde se dice lo contrario.
 
@@ -34,7 +34,7 @@ Prioridad: **Crítico** impide usar o entregar con seguridad · **Alto** debe re
 | M-02 | Medio | El chat enviaba al modelo (Ollama en un equipo personal) los nombres de los beneficiarios de los últimos documentos; la petición no tenía tiempo límite; el botón se mostraba a todos aunque el chat solo responde si ese equipo está encendido. Sin uso registrado en los logs de Render | `routes/chat.js`; logs de Render desde el 20-10 | **Corregido**: sin nombres, límite de 60 s, botón oculto salvo `VITE_CHAT_ENABLED=true` |
 | M-03 | Medio | Tailscale corre dentro del contenedor de producción y lo une a una red personal (`TS_AUTHKEY`), solo para el chat | Logs de Render | Recomendado quitar `TS_AUTHKEY` si el chat queda apagado. **Necesita autorización** |
 | M-04 | Medio | README y arquitectura describían Vercel, ngrok y el chat como el modo principal | README, `ARQUITECTURA_GENERAL.md`, `INSTALACION_Y_DESPLIEGUE.md` | **Corregido** |
-| M-05 | Medio | `/health` siempre decía versión `0.1.0`; no había etiquetas ni releases; versiones distintas en cada `package.json` | `routes/health.js`; `git tag` vacío | **Corregido**: 2.1.0 en todo, versión real en `/health`, etiquetas |
+| M-05 | Medio | `/health` siempre decía versión `0.1.0`; no había etiquetas ni releases; versiones distintas en cada `package.json` | `routes/health.js`; `git tag` vacío | **Corregido**: 2.1.0 en todo y versión real en `/health`. Etiquetas: por crear (ver PROJECT_STATUS) |
 | M-06 | Medio | Render gratuito: 750 h/mes compartidas con otros 2 servicios de la misma cuenta (SportPyramid, lama-backend), arranque en frío y 1 a 2 min de `502` durante cada despliegue | Render | Aceptado (sin costo). Ver [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) |
 | M-07 | Medio | Copia de documentos en el equipo de la JAL pendiente (agente sin credencial). Hoy cada documento nuevo tiene 2 copias (Drive y temporal) | Supabase: `local pendiente 2` | Pendiente a propósito (Albert) |
 | M-08 | Medio | El portal no tenía vista previa al compartir (Open Graph), dirección canónica ni un sitemap válido | Portal en vivo | **Corregido** |
@@ -66,7 +66,7 @@ Criterio: se parte de 100 y se descuenta por cada hallazgo abierto según su pri
 | G. Portal | **86** | 54 páginas, sin enlaces rotos, coherente con la app. Resta: tutoriales en video sin voz ni subtítulos |
 | H. Rendimiento | **74** | Página de inicio de sesión en ~80 ms desde Pages, API en 3 ms con la base despierta. Resta: arranque en frío de Render, 0,1 CPU, precarga de 1,6 MB, carga no medida en Render |
 | I. Infraestructura y despliegue | **66** | Despliegue automático con migraciones y vuelta atrás de Render, CI de 6 trabajos. Resta: A-01, A-06, A-07, M-06, cron de GitHub poco fiable |
-| J. Repositorio | **72** | Commits convencionales, CHANGELOG, plantillas de configuración, Dependabot, ahora SECURITY.md y etiquetas. Resta: A-04, M-09, sin LICENSE definitiva |
+| J. Repositorio | **72** | Commits convencionales, CHANGELOG, plantillas de configuración, Dependabot, ahora SECURITY.md. Resta: sin etiquetas todavía, A-04, M-09, sin LICENSE definitiva |
 | K. Documentación | **84** | Completa y con evidencias; ahora consolidada y al día. Resta: volumen alto, varios documentos con fecha de octubre |
 | L. Legal y PI | **40** | El análisis existe, pero nada está resuelto: titularidad, licencia, datos personales, repositorio público, escudos en plantillas |
 | M. Entrega institucional | **62** | Inventario, manuales, videos y evidencias listos. Resta: acta, cuentas institucionales, capacitación con evidencia, decisiones legales |

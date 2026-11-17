@@ -65,5 +65,5 @@ Dependencias que podrían generar costo futuro: el plan de Render si las horas n
 ## 5. Vuelta atrás (rollback)
 
 - **Aplicación:** en Render, *Deploys › Rollback* a la versión anterior; en Cloudflare Pages, *Deployments › Rollback*. Las migraciones de 2.1.0: ninguna nueva.
-- **Código:** la etiqueta `pre-cierre-2026-11-17` marca el estado previo a esta versión; `v2.1.0-rc.1` la versión candidata.
+- **Código:** el commit `6509256` de `main` es el estado previo a esta versión (crear sobre él la etiqueta `pre-cierre-2026-11-17`); la versión candidata es el último commit de la PR de cierre (etiqueta `v2.1.0-rc.1`). Las etiquetas no se pudieron subir desde el entorno de trabajo: se crean en GitHub › Releases › *Draft a new release* o con `git tag` y `git push --tags`.
 - **Datos:** restaurar un respaldo cifrado en una base nueva y apuntar `DATABASE_URL` a ella ([`RESPALDO_Y_RESTAURACION.md`](../07_OPERACION/RESPALDO_Y_RESTAURACION.md)).

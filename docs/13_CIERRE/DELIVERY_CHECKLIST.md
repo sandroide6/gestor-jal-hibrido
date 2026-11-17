@@ -9,7 +9,7 @@
 | # | Elemento | Estado | Dónde | Observación |
 |---|---|---|---|---|
 | 1 | Aplicativo funcionando | ✅ | https://gestor-jal.pages.dev | Verificado el 17-11 |
-| 2 | Código fuente, versión etiquetada | ⚠️ | Repositorio, etiqueta `v2.1.0` al aprobar (`v2.1.0-rc.1` hoy) | Forma de entrega según el modelo legal (🔒) |
+| 2 | Código fuente, versión etiquetada | ⚠️ | Repositorio, etiqueta `v2.1.0` al aprobar (por crear) | Forma de entrega según el modelo legal (🔒) |
 | 3 | Accesos: usuario administrador de la JAL | ⚠️ | En la app | Activar verificación en dos pasos (A-03) |
 | 4 | Accesos a servicios (GitHub, Render, Supabase, Cloudflare, Google) | ❌ 🔒 | Cuentas personales | Decidir si se transfieren (DJ-10) |
 | 5 | Manual de usuario | ✅ | [Manual funcional](../04_PRODUCTO/MANUAL_FUNCIONAL.md) y Ayuda dentro de la app y en el portal | |

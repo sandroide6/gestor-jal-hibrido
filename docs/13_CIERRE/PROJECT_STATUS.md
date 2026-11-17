@@ -1,6 +1,6 @@
 # Estado del proyecto — punto de congelamiento
 
-**Fecha:** 17-11-2026 · **Versión candidata:** 2.1.0 (`v2.1.0-rc.1`) · **Punto de restauración anterior:** `pre-cierre-2026-11-17` · **Veredicto:** listo para producción con observaciones ([detalle](PRODUCTION_READINESS.md))
+**Fecha:** 17-11-2026 · **Versión candidata:** 2.1.0 (PR de cierre; etiqueta prevista `v2.1.0-rc.1`) · **Punto de restauración anterior:** commit `6509256` de `main` (etiqueta prevista `pre-cierre-2026-11-17`) · **Veredicto:** listo para producción con observaciones ([detalle](PRODUCTION_READINESS.md))
 
 El desarrollo queda **en pausa** en esta versión. No hay funcionalidades a medio hacer en `main`. Lo que sigue son decisiones y tareas de operación, no desarrollo.
 
@@ -8,7 +8,7 @@ El desarrollo queda **en pausa** en esta versión. No hay funcionalidades a medi
 
 | Qué | Valor |
 |---|---|
-| Código | `main` + PR de cierre 2.1.0. Etiqueta `v2.1.0-rc.1` en el último commit de la PR |
+| Código | `main` + PR de cierre 2.1.0. Las etiquetas `pre-cierre-2026-11-17` (sobre `6509256`) y `v2.1.0` (al fusionar) quedan por crear: el entorno de trabajo no permite subir etiquetas |
 | Producción | Frontend en Cloudflare Pages, backend en Render (`gestor-jal-backend`), base y depósito temporal en Supabase (`gestor-jal`), documentos en el Drive de la JAL, portal en GitHub Pages |
 | Versión publicada hoy | `6509256` (PR #38). La 2.1.0 se publica sola al fusionar la PR de cierre |
 | Base de datos | 30 migraciones aplicadas (última `20260101000030`); 2.1.0 no agrega migraciones |
