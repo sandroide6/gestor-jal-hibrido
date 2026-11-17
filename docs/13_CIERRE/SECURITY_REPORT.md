@@ -32,8 +32,8 @@
 | A01 Control de acceso roto | Controlado (roles, JAL, revocación). Sin hallazgos nuevos |
 | A02 Fallas criptográficas | Controlado. Pendiente bajo: el secreto TOTP se guarda sin cifrar (B-06) |
 | A03 Inyección | Controlado (ORM parametrizado, Joi). El chat limita longitud y número de mensajes; su contexto ya no lleva nombres de ciudadanos |
-| A04 Diseño inseguro | Aceptable. El chat dependía de un equipo personal unido por Tailscale (M-03) |
-| A05 Configuración insegura | **A-02** (`TRUST_PROXY_HOPS`) abierto; CSP de la app corregida |
+| A04 Diseño inseguro | Aceptable. El chat dependía de un equipo personal unido por Tailscale (M-03, retirado el 17-11) |
+| A05 Configuración insegura | A-02 (`TRUST_PROXY_HOPS=4`) aplicado el 17-11; CSP de la app corregida |
 | A06 Componentes vulnerables | `npm audit --omit=dev`: backend 5 moderadas en la cadena de `sequelize-cli` (sin entradas externas), frontend 0. Las PR de Dependabot pendientes las atiende otro trabajo |
 | A07 Fallas de identificación | Controlado; **A-03**: nadie usa la verificación en dos pasos |
 | A08 Integridad de software y datos | CI en cada PR, huella SHA-256 de cada archivo emitido, lockfiles. Las acciones de GitHub se usan por versión mayor, no por hash |
@@ -44,9 +44,9 @@
 
 | # | Riesgo | Prioridad | Qué hacer | Quién |
 |---|---|---|---|---|
-| A-02 | El límite de intentos de inicio de sesión se reparte entre todos (IP interna) | Alto | En Render: `TRUST_PROXY_HOPS=4`. Luego revisar en el log «Diagnóstico de proxy» que `req_ip` ya no empiece por `10.` | Albert autoriza; se aplica en 2 min |
+| A-02 | El límite de intentos de inicio de sesión se reparte entre todos (IP interna) | Alto | En Render: `TRUST_PROXY_HOPS=4`. Luego revisar en el log «Diagnóstico de proxy» que `req_ip` ya no empiece por `10.` | **Aplicado el 17-11** |
 | A-03 | Sin verificación en dos pasos | Alto | Mi perfil › Verificación en dos pasos, empezando por el administrador | Albert |
-| M-03 | Tailscale en producción unido a una red personal | Medio | Si el chat queda apagado, borrar `TS_AUTHKEY` en Render (y `OLLAMA_URL`) | Albert autoriza |
+| M-03 | Tailscale en producción unido a una red personal | Medio | `TS_AUTHKEY` y `OLLAMA_URL` vaciados en Render; el contenedor arranca sin Tailscale | **Aplicado el 17-11** |
 | A-07 | Fallas sin aviso inmediato | Alto (aceptado) | Cuando quieras: tema de ntfy.sh en `ALERT_WEBHOOK_URL` (Render y GitHub) | Albert |
 | B-06 | Secreto TOTP sin cifrar; política aceptada solo en la interfaz | Bajo | Cifrar con `ENCRYPTION_KEY`; exigir la aceptación en el backend | Próximo desarrollo |
 | — | Reportes privados de vulnerabilidades | Bajo | Activar *Settings › Code security › Private vulnerability reporting* para que funcione `SECURITY.md` | Albert |

@@ -12,7 +12,7 @@ El aplicativo ya está en uso en la JAL y funciona: el flujo completo (entrar, c
 
 1. **Un riesgo crítico institucional (C-01):** no hay responsable del tratamiento ni autorización de los ciudadanos documentados. Es una obligación legal, no técnica.
 2. **Un requisito obligatorio sin verificar (A-01):** el respaldo diario automático todavía no ha corrido solo ni una vez.
-3. **Riesgos altos con arreglo simple que esperan autorización o una acción tuya:** A-02 (límite de inicio de sesión compartido) y A-03 (verificación en dos pasos).
+3. **Un riesgo alto que espera una acción tuya:** A-03 (verificación en dos pasos). A-02 (límite de inicio de sesión compartido) quedó aplicado el 17-11.
 
 Para la **entrega institucional formal** (acta, transferencia, réplica en otras JAL) el veredicto es **no listo** hasta resolver titularidad, licencia y datos personales ([LEGAL_AND_LICENSING.md](LEGAL_AND_LICENSING.md)).
 
@@ -30,7 +30,7 @@ Para la **entrega institucional formal** (acta, transferencia, réplica en otras
 | 8 | Copias de cada documento nuevo en 2 lugares con huella | ✅ Verificado | Drive 2/2, temporal 2/2 |
 | 9 | Respaldo diario de la base, cifrado y con restauración probada | ⚠️ Código y ensayo verificados; **horario sin verificar** | 2 corridas manuales correctas; ensayo local hoy |
 | 10 | Cabeceras de seguridad (CSP) en la app | ⏳ Corregido, se publica al fusionar | `frontend/public/_headers` |
-| 11 | Límite de intentos por usuario real | ❌ Pendiente de autorización | A-02 |
+| 11 | Límite de intentos por usuario real | ✅ Aplicado el 17-11 | A-02: `TRUST_PROXY_HOPS=4`; log «Diagnóstico de proxy» |
 | 12 | Verificación en dos pasos del administrador | ❌ Paso de Albert | A-03 |
 | 13 | Aviso de fallas en el momento | ❌ Decisión de Albert (omitido) | A-07 |
 | 14 | Base legal de datos de ciudadanos | ❌ Institucional | C-01 |

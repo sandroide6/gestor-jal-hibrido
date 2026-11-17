@@ -56,7 +56,7 @@ Migraciones: siempre reversibles (`down`), nunca editar una ya aplicada. Se apli
 |---|---|---|
 | «El servidor se está despertando» más de 2 minutos | Render sin horas o caído | Render › Events/Logs; ver horas del mes |
 | «La base de datos no responde» | Supabase pausado | Supabase › *Restore project* |
-| No deja iniciar sesión a nadie durante 15 min | Límite por IP compartido (A-02) | Esperar 15 min; aplicar `TRUST_PROXY_HOPS=4` |
+| No deja iniciar sesión a nadie durante 15 min | Límite por IP compartido (A-02) | Esperar 15 min; comprobar en Render que `TRUST_PROXY_HOPS` siga en 4 |
 | Documentos «en atención» en Copias de seguridad | Drive desconectado o sin cuota | Reconectar Drive desde la app |
 | Respaldo diario en rojo | Secreto `SUPABASE_DB_URL` o `BACKUP_PASSPHRASE` cambiado | GitHub › Settings › Secrets |
 | La app no muestra un cambio publicado | Service worker con la versión anterior | Recargar dos veces o cerrar y abrir la pestaña |

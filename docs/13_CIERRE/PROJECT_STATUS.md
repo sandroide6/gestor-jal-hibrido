@@ -40,10 +40,10 @@ El desarrollo queda **en pausa** en esta versión. No hay funcionalidades a medi
 
 ### Necesitan tu autorización (se aplican en minutos)
 
+Aplicados el 17-11 con tu autorización: A-02 (`TRUST_PROXY_HOPS=4`) y M-03 (`TS_AUTHKEY` y `OLLAMA_URL` vaciados; el chat queda apagado).
+
 | # | Acción | Por qué |
 |---|---|---|
-| A-02 | Render › Environment: `TRUST_PROXY_HOPS=4` | Que el límite de intentos sea por persona y no compartido |
-| M-03 | Render › Environment: borrar `TS_AUTHKEY` y `OLLAMA_URL` (si el chat queda apagado) | Quita del servidor de producción la conexión a una red personal y libera memoria |
 | M-09 | Borrar las ramas ya fusionadas en `main` (13 hoy; otras 6 tienen trabajo sin fusionar y hay que revisarlas antes); poner descripción y sitio del repositorio (`https://sandroide6.github.io/gestor-jal-hibrido/`, hoy apunta a Vercel) | Repositorio ordenado |
 | — | Fusionar la PR de cierre y crear la etiqueta `v2.1.0` | Publica 2.1.0 |
 
