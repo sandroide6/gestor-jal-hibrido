@@ -14,12 +14,15 @@ name: Monitor y keepalive
 
 on:
   schedule:
-    # Cada 10 min de 06:00 a 20:59 en Colombia (11:00–01:59 UTC) y una vez por hora de
+    # Cada 10 min de 06:00 a 22:59 en Colombia (11:00–03:59 UTC) y una vez por hora de
     # noche. Así Render no se duerme en horario de uso pero el servicio no queda encendido
     # las 24 h: el plan gratis de Render da 750 horas al mes por espacio de trabajo, y
     # 24 h × 31 días = 744 h dejaría sin horas a cualquier otro servicio gratuito.
-    - cron: '*/10 0-1,11-23 * * *'
-    - cron: '0 2-10 * * *'
+    # GitHub retrasa u omite muchos cron programados (del 5 al 17/11/2026 corrió 6 veces),
+    # así que esto es solo un respaldo: lo que mantiene despierto a Render en ese horario
+    # es el propio backend (backend/src/services/selfKeepalive.js).
+    - cron: '*/10 0-3,11-23 * * *'
+    - cron: '0 4-10 * * *'
   workflow_dispatch:
 
 permissions:
