@@ -10,6 +10,15 @@ const DEFAULT_BACKEND_URL = 'https://gestor-jal-backend.onrender.com';
 // Cabeceras que añade Cloudflare y que no deben llegar a Render tal cual.
 const STRIP_HEADERS = ['cf-connecting-ip', 'cf-ipcountry', 'cf-ray', 'cf-visitor', 'x-real-ip'];
 
+const WAKING_MESSAGE = 'El servidor se está despertando. Puede tardar hasta un minuto.';
+const WAKE_STATUSES = new Set([429, 502, 503, 504]);
+
+export function isRenderWakeResponse(response) {
+  if (!WAKE_STATUSES.has(response.status)) return false;
+  const type = response.headers.get('content-type') || '';
+  return !type.includes('application/json');
+}
+
 export async function proxyToBackend({ request, env }) {
   const backend = new URL(env.BACKEND_URL || DEFAULT_BACKEND_URL);
   const incoming = new URL(request.url);
@@ -39,9 +48,27 @@ export async function proxyToBackend({ request, env }) {
     response = await fetch(target.toString(), init);
   } catch (err) {
     return new Response(
-      JSON.stringify({ error: true, message: 'El servidor no responde. Intente de nuevo en un minuto.' }),
+      JSON.stringify({ error: true, code: 'BACKEND_WAKING', message: WAKING_MESSAGE }),
       { status: 502, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } },
     );
+  }
+
+  // Render pone delante de cada servicio su propia capa (Cloudflare). Mientras el plan
+  // gratis despierta tras un rato sin uso, esa capa responde con páginas HTML: 503
+  // "Application loading" o 429 con una verificación anti-bots que este proxy no puede
+  // superar. Nada de eso llega al backend (no deja logs) ni es JSON, y el navegador
+  // terminaba mostrando "HTTP 429" o "La base de datos no responde". Se traduce a un 502
+  // JSON, que la app ya trata como "el servidor se está despertando" y reintenta.
+  // Los 429/503 propios del backend siempre son JSON y pasan tal cual.
+  if (isRenderWakeResponse(response)) {
+    return new Response(JSON.stringify({ error: true, code: 'BACKEND_WAKING', message: WAKING_MESSAGE }), {
+      status: 502,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+        'retry-after': '5',
+      },
+    });
   }
 
   const out = new Response(response.body, response);

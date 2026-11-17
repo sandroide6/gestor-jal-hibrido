@@ -9,6 +9,7 @@ const { checkAutoBackups } = require('./services/driveBackupService');
 const documentStorage = require('./services/documentStorageService');
 const wordConverter = require('./services/wordConverter');
 const { sendAlert } = require('./services/alertService');
+const selfKeepalive = require('./services/selfKeepalive');
 
 const PORT      = parseInt(process.env.PORT || '3001', 10);
 const BIND_HOST = '0.0.0.0';
@@ -23,6 +24,8 @@ const server = app.listen(PORT, BIND_HOST, () => {
   // corre: al despertar (petición, keepalive o el agente local) retoma lo pendiente.
   documentStorage.runOnce();
   setInterval(() => documentStorage.runOnce(), 60 * 1000);
+  // En Render: no dormirse en horario de uso (ver services/selfKeepalive.js)
+  selfKeepalive.start();
   // Pre-calentar Word en segundo plano para que el primer documento sea rápido —
   // solo tiene sentido en Windows (Word COM). En Linux (Render) ni lo intenta: además
   // de ser inútil ahí, un `spawn('powershell.exe', …)` que falla en un binario que no

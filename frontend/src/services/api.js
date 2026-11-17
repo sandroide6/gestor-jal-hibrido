@@ -9,9 +9,8 @@ function reportServerStatus(status) {
   useServerStatusStore.getState().setBackendStatus(status);
 }
 
-// 502/504 los devuelve el proxy de Vercel (rewrite /v1/* → Render) cuando Render tarda
-// demasiado en despertar — el backend no respondió, así que cuenta como "unreachable",
-// no como "ok".
+// 502/504 los devuelve el proxy (Pages o Vercel) cuando Render está despertando o tarda
+// demasiado — el backend no respondió, así que cuenta como "unreachable", no como "ok".
 export function statusFromResponse(httpStatus) {
   if (httpStatus === 502 || httpStatus === 504) return 'unreachable';
   return httpStatus === 503 ? 'degraded' : 'ok';
@@ -49,6 +48,32 @@ function withCsrfHeader(method, headers) {
   return csrfToken ? { ...headers, 'X-CSRF-Token': csrfToken } : headers;
 }
 
+// Lecturas (GET) que llegan mientras Render despierta: el proxy de Pages responde 502
+// (o 504 si se cansa de esperar). En vez de mostrar "No se pudo cargar…" en cada
+// pantalla, se reintenta cada WAKE_RETRY_MS hasta WAKE_MAX_MS; el aviso "El servidor
+// se está despertando" (ServerStatusBanner) se ve mientras tanto. Solo GET: repetir
+// una escritura podría duplicarla. Un fallo de red (sin respuesta) no se reintenta
+// aquí porque también es el caso "sin conexión", que tiene su propio flujo.
+export const WAKE_RETRY_MS = 5000;
+export const WAKE_MAX_MS = 90_000;
+const WAKE_HTTP_STATUSES = new Set([502, 504]);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function fetchWithWakeRetry(url, init, method) {
+  const deadline = Date.now() + WAKE_MAX_MS;
+  for (;;) {
+    const res = await fetch(url, init);
+    const canRetry = method === 'GET'
+      && WAKE_HTTP_STATUSES.has(res.status)
+      && Date.now() + WAKE_RETRY_MS <= deadline
+      && (typeof navigator === 'undefined' || navigator.onLine !== false);
+    if (!canRetry) return res;
+    reportServerStatus('unreachable');
+    await sleep(WAKE_RETRY_MS);
+  }
+}
+
 async function request(path, options = {}) {
   // `token` ya no se usa para autenticar (el access token vive en una cookie httpOnly
   // que el navegador adjunta solo, vía credentials:'include') — se sigue aceptando en
@@ -69,11 +94,11 @@ async function request(path, options = {}) {
 
   let res;
   try {
-    res = await fetch(`${BASE_URL}${path}${qs}`, {
+    res = await fetchWithWakeRetry(`${BASE_URL}${path}${qs}`, {
       ...rest,
       headers,
       credentials: 'include',
-    });
+    }, method);
   } catch (networkErr) {
     reportServerStatus('unreachable');
     throw networkErr;
@@ -113,11 +138,11 @@ async function requestBlob(path, options = {}) {
 
   let res;
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
+    res = await fetchWithWakeRetry(`${BASE_URL}${path}`, {
       ...rest,
       headers,
       credentials: 'include',
-    });
+    }, method);
   } catch (networkErr) {
     reportServerStatus('unreachable');
     throw networkErr;
