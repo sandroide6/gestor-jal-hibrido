@@ -17,7 +17,10 @@ name: Respaldo diario
 
 on:
   schedule:
-    - cron: '30 7 * * *' # 02:30 en Colombia (UTC-5)
+    # GitHub omite muchos cron en los minutos :00 y :30 (el del 17/11/2026 no corrió).
+    # Dos horarios en minutos poco usados: si uno se pierde, el otro deja la copia del día.
+    - cron: '47 7 * * *'  # 02:47 en Colombia (UTC-5)
+    - cron: '13 18 * * *' # 13:13 en Colombia
   workflow_dispatch:
 
 permissions:

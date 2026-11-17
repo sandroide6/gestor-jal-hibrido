@@ -48,7 +48,11 @@ jobs:
             echo "intento $i: HTTP $code"
             if [ "$code" = "200" ]; then cat body.json; echo; exit 0; fi
             fails=$((fails+1))
-            [ "$fails" -ge 3 ] && [ "$code" != "000" ] && break
+            # 429/502/503/000: Render está despertando (pasa en cada consulta nocturna).
+            # Se esperan los 6 intentos (unos 3 min) antes de dar la alarma; con otros
+            # códigos (p. ej. 500 por base caída) se avisa tras 3 fallos.
+            case "$code" in 000|429|502|503) despertando=1 ;; *) despertando=0 ;; esac
+            [ "$fails" -ge 3 ] && [ "$despertando" = "0" ] && break
             sleep 30
           done
           echo "::error::El backend no respondió 200 (último código: $code). ¿Supabase pausado, Render caído o despliegue fallido?"
