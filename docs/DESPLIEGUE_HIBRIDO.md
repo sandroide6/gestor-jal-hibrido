@@ -1,5 +1,7 @@
 # Despliegue híbrido — Gestor JAL
 
+> **Histórico (agosto de 2026).** Desde el 16-11-2026 el frontend se sirve desde Cloudflare Pages, no desde Vercel, y la dirección de Vercel está bloqueada. Para el estado actual ver [`06_DESPLIEGUE/CLOUDFLARE_PAGES.md`](06_DESPLIEGUE/CLOUDFLARE_PAGES.md) y [`13_CIERRE/PRODUCTION_READINESS.md`](13_CIERRE/PRODUCTION_READINESS.md). Lo de Render y Supabase de este documento sigue vigente.
+
 Documenta cómo quedó desplegado **frontend + backend en la nube**, con la
 **base de datos en Supabase** (Postgres administrado), eliminando el punto
 único de falla del modo 100% local original.

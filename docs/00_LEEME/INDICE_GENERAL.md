@@ -17,6 +17,10 @@ Esta carpeta es el punto de entrada para quien recibe el aplicativo: la Subsecre
 
 Las fuentes se distinguen así: **[Código]** archivo del repositorio · **[Prueba]** evidencia en `docs/11_CALIDAD/evidencias/` · **[Acta]** acta o informe del contrato (en el Drive del responsable, no en el repositorio) · **[Suministrado]** dicho por el responsable, sin documento · **[Supuesto]** hipótesis de trabajo · **[Propuesta]** recomendación pendiente de aprobación.
 
+## Cierre de noviembre de 2026 (estado vigente)
+
+El estado actual, la auditoría integral del 17-11-2026, la preparación para producción, la seguridad, lo legal, el mantenimiento, la lista de entrega y las pruebas están en [`13_CIERRE/`](../13_CIERRE/): empiece por [PROJECT_STATUS.md](../13_CIERRE/PROJECT_STATUS.md). Si algo de esta carpeta contradice a un documento de octubre, vale lo de `13_CIERRE`.
+
 ## Por dónde empezar
 
 | Si usted es… | Lea primero |

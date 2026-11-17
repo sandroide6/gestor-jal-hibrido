@@ -5,6 +5,32 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [2.1.0-rc.1] — 2026-11-17 · Auditoría integral y versión candidata de cierre
+
+Informe completo y estado del proyecto en [`docs/13_CIERRE/`](docs/13_CIERRE/). Sin migraciones nuevas.
+
+### Seguridad
+- El aplicativo publicado envía `Content-Security-Policy` (`frontend/public/_headers`); `vite preview` aplica la misma política y la prueba E2E falla si algo la viola
+- El chat ya no envía al modelo los nombres de los beneficiarios de los documentos y corta la espera a los 60 s (`OLLAMA_TIMEOUT_MS`)
+- `SECURITY.md` con la forma de reportar vulnerabilidades en privado
+
+### Cambiado
+- El asistente de chat queda oculto salvo que se compile con `VITE_CHAT_ENABLED=true`: depende de Ollama en un equipo externo y casi nunca estaba disponible
+- El aplicativo pide no ser indexado (`X-Robots-Tag: noindex`); lo público es el portal
+- Versión 2.1.0 en todos los `package.json`; `/health` muestra la versión real (antes siempre `0.1.0`)
+
+### Agregado
+- Portal: vista previa al compartir (Open Graph y Twitter), dirección canónica y `sitemap.txt` con direcciones completas
+
+### Corregido
+- Accesibilidad: el bloque de variables de Google en Copias de seguridad se puede recorrer con el teclado en celular
+- 2 avisos de lint en pruebas del backend
+
+### Documentación
+- README reescrito según la arquitectura real (Cloudflare Pages, Render, Supabase, Drive)
+- Documentos de cierre: `AUDIT_REPORT`, `PRODUCTION_READINESS`, `SECURITY_REPORT`, `LEGAL_AND_LICENSING`, `MAINTENANCE_GUIDE`, `DELIVERY_CHECKLIST`, `TEST_REPORT`, `PROJECT_STATUS`
+- Arquitectura, instalación y transferencia actualizadas de Vercel a Cloudflare Pages
+
 ## [Sin publicar] — 2026-11-05 · Correcciones de la auditoría de producción
 
 Detalle, comandos y evidencias antes/después de cada punto en `auditoria/CORRECCIONES_2026-11.md` (carpeta de entrega del proyecto).

@@ -1,5 +1,7 @@
 # Inventario de entregables
 
+> Estado vigente al 17-11-2026: [`13_CIERRE/DELIVERY_CHECKLIST.md`](../13_CIERRE/DELIVERY_CHECKLIST.md). Esta tabla se conserva como registro de octubre.
+
 Estado al 31-10-2026. **Listo**: existe y se verificó · **Parcial**: existe con brechas señaladas · **Pendiente**: no existe o requiere una acción externa · **Bloqueado**: depende de información o acceso que no se tiene.
 
 ## 1. Software

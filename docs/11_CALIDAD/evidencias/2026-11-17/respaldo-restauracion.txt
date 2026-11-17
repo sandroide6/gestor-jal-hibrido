@@ -1,0 +1,22 @@
+Ensayo de respaldo y restauración, 2026-11-17, base de PRUEBA (gestor_jal_e2e, datos ficticios), nunca producción.
+Comandos: deploy/backup/respaldar.sh y deploy/backup/restaurar.sh --confirmar hacia una base vacía (gestor_jal_restaurada).
+
+[respaldo] pg_dump 16.15 → <carpeta>/gestor_jal_20261117_151425.dump.gpg
+[respaldo] listo: 516K cifrado, 13 tablas contadas
+[restaurar] huella sha256 correcta
+[restaurar] descifrado correcto
+[restaurar] pg_restore terminó sin errores
+  OK    SequelizeMeta                30
+  OK    audit_logs                   15
+  OK    backup_logs                  0
+  OK    doc_types                    10
+  OK    document_copies              4
+  OK    documents                    1
+  OK    jals                         1
+  OK    local_agents                 0
+  OK    notifications                0
+  OK    radicado_counters            1
+  OK    sync_queue                   0
+  OK    users                        1
+  OK    documents_con_pdf            1
+[restaurar] restauración verificada: todos los conteos coinciden

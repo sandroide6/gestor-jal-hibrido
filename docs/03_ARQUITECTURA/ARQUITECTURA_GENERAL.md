@@ -1,6 +1,6 @@
 # Arquitectura general
 
-Describe la arquitectura **tal como está en el código** (rama `main`, commit `91a14ac`). Las decisiones y sus alternativas están en [Decisiones arquitectónicas](DECISIONES_ARQUITECTONICAS.md).
+Describe la arquitectura **tal como está en el código** (revisada de nuevo el 17-11-2026 sobre la versión 2.1.0). Las decisiones y sus alternativas están en [Decisiones arquitectónicas](DECISIONES_ARQUITECTONICAS.md).
 
 ## 1. Componentes
 
@@ -9,8 +9,8 @@ flowchart LR
     subgraph Usuario
       B[Navegador o PWA instalada<br/>React 18 + Vite + Tailwind<br/>IndexedDB para modo sin conexión]
     end
-    subgraph Nube["Modalidad nube (documentada, sin verificar en esta revisión)"]
-      V[Vercel<br/>sirve el frontend y reenvía /v1 y /health]
+    subgraph Nube["Modalidad nube (producción, verificada el 17-11-2026)"]
+      V[Cloudflare Pages<br/>sirve el frontend y reenvía /v1 y /health<br/>con una función (frontend/functions)]
       R[Render, contenedor Docker<br/>Node 22 + Express + LibreOffice + Tailscale]
       S[(Supabase PostgreSQL<br/>pooler de sesión)]
     end
@@ -20,7 +20,7 @@ flowchart LR
       L[Receptor local de documentos<br/>en un PC de la JAL]
     end
     B -->|HTTPS| V
-    V -->|rewrite /v1| R
+    V -->|proxy /v1| R
     R --> S
     R -.-> G
     R -.-> O
@@ -36,7 +36,8 @@ flowchart LR
 | Generación sin conexión | Mismo motor de plantillas en el navegador | `frontend/src/services/clientDocumentGenerator.js` |
 | Operación local (Windows) | Scripts `.bat` + `gestor.py` + `scripts/*.py`, túnel ngrok | raíz y `scripts/` |
 | Contenedores | Docker Compose con nginx, backend y PostgreSQL | `deploy/` |
-| Nube | `render.yaml`, `deploy/render/`, `frontend/vercel.json` | raíz, `deploy/render/`, `frontend/` |
+| Nube | `render.yaml`, `deploy/render/`, `frontend/functions/` y `frontend/cloudflare/` (proxy de Pages) | raíz, `deploy/render/`, `frontend/` |
+| Portal público | Generador estático propio (`portal/build.mjs`), publicado en GitHub Pages | `portal/` |
 
 Capas del backend: **rutas** (`routes/`, validación Joi y permisos) → **controladores** (`controllers/`) → **servicios** (`services/`, lógica de negocio) → **modelos** (`models/`). Middleware común: `requestId`, métricas Prometheus, helmet, CORS, límite de peticiones, `sanitize`, `authenticate`, `authorize`, `validate`, `errorHandler`.
 
@@ -44,7 +45,7 @@ Capas del backend: **rutas** (`routes/`, validación Joi y permisos) → **contr
 
 | Modalidad | Para qué | Estado en esta revisión |
 |---|---|---|
-| Nube: Vercel + Render + Supabase | Uso diario desde cualquier lugar | Documentada en `docs/DESPLIEGUE_HIBRIDO.md`; **producción no verificada** (sin acceso); `render.yaml` corregido |
+| Nube: Cloudflare Pages + Render + Supabase | Uso diario desde cualquier lugar (producción) | **En uso.** Verificada en vivo el 17-11-2026 ([evidencia](../11_CALIDAD/evidencias/2026-11-17/produccion-solo-lectura.txt)); guía en [CLOUDFLARE_PAGES.md](../06_DESPLIEGUE/CLOUDFLARE_PAGES.md). Vercel quedó retirada y bloqueada en el servidor |
 | Docker Compose (`deploy/`) | Servidor propio de la entidad | Corregida (faltaban claves); **no probada** (sin Docker en el entorno) |
 | Windows local (`iniciar.bat`, ngrok) | PC de la sede o del desarrollador | Documentada; no probada en esta revisión |
 | Local de desarrollo (Linux) | Pruebas | **Verificada** (modo producción, humo 38/39) |
