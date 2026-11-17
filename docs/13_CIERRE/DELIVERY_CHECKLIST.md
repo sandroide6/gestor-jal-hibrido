@@ -21,7 +21,7 @@
 | 11 | Evidencias de funcionamiento | ✅ | [`11_CALIDAD/evidencias/`](../11_CALIDAD/evidencias/) (octubre y 17-11) | |
 | 12 | Informes técnicos | ✅ | [AUDIT_REPORT](AUDIT_REPORT.md), [SECURITY_REPORT](SECURITY_REPORT.md), [TEST_REPORT](TEST_REPORT.md), [PRODUCTION_READINESS](PRODUCTION_READINESS.md) | |
 | 13 | Condiciones de uso y licencia | ❌ 🔒 | [LEGAL_AND_LICENSING.md](LEGAL_AND_LICENSING.md) | Falta decidir titularidad y licencia |
-| 14 | Información de autoría | ⚠️ | README | Confirmar nombre legal completo del autor |
+| 14 | Información de autoría | ✅ | README | Santiago Echeverri (confirmado el 17-11) |
 | 15 | Inventario de componentes de terceros | ✅ | [Componentes de terceros](../10_LEGAL_Y_LICENCIAS/COMPONENTES_DE_TERCEROS.md), `dependencias-npm-produccion.csv` | Regenerar si cambian dependencias |
 | 16 | Política de privacidad y tratamiento de datos | ❌ 🔒 | [Protección de datos](../09_SEGURIDAD_Y_PRIVACIDAD/PROTECCION_DE_DATOS.md) | Falta responsable del tratamiento (C-01) |
 | 17 | Alcance y limitaciones | ✅ | [PROJECT_STATUS.md](PROJECT_STATUS.md) | |

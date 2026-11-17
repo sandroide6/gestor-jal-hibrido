@@ -10,7 +10,7 @@ Cada punto se marca como **[Técnico]** (se puede actuar sin abogado) o **[Jurí
 
 | Hecho | Fuente |
 |---|---|
-| El README declara «Copyright © 2026 Santiago M. Todos los derechos reservados» y restringe el uso a la JAL | `README.md` |
+| El README declara «Copyright © 2026 Santiago Echeverri. Todos los derechos reservados» y restringe el uso a la JAL | `README.md` |
 | No hay archivo `LICENSE` | Repositorio |
 | **El repositorio es público** en GitHub: cualquiera puede ver y descargar el código, las plantillas y la documentación | API de GitHub, `visibility: public` |
 | El desarrollo se reportó dentro del contrato de prestación de servicios PS 2779 (I.U. Pascual Bravo), derivado de un interadministrativo con el Distrito de Medellín; no se ha leído su cláusula de propiedad intelectual | Actas citadas en `ANALISIS_DE_LICENCIAS_Y_PI.md` |
@@ -19,7 +19,7 @@ Cada punto se marca como **[Técnico]** (se puede actuar sin abogado) o **[Jurí
 | Las plantillas incluyen escudos institucionales y teléfonos de la JAL | `backend/plantillas/` |
 | Dependencias de terceros con licencias permisivas (MIT, Apache-2.0, BSD, ISC); tipografías Public Sans y Source Serif 4 con licencia SIL OFL 1.1 incluida en el portal | `COMPONENTES_DE_TERCEROS.md`, `portal/dist/fonts/LICENCIA-*.txt` |
 
-**Confirma, por favor:** que «Santiago M» es el nombre con el que quieres figurar como autor. Para un registro o un contrato hace falta el nombre legal completo y el documento de identidad.
+**Autor confirmado el 17-11:** Santiago Echeverri. Para un registro ante la Dirección Nacional de Derecho de Autor o un contrato se agrega el documento de identidad, que no va en el repositorio.
 
 ## 2. Marco aplicable (resumen)
 

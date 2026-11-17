@@ -110,12 +110,12 @@ Para reportar una vulnerabilidad, ver [`SECURITY.md`](SECURITY.md). Informe de s
 
 ## Licencia y derechos
 
-**Copyright © 2026 Santiago M. Todos los derechos reservados.**
+**Copyright © 2026 Santiago Echeverri. Todos los derechos reservados.**
 
-Este software fue desarrollado por **Santiago M** para la Junta Administradora Local (JAL) de Medellín.
+Este software fue desarrollado por **Santiago Echeverri** para la Junta Administradora Local (JAL) de Medellín.
 
 Queda prohibida la reproducción, distribución o modificación total o parcial de este software sin autorización expresa y por escrito del autor. El uso del sistema está restringido a los fines administrativos de la JAL para la cual fue creado.
 
 Que el código sea visible en GitHub no concede ninguna licencia. Los escudos y símbolos incluidos en las plantillas pertenecen a sus titulares. Las bibliotecas de terceros conservan sus propias licencias ([inventario](docs/10_LEGAL_Y_LICENCIAS/COMPONENTES_DE_TERCEROS.md)). La titularidad y el modelo de licencia están en revisión: ver [`docs/13_CIERRE/LEGAL_AND_LICENSING.md`](docs/13_CIERRE/LEGAL_AND_LICENSING.md).
 
-> **Autor:** Santiago M · **Proyecto:** Gestor JAL — Sistema de Gestión Documental · **Año:** 2026
+> **Autor:** Santiago Echeverri · **Proyecto:** Gestor JAL — Sistema de Gestión Documental · **Año:** 2026

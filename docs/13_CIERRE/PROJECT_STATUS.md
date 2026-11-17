@@ -54,7 +54,6 @@ Aplicados el 17-11 con tu autorización: A-02 (`TRUST_PROXY_HOPS=4`) y M-03 (`TS
 | A-03 | Activar la verificación en dos pasos, empezando por el administrador |
 | A-04 | Decidir si el repositorio pasa a privado ([LEGAL §4](LEGAL_AND_LICENSING.md#decisión-técnica-urgente-ligada-a-esto-el-repositorio-público-técnico-decides-tú)) |
 | — | Activar *Private vulnerability reporting* en GitHub para que funcione `SECURITY.md` |
-| — | Confirmar el nombre legal del autor |
 | M-07 | Credencial del equipo de respaldo de la JAL (dejado a propósito) |
 | — | Avisar a los usuarios de la nueva dirección (dejado a propósito) |
 | A-07 | Canal de avisos (omitido a propósito) |
