@@ -1,6 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
+
+// La misma CSP que publica Cloudflare Pages (public/_headers), aplicada en `vite preview`
+const CSP = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8')
+  .match(/Content-Security-Policy:\s*(.+)/)?.[1].trim();
 
 const JAL_NOMBRE   = process.env.VITE_JAL_NOMBRE   || 'Gestor JAL';
 const JAL_SHORT    = process.env.VITE_JAL_SHORT    || 'JAL';
@@ -101,6 +106,9 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+  },
+  preview: {
+    headers: CSP ? { 'Content-Security-Policy': CSP } : {},
   },
   build: {
     outDir: 'dist',

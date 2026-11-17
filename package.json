@@ -1,8 +1,8 @@
 {
   "name": "gestor-jal",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
-  "description": "Sistema de gestión documental para JAL de Medellín — Windows + ngrok",
+  "description": "Sistema de gestión documental para JAL de Medellín",
   "scripts": {
     "setup":           "python gestor.py setup",
     "start":           "python gestor.py start",
