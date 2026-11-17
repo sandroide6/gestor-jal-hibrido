@@ -584,7 +584,10 @@ describe('Requisitos de almacenamiento y respaldo', () => {
   it('archivo histórico de Drive: simulación con motivos, retiro solo con local + externo en discos distintos, y sigue registrado', async () => {
     const id = docId(await crear());
     await agentMod().cycle();
-    process.env.DRIVE_ACTIVE_DAYS = '0.000001';
+    // El documento queda fuera del periodo activo por fecha, no por el tiempo que tarde la
+    // prueba: con un periodo de milisegundos, en CI la prueba corría antes de que venciera.
+    await Document.sequelize.query("UPDATE documents SET created_at = created_at - interval '2 days' WHERE id = :id", { replacements: { id } });
+    process.env.DRIVE_ACTIVE_DAYS = '1';
     const doc = await Document.findByPk(id);
     const { run } = require('../../scripts/archivar_drive');
     let sim = await run([doc.jal_id]);
