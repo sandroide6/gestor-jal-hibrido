@@ -27,6 +27,7 @@ const errorHandler       = require('./middleware/errorHandler');
 const requestId          = require('./middleware/requestId');
 const { register, metricsMiddleware } = require('./config/metrics');
 const { rateLimitKey } = require('./middleware/rateLimitKey');
+const { blockedHosts } = require('./middleware/blockedHosts');
 
 const app = express();
 
@@ -91,6 +92,9 @@ function isAllowedOrigin(req, origin) {
   if (process.env.ALLOW_TUNNEL_ORIGINS === 'true' && tunnelPatterns.some((re) => re.test(origin))) return true;
   return false;
 }
+
+// Direcciones retiradas (Vercel vieja): 403 antes de CORS, que las tomaría por mismo origen
+app.use(blockedHosts());
 
 app.use(cors((req, cb) => {
   const origin = req.headers.origin;
