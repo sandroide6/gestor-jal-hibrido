@@ -96,6 +96,9 @@ El estado actual, la auditoría integral del 17-11-2026, la preparación para pr
 - [PENDIENTES_DE_ENTREGA.md](../12_ENTREGA/PENDIENTES_DE_ENTREGA.md)
 - [GUIA_DE_TRANSFERENCIA_TECNICA.md](../12_ENTREGA/GUIA_DE_TRANSFERENCIA_TECNICA.md)
 
+### 14 · Investigación territorial (noviembre de 2026)
+- [README](../14_INVESTIGACION_TERRITORIAL/README.md): investigación documental, diagnóstico y plan para llevar el Gestor JAL a las 21 JAL de Medellín. Empiece por su [resumen ejecutivo](../14_INVESTIGACION_TERRITORIAL/RESUMEN_EJECUTIVO.md).
+
 ### Documentos anteriores que se conservan
 - [AUDITORIA_2026-10.md](../AUDITORIA_2026-10.md): auditoría técnica del 26-10-2026 (sus hallazgos se retoman en el estado real).
 - [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md): cómo se montó Vercel + Render + Supabase.
