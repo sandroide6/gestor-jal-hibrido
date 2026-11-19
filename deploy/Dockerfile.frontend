@@ -6,7 +6,7 @@ RUN npm ci --ignore-scripts
 COPY frontend/ .
 
 # VITE_API_URL en /v1 hace que todas las llamadas sean relativas al mismo origen.
-# Nginx redirige /v1/* al backend, así que no cambia entre local y túnel ngrok.
+# Nginx redirige /v1/* al backend.
 ARG VITE_API_URL=/v1
 ARG VITE_JAL_NOMBRE="JAL"
 ENV VITE_API_URL=$VITE_API_URL

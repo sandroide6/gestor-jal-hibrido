@@ -85,7 +85,6 @@ Base: `/v1`. Formato JSON salvo descargas. Autenticación por cookies httpOnly; 
 | POST | `/run` | Ad | Ejecuta una copia ahora |
 | GET | `/logs` | Ad | Historial |
 | GET | `/local-files`, `/local-files/:filename` | Ad | Copias guardadas en el servidor |
-| POST | `/open-folder` | Ad | Abre la carpeta (solo Windows; en otros sistemas 501) |
 
 ## Códigos de respuesta habituales
 `200/201` éxito · `400` validación · `401` sin sesión o token inválido · `403` sin permiso o CSRF ausente · `404` no existe o pertenece a otra JAL · `409` conflicto · `429` límite de peticiones · `500` error interno (sin detalle en producción).

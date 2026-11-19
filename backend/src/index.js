@@ -7,7 +7,6 @@ const app    = require('./app');
 const { sequelize } = require('./models');
 const { checkAutoBackups } = require('./services/driveBackupService');
 const documentStorage = require('./services/documentStorageService');
-const wordConverter = require('./services/wordConverter');
 const { sendAlert } = require('./services/alertService');
 const selfKeepalive = require('./services/selfKeepalive');
 
@@ -26,21 +25,11 @@ const server = app.listen(PORT, BIND_HOST, () => {
   setInterval(() => documentStorage.runOnce(), 60 * 1000);
   // En Render: no dormirse en horario de uso (ver services/selfKeepalive.js)
   selfKeepalive.start();
-  // Pre-calentar Word en segundo plano para que el primer documento sea rápido —
-  // solo tiene sentido en Windows (Word COM). En Linux (Render) ni lo intenta: además
-  // de ser inútil ahí, un `spawn('powershell.exe', …)` que falla en un binario que no
-  // existe puede tumbar el proceso si algo no maneja el evento 'error' correctamente.
-  if (process.platform === 'win32') {
-    wordConverter._ensureReady()
-      .then(() => logger.info('Word COM listo — conversiones PDF < 300 ms'))
-      .catch((err) => logger.warn('Word COM no disponible, se usará fallback', { message: err.message }));
-  }
 });
 
 function shutdown(signal) {
   logger.info(`${signal} recibido — cerrando servidor…`);
   server.close(async () => {
-    wordConverter.shutdown();
     try {
       await sequelize.close();
       logger.info('Pool de conexiones cerrado.');

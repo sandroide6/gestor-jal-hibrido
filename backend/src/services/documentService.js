@@ -222,8 +222,8 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
       file_path_docx: prepared.docxPath,
       file_path_pdf: null, // se completa al generar el PDF, fuera de la transacción
       // Copia además en Postgres (no solo en disco): el disco del backend en Render
-      // (free tier) es efímero, mientras que la BD sigue centralizada en el PC local
-      // vía el túnel Tailscale. El disco se conserva como caché rápida cuando existe.
+      // (free tier) es efímero; la base es la que sobrevive. El disco se conserva como
+      // caché rápida cuando existe.
       file_docx: docxBuffer,
       file_pdf: null,
       sync_status: 'synced',

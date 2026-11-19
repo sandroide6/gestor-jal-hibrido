@@ -5,8 +5,7 @@
 # producción, también en las vistas previas de cada PR).
 #
 # Mantener alineado con deploy/render/Dockerfile.backend (misma base, mismo LibreOffice,
-# mismo entrypoint con migraciones). No lleva Tailscale: el staging no usa chat ni
-# receptor local.
+# mismo entrypoint con migraciones).
 
 FROM node:24-slim AS deps
 WORKDIR /app

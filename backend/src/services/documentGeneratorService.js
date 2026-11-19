@@ -12,7 +12,6 @@ const PizZip = require('pizzip');
 const Docxtemplater = require('docxtemplater');
 const ImageModule = require('docxtemplater-image-module-free');
 const mammoth = require('mammoth');
-const wordConverter = require('./wordConverter');
 const libreOfficeConverter = require('./libreOfficeConverter');
 
 const BASE_OUTPUT = path.resolve(process.env.STORAGE_PATH || path.join(__dirname, '..', '..', 'data', 'output'));
@@ -372,24 +371,10 @@ async function generatePdf({ jalName, docTypeName, fields, data, signaturePath, 
 }
 
 // ─── Convertir DOCX → PDF ─────────────────────────────────
-// Orden de preferencia por fidelidad de formato (fuentes, imágenes, tablas,
-// encabezados/pies, colores):
-//   1. Word COM (solo Windows, requiere MS Word instalado — PC local)
-//   2. LibreOffice headless (Linux — backend en Render, sin Word)
-//   3. mammoth + pdf-lib (último recurso, pierde estilos)
-// En Linux no tiene sentido intentar Word COM primero: `wordConverter` lanza
-// PowerShell, que ahí no existe, y solo desperdiciaría su timeout de 40 s.
+// LibreOffice headless conserva el formato de la plantilla; mammoth + pdf-lib es el
+// último recurso (pierde estilos).
 
 async function docxBufferToPdf(docxBuffer) {
-  if (process.platform === 'win32') {
-    try {
-      // Usar Word persistente (instancia única, ~1 s por conversión tras el primer arranque)
-      return await wordConverter.convert(docxBuffer);
-    } catch (wordErr) {
-      console.warn('[documentGenerator] Word persistente falló, probando LibreOffice:', wordErr.message);
-    }
-  }
-
   try {
     return await libreOfficeConverter.convert(docxBuffer);
   } catch (loErr) {

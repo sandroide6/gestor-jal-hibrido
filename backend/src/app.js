@@ -19,7 +19,6 @@ const usersRouter        = require('./routes/users');
 const reportsRouter      = require('./routes/reports');
 const adminRouter        = require('./routes/admin');
 const notificationsRouter = require('./routes/notifications');
-const chatRouter          = require('./routes/chat');
 const backupRouter        = require('./routes/backup');
 const backupAgentRouter   = require('./routes/backupAgent');
 const sanitize           = require('./middleware/sanitize');
@@ -170,7 +169,6 @@ app.use('/v1/users',         usersRouter);
 app.use('/v1/reports',       reportsRouter);
 app.use('/v1/admin',         adminRouter);
 app.use('/v1/notifications', notificationsRouter);
-app.use('/v1/chat',          chatRouter);
 app.use('/v1/backup/agent', backupAgentRouter);
 app.use('/v1/backup/drive', backupRouter);
 
