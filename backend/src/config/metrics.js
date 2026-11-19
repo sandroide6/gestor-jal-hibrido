@@ -26,18 +26,6 @@ const httpRequestTotal = new client.Counter({
   registers: [register],
 });
 
-const documentsGenerated = new client.Counter({
-  name: 'jal_documents_generated_total',
-  help: 'Total de documentos generados',
-  labelNames: ['doc_type', 'jal_id'],
-  registers: [register],
-});
-
-const activeUsers = new client.Gauge({
-  name: 'jal_active_sessions',
-  help: 'Sesiones JWT activas (aproximado)',
-  registers: [register],
-});
 
 // ── Middleware de métricas HTTP ──────────────────────────────
 function metricsMiddleware(req, res, next) {
@@ -64,6 +52,4 @@ function metricsMiddleware(req, res, next) {
 module.exports = {
   register,
   metricsMiddleware,
-  documentsGenerated,
-  activeUsers,
 };
