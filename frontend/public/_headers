@@ -1,10 +1,15 @@
 # Cabeceras de Cloudflare Pages para los archivos estáticos (no aplican a /v1, que
 # responde el backend a través de functions/).
+# La CSP también se aplica en `vite preview` (vite.config.js), así la prueba E2E de la CI
+# falla si algo de la app la viola. noindex: la app es solo para el personal; lo público
+# está en el portal.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # Archivos con hash de Vite: nunca cambian de contenido
 /assets/*

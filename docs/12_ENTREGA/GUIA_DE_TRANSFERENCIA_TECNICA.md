@@ -7,7 +7,7 @@ Para pasar el sistema del desarrollador a un responsable técnico institucional.
 | Servicio | Para qué | Titular actual | Destino propuesto | Qué transferir |
 |---|---|---|---|---|
 | GitHub | Código, CI, PR | Cuenta personal | Organización institucional | Propiedad del repositorio o transferencia a una organización; colaboradores; secretos de Actions si los hay |
-| Vercel | Frontend | Cuenta personal (cambio de cuenta reciente detuvo el despliegue) | Equipo institucional | Proyecto, dominio, variables `VITE_*` |
+| Cloudflare Pages (antes Vercel) | Frontend y proxy `/v1` | Cuenta personal | Equipo institucional | Proyecto `gestor-jal`, variable `BACKEND_URL` y `VITE_*`. La cuenta vieja de Vercel ya no se usa y su dirección está bloqueada en el servidor |
 | Render | Backend | Cuenta personal | Cuenta institucional | Servicio, variables de entorno, plan |
 | Supabase | Base de datos | Cuenta personal | Organización institucional | Proyecto (incluye **todos los datos**), contraseña de la base, plan y copias |
 | Google Cloud / Drive | Copias | Por configurar | Cuenta institucional | Proyecto OAuth, carpeta de copias |

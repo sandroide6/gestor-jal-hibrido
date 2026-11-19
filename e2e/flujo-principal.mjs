@@ -45,6 +45,8 @@ const page = await context.newPage();
 page.setDefaultTimeout(20000);
 const erroresConsola = [];
 page.on('pageerror', (e) => erroresConsola.push(String(e)));
+// Una violación de la CSP (public/_headers) rompe algo en producción aunque la prueba siga
+page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) erroresConsola.push(m.text()); });
 
 try {
   // 1-2. Entrada con la contraseña inicial

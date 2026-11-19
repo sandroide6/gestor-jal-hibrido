@@ -63,3 +63,24 @@ describe('buildContext() — manejo de errores de BD', () => {
     expect(context).not.toContain('No se pudo cargar');
   });
 });
+
+// P-09: el contexto viaja a un modelo fuera de la infraestructura de la JAL, así que no
+// debe llevar nombres de ciudadanos (ni pedirlos a la base).
+describe('buildContext() — datos personales', () => {
+  it('no pide ni incluye el nombre del beneficiario de los documentos', async () => {
+    models.User.findByPk.mockResolvedValue({ name: 'Ana', role: 'auxiliar', cargo_titulo: null });
+    models.Jal.findByPk.mockResolvedValue({ name: 'JAL Test' });
+    models.DocType.findAll.mockResolvedValue([]);
+    models.Document.count.mockResolvedValue(1);
+    models.Document.findAll.mockResolvedValue([
+      { document_number: '2026-JAL-SAL-000001', doc_type_name: 'Certificado de Residencia', beneficiary_name: 'Persona Ficticia', created_at: new Date(), reviewed: false },
+    ]);
+
+    const context = await buildContext('user-1', 'jal-1', 'auxiliar');
+
+    expect(context).toContain('Certificado de Residencia');
+    expect(context).not.toContain('Persona Ficticia');
+    const attrs = models.Document.findAll.mock.calls[0][0].attributes;
+    expect(attrs).not.toContain('beneficiary_name');
+  });
+});

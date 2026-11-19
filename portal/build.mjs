@@ -171,6 +171,17 @@ function layout({ titulo, descripcion, url, cuerpo, migas = [], clase = '' }) {
 <title>${esc(titulo === config.nombre ? `${config.nombre} · Portal de documentación y ayuda` : `${titulo} · ${config.nombre}`)}</title>
 <meta name="description" content="${esc(descripcion)}">
 <meta name="theme-color" content="#193B35">
+${url === '/404' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(config.siteUrl + url)}">`}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:site_name" content="${esc(config.nombre)}">
+<meta property="og:title" content="${esc(titulo)}">
+<meta property="og:description" content="${esc(descripcion)}">
+<meta property="og:url" content="${esc(config.siteUrl + url)}">
+<meta property="og:image" content="${esc(config.siteUrl)}/img/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/img/icono.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/portal.css">
@@ -642,7 +653,8 @@ function main() {
   for (const [url, html] of Object.entries(archivos)) escribir(url, html);
   const indice = indiceBusqueda(paginas, funcs);
   fs.writeFileSync(path.join(DIST, 'buscador.json'), JSON.stringify(indice));
-  fs.writeFileSync(path.join(DIST, 'sitemap.txt'), Object.keys(archivos).filter((u) => u.endsWith('/')).join('\n') + '\n');
+  // Direcciones absolutas: es el formato que aceptan los buscadores para un sitemap de texto.
+  fs.writeFileSync(path.join(DIST, 'sitemap.txt'), Object.keys(archivos).filter((u) => u.endsWith('/')).map((u) => config.siteUrl + u).join('\n') + '\n');
 
   revisarEnlaces(archivos);
   revisarSensibles(archivos);

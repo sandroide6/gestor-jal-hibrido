@@ -1,0 +1,41 @@
+Comprobaciones de producción, 2026-11-17 entre 15:00 y 15:10 UTC. Solo lectura: no se inició sesión,
+no se crearon datos y no se cambió ninguna configuración.
+
+1. App (https://gestor-jal.pages.dev), desde el navegador integrado del equipo de Albert
+   - Página de inicio de sesión: 200, carga en ~80 ms. Cabeceras: X-Frame-Options DENY, nosniff,
+     Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy. SIN Content-Security-Policy
+     (corregido en esta versión, pendiente de publicar).
+   - /v1/health: 502 BACKEND_WAKING entre ~15:01 y ~15:03 (Render estaba desplegando la PR #38);
+     a las 15:04:30 -> 200 {"status":"ok","version":"0.1.0","environment":"production","checks":{"db":{"status":"ok","latency_ms":3}}}
+     ("0.1.0" es un valor fijo: corregido para que muestre la versión real).
+   - POST /v1/chat sin sesión -> 401 (correcto).
+
+2. Render (servicio gestor-jal-backend, plan free, Oregon, Docker, health /health/live)
+   - Último despliegue: commit 6509256 (#38), live 15:03:34 UTC. "No migrations were executed" (esquema al día).
+   - Log "Diagnóstico de proxy": trust_proxy_hops=1, saltos_x_forwarded_for=4, req_ip=10.193.253.55
+     => req.ip es una IP interna, no la del usuario. Todos los inicios de sesión de la última semana
+     aparecen con IP 10.x (10.192.239.230, 10.193.253.55, 10.199.39.78...). El límite de 10 intentos
+     de login por IP lo comparten todos los usuarios que llegan por el mismo salto interno.
+   - TS_AUTHKEY configurado: Tailscale corre dentro del contenedor (chat IA con Ollama en un equipo personal).
+   - En la misma cuenta hay otros 2 servicios gratuitos (SportPyramid, lama-backend) que comparten las 750 h/mes.
+
+3. Supabase (proyecto gestor-jal, ACTIVE_HEALTHY, us-west-2, PostgreSQL 17)
+   - Conteos: 29 documentos, 3 usuarios, 1 JAL, 0 usuarios con verificación en dos pasos,
+     0 usuarios pendientes de cambiar contraseña, base de 20 MB (límite gratuito 500 MB).
+   - Copias de los documentos nuevos (sistema de 3 destinos): drive verificado 2, storage verificado 2,
+     local pendiente 2. 22 documentos anteriores siguen con su PDF dentro de la base (modo anterior).
+   - Última migración aplicada: 20260101000030-local-agents-and-copy-retirement.js (igual que el repositorio).
+   - Asesor de seguridad: solo "RLS enabled no policy" (nivel INFO) en 12 tablas: es lo esperado, el acceso
+     es solo por el backend y la API pública de Supabase queda cerrada.
+
+4. GitHub Actions
+   - CI en main: verde en los 4 últimos commits (#18, #37, #16, #38).
+   - "Respaldo diario": 3 ejecuciones, todas manuales del 16/11 (1 fallo, 2 bien). Ninguna programada todavía:
+     el primer horario después de la PR #36 es hoy 18:13 UTC (13:13 en Colombia).
+   - "Monitor y keepalive": programado cada 10 min, pero GitHub lo ejecutó 7 veces en 12 días.
+
+5. Portal (https://sandroide6.github.io/gestor-jal-hibrido/)
+   - Carga bien, lang es-CO, descripción presente, 5 imágenes todas con alt, ~229 KB transferidos.
+   - Faltaban vista previa al compartir (og:*), canonical y un sitemap con direcciones completas
+     (corregido en esta versión, se publica al fusionar).
+   - Único enlace al aplicativo: https://gestor-jal.pages.dev/login (correcto).
