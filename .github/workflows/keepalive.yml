@@ -23,9 +23,9 @@ on:
     # es el propio backend (backend/src/services/selfKeepalive.js).
     - cron: '*/10 0-3,11-23 * * *'
     - cron: '0 4-10 * * *'
-    # Despertador de la mañana (6:07 y 6:41 a. m. en Colombia), en minutos poco
-    # concurridos para que GitHub no los omita. Ya dentro del horario del keepalive
-    # propio, así que una vez despierto el servidor no se vuelve a dormir.
+    # Respaldo del despertador de la mañana (6:07 y 6:41 a. m. en Colombia). GitHub los
+    # retrasa u omite a menudo: el despertador principal es un trabajo de cron-job.org
+    # que llama al Deploy Hook a las 6:00 y 6:30 (docs/07_OPERACION/RUNBOOK_INCIDENTES.md).
     - cron: '7 11 * * *'
     - cron: '41 11 * * *'
   workflow_dispatch:
@@ -40,17 +40,16 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     env:
       # HEALTH_URL, o FRONTEND_URL (p. ej. Cloudflare Pages) + /v1/health; si no existen, Cloudflare Pages.
       HEALTH_URL: ${{ vars.HEALTH_URL || format('{0}/v1/health', vars.FRONTEND_URL || 'https://gestor-jal.pages.dev') }}
     steps:
       - name: Consultar /v1/health (despierta Render y consulta la base)
         env:
-          # Llave de la API de Render (Account settings → API Keys). Sin ella el paso
-          # solo consulta, como antes.
-          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID || 'srv-d80q5b7aqgkc73abjkcg' }}
+          # Deploy Hook del servicio en Render (Settings › Deploy Hook): una dirección que
+          # solo sirve para volver a desplegar este servicio. Sin él el paso solo consulta.
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           consultar() {
             code=$(curl -s -m 90 -o body.json -w '%{http_code}' "$HEALTH_URL" || true)
@@ -59,21 +58,16 @@ jobs:
 
           # Render dormido detrás de su verificación anti-bots responde 429 (o 502/503
           # por el proxy de Pages) y ninguna visita lo despierta: el 19/11/2026 pasó
-          # desde las 3:44 a. m. hasta el mediodía. Reiniciarlo por la API de Render no
-          # pasa por esa verificación y lo enciende en menos de un minuto.
+          # desde las 3:44 a. m. hasta el mediodía. El Deploy Hook no pasa por esa
+          # verificación y lo enciende en uno o dos minutos. Se usa en vez de una llave
+          # de la API, que daría acceso a todos los servicios y variables de la cuenta.
           despertar_por_api() {
-            if [ -z "$RENDER_API_KEY" ]; then
-              echo "::warning::Sin el secreto RENDER_API_KEY no se puede despertar Render por su API."
+            if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+              echo "::warning::Sin el secreto RENDER_DEPLOY_HOOK no se puede despertar Render."
               return 1
             fi
-            api="https://api.render.com/v1/services/$RENDER_SERVICE_ID"
-            r=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $RENDER_API_KEY" "$api/restart" || true)
-            echo "reinicio por la API de Render: HTTP $r"
-            case "$r" in 2*) return 0 ;; esac
-            # Si el reinicio no se acepta, un despliegue del último commit también lo enciende.
-            r=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $RENDER_API_KEY" \
-                  -H 'Content-Type: application/json' -d '{"clearCache":"do_not_clear"}' "$api/deploys" || true)
-            echo "despliegue por la API de Render: HTTP $r"
+            r=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST "$RENDER_DEPLOY_HOOK" || true)
+            echo "Deploy Hook de Render: HTTP $r"
             case "$r" in 2*) return 0 ;; *) return 1 ;; esac
           }
 
@@ -91,7 +85,7 @@ jobs:
           case "$code" in
             000|429|502|503)
               if despertar_por_api; then
-                for i in 1 2 3 4 5 6 7 8; do
+                for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
                   sleep 20
                   consultar "tras despertar $i"
                   if [ "$code" = "200" ]; then cat body.json; echo; exit 0; fi
