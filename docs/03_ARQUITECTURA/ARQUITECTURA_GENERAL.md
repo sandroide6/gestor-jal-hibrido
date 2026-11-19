@@ -33,7 +33,6 @@ flowchart LR
 | Generación de documentos | docxtemplater + PizZip + módulo de imagen; PDF con LibreOffice o, como último recurso, mammoth + pdf-lib | `backend/src/services/documentGeneratorService.js`, `libreOfficeConverter.js` |
 | Generación sin conexión | Mismo motor de plantillas en el navegador | `frontend/src/services/clientDocumentGenerator.js` |
 | Agente de respaldo en un equipo de la JAL | Node + tarea programada de Windows | `scripts/agente_respaldo_local.js`, `scripts/windows/` |
-| Contenedores | Docker Compose con nginx, backend y PostgreSQL | `deploy/` |
 | Nube | `render.yaml`, `deploy/render/`, `frontend/functions/` y `frontend/cloudflare/` (proxy de Pages) | raíz, `deploy/render/`, `frontend/` |
 | Portal público | Generador estático propio (`portal/build.mjs`), publicado en GitHub Pages | `portal/` |
 
@@ -44,7 +43,6 @@ Capas del backend: **rutas** (`routes/`, validación Joi y permisos) → **contr
 | Modalidad | Para qué | Estado en esta revisión |
 |---|---|---|
 | Nube: Cloudflare Pages + Render + Supabase | Uso diario desde cualquier lugar (producción) | **En uso.** Verificada en vivo el 17-11-2026 ([evidencia](../11_CALIDAD/evidencias/2026-11-17/produccion-solo-lectura.txt)); guía en [CLOUDFLARE_PAGES.md](../06_DESPLIEGUE/CLOUDFLARE_PAGES.md). Vercel quedó retirada y bloqueada en el servidor |
-| Docker Compose (`deploy/`) | Servidor propio de la entidad | Corregida (faltaban claves); **no probada** (sin Docker en el entorno) |
 | Local de desarrollo (Linux) | Pruebas | **Verificada** (modo producción, humo 38/39) |
 
 > Las modalidades local y nube usan **bases de datos distintas** que no se sincronizan entre sí. La JAL debe usar una sola como fuente oficial.

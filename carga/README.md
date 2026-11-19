@@ -1,6 +1,6 @@
 # Pruebas de carga (k6)
 
-Simulan el uso real de una JAL y comprueban los umbrales de la auditoría del 05-11-2026 (plan 3.2 y 5.1). **Nunca contra producción:** crean usuarios y documentos de prueba. Usar la base local o el [staging](../docs/06_DESPLIEGUE/STAGING.md).
+Simulan el uso real de una JAL y comprueban los umbrales de la auditoría del 05-11-2026 (plan 3.2 y 5.1). **Nunca contra producción:** crean usuarios y documentos de prueba. Usar una base local.
 
 ## Qué simula `escenario.js`
 
@@ -49,6 +49,6 @@ En Render, la memoria se mira en *Metrics* del servicio mientras corre la prueba
 | Fecha | Dónde | Resultado | Evidencia |
 |---|---|---|---|
 | 06-11-2026 | Local (4 CPU, 16 GB, PostgreSQL 16, LibreOffice 24.2) | Todos los umbrales cumplidos, 0 de 991 peticiones fallidas. Crear documento p95 11,7 s (mediana 1,5 s), PDF p95 19 ms, consultas p95 8,5 ms. Memoria pico 399 MB (backend 190 MB, LibreOffice 212 MB, un solo proceso a la vez) | `evidencias/19-carga-k6-local.txt` |
-| Pendiente | Staging (Render Free, 0,1 CPU, 512 MB) | Es la medición que decide si hace falta un plan de pago | |
+| Pendiente | Render Free (0,1 CPU, 512 MB) con una base de prueba aparte | Es la medición que decide si hace falta un plan de pago | |
 
 El p95 de crear documento en local viene de la ráfaga: LibreOffice convierte un documento a la vez, así que el último de 10 simultáneos espera a los demás. En Render Free, con 0,1 CPU, se espera bastante más lento; por eso la medición en staging es obligatoria antes de dar la capacidad por buena.

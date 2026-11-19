@@ -10,6 +10,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 ### Eliminado
 - Asistente de chat (Ollama) y Tailscale: la ruta `/v1/chat`, el botón del chat, Tailscale y su proxy SOCKS en la imagen de Render (dependencia `socks`) y las variables `TS_*`, `PROXY_TARGET_HOST`, `OLLAMA_*` y `VITE_CHAT_ENABLED`. Desde el 17-11 estaban apagados en producción
 - Modalidad Windows local: `gestor.py`, `scripts/*.py`, los `.bat` de la raíz, `ecosystem.config.js` (PM2), `deploy/permisos-windows.ps1`, la conversión a PDF con Word (`wordConverter.js`, `word_server.ps1`) y el botón «Abrir carpeta» (`POST /v1/backup/drive/open-folder`). El PDF se genera siempre con LibreOffice. El agente de respaldo (`scripts/agente_respaldo_local.js` y `scripts/windows/`) se conserva
+- Staging (`deploy/staging/`, su job de CI y `STAGING.md`; nunca se creó en Render) y Docker Compose con nginx (`deploy/docker-compose.yml`, `nginx.conf`, `Dockerfile.backend/frontend`, `.env.example`, `ACTUALIZACION.md`; nunca se probó)
+- `frontend/vercel.json` (Vercel retirado), `scripts/generate-icons.js` (duplicado), `backend/test_documentos.js` y `usersService.reactivateUser`
 - Código sin uso: dos hooks y seis funciones del frontend, dos métricas Prometheus que nunca cambiaban, la cabecera `ngrok-skip-browser-warning`
 
 ## [2.1.0-rc.1] — 2026-11-17 · Auditoría integral y versión candidata de cierre
