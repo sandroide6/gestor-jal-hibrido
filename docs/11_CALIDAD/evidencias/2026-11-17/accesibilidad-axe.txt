@@ -1,0 +1,33 @@
+Herramienta: axe-core 4.10.3 (reglas wcag2a, wcag2aa, wcag21aa, wcag22aa) con Playwright/Chromium 1.63, sobre vite preview con la CSP de public/_headers aplicada. Usuario administrador de prueba (datos ficticios). Fecha: 2026-11-17. La línea «CSP» resume las violaciones de la política de seguridad de contenido vistas en la consola.
+1440 login -> /login «Iniciar sesión»: sin violaciones
+1440 /inicio -> /inicio «Buenas tardes, Administrador. ¿Qué docum»: sin violaciones
+1440 /generador -> /generador «¿Qué documento necesitas hacer?»: sin violaciones
+1440 /edil -> /edil «Buscar documentos»: sin violaciones
+1440 /admin -> /admin «Resumen»: sin violaciones
+1440 /admin/usuarios -> /admin/usuarios «Usuarios»: sin violaciones
+1440 /admin/tipos-documento -> /admin/tipos-documento «Tipos de documento»: sin violaciones
+1440 /reportes -> /reportes «Reportes»: sin violaciones
+1440 /admin/auditoria -> /admin/auditoria «Auditoría»: sin violaciones
+1440 /admin/jal-config -> /admin/jal-config «Configuración de la JAL»: sin violaciones
+1440 /admin/configuracion/backup -> /admin/configuracion/backup «Copias de seguridad»: sin violaciones
+1440 /perfil -> /perfil «Mi perfil»: sin violaciones
+1440 /ayuda -> /ayuda «¿En qué te ayudamos?»: sin violaciones
+1440 /habeas-data -> /habeas-data «Política de privacidad y Habeas Data»: sin violaciones
+1440 /no-existe -> /inicio «Buenas tardes, Administrador. ¿Qué docum»: sin violaciones
+1440 CSP: sin violaciones
+390 login -> /login «Iniciar sesión»: sin violaciones
+390 /inicio -> /inicio «Buenas tardes, Administrador. ¿Qué docum»: sin violaciones
+390 /generador -> /generador «¿Qué documento necesitas hacer?»: sin violaciones
+390 /edil -> /edil «Buscar documentos»: sin violaciones
+390 /admin -> /admin «Resumen»: sin violaciones
+390 /admin/usuarios -> /admin/usuarios «Usuarios»: sin violaciones
+390 /admin/tipos-documento -> /admin/tipos-documento «Tipos de documento»: sin violaciones
+390 /reportes -> /reportes «Reportes»: sin violaciones
+390 /admin/auditoria -> /admin/auditoria «Auditoría»: sin violaciones
+390 /admin/jal-config -> /admin/jal-config «Configuración de la JAL»: sin violaciones
+390 /admin/configuracion/backup -> /admin/configuracion/backup «Copias de seguridad»: sin violaciones
+390 /perfil -> /perfil «Mi perfil»: sin violaciones
+390 /ayuda -> /ayuda «¿En qué te ayudamos?»: sin violaciones
+390 /habeas-data -> /habeas-data «Política de privacidad y Habeas Data»: sin violaciones
+390 /no-existe -> /inicio «Buenas tardes, Administrador. ¿Qué docum»: sin violaciones
+390 CSP: sin violaciones

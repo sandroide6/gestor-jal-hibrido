@@ -370,7 +370,8 @@ export default function AppLayout({ children, title, heading, eyebrow, descripti
         </main>
       </div>
 
-      <ChatWidget />
+      {/* El asistente depende de Ollama en un equipo externo: solo se muestra si se activa al compilar */}
+      {import.meta.env.VITE_CHAT_ENABLED === 'true' && <ChatWidget />}
       <BottomNav pathname={location.pathname} canSearch={hasRole('edil', 'administrador')} onMenu={() => setShowMobileMenu(true)} />
 
       {showMobileMenu && (

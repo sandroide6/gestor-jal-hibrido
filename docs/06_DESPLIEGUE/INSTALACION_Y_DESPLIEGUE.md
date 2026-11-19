@@ -5,7 +5,7 @@ Hay tres modalidades. Solo la **instalación local en Linux en modo producción*
 | Modalidad | Cuándo usarla | Guía detallada | Probada en esta revisión |
 |---|---|---|---|
 | A. Servidor propio con Docker Compose | La entidad tiene un servidor o PC dedicado | Sección 3 y `deploy/` | No (sin Docker en el entorno) |
-| B. Nube: Vercel + Render + Supabase | Uso desde cualquier lugar sin servidor propio | Sección 4 y [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md) | No (sin acceso) |
+| B. Nube: Cloudflare Pages + Render + Supabase (antes Vercel) | Uso desde cualquier lugar sin servidor propio | Sección 4 y [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md) | No (sin acceso) |
 | C. Windows local con asistentes `.bat` | Un solo PC en la sede | Sección 5 y [README](../../README.md) | No |
 | Desarrollo o verificación (Linux) | Pruebas | Sección 2 | **Sí** |
 
@@ -67,10 +67,10 @@ Resumen; el paso a paso está en [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.m
 
 1. **Supabase:** crear el proyecto y usar la cadena del *session pooler* como `DATABASE_URL`, con `DB_SSL=true`.
 2. **Render:** crear el servicio desde `render.yaml` (imagen `deploy/render/Dockerfile.backend`). Cargar los secretos marcados `sync: false`: `DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` (agregados a `render.yaml` en esta entrega) y, si aplican, Google, Tailscale, receptor local, `TRUST_PROXY_HOPS` y `METRICS_TOKEN`. Desde el 05-11-2026 las migraciones corren solas al arrancar (`RUN_MIGRATIONS=true` en `render.yaml`); si una falla, el contenedor no abre el puerto y Render mantiene la versión anterior. Agregar también `ALLOWED_ORIGINS` (dominio de Vercel) y `DB_SSL_CA` (certificado del panel de Supabase).
-3. **Vercel:** proyecto con raíz `frontend/`; `frontend/vercel.json` reenvía `/v1` y `/health` al backend de Render. Si cambia la URL del backend, cambiarla ahí.
+3. **Cloudflare Pages** (desde el 16-11-2026; Vercel quedó retirada): proyecto con raíz `frontend/`; la función de `frontend/functions/` reenvía `/v1` y `/health` al backend de Render (variable `BACKEND_URL`). Pasos en [CLOUDFLARE_PAGES.md](CLOUDFLARE_PAGES.md).
 4. **Verificar:** `/health`, inicio de sesión, documento de prueba y `TRUST_PROXY_HOPS` (que el registro muestre IP distintas para equipos distintos).
 
-**Estado actual:** el rediseño (PR #10) está en `main` pero el despliegue en Vercel quedó detenido por un cambio de cuenta; la producción no se pudo verificar desde el entorno de revisión.
+**Estado actual (17-11-2026):** producción en Cloudflare Pages + Render + Supabase, verificada en vivo. Ver [PRODUCTION_READINESS.md](../13_CIERRE/PRODUCTION_READINESS.md).
 
 ## 5. Modalidad C: Windows local
 

@@ -8,7 +8,7 @@ process.env.NODE_ENV = 'test';
 const request = require('supertest');
 const jwt     = require('jsonwebtoken');
 const app     = require('../app');
-const models  = require('../models');
+require('../models'); // carga los modelos antes de los mocks
 const { mockActiveSessionUser } = require('./helpers/activeUser');
 const docService = require('../services/documentService');
 const audit       = require('../services/auditService');

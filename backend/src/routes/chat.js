@@ -71,7 +71,9 @@ async function buildContext(userId, jalId, role) {
       Document.count({ where: { ...docWhere, created_at: { [Op.gte]: firstOfMonth } } }),
       Document.findAll({
         where: docWhere,
-        attributes: ['document_number', 'doc_type_name', 'beneficiary_name', 'created_at', 'reviewed'],
+        // Sin nombres ni cédulas de ciudadanos: el modelo corre fuera de la infraestructura
+        // de la JAL (equipo conectado por Tailscale). Basta el tipo, el número y la fecha.
+        attributes: ['document_number', 'doc_type_name', 'created_at', 'reviewed'],
         order: [['created_at', 'DESC']],
         limit: 8,
       }),
@@ -85,7 +87,7 @@ async function buildContext(userId, jalId, role) {
         const fecha = new Date(d.created_at).toLocaleDateString('es-CO');
         const num   = d.document_number ? `#${d.document_number} ` : '';
         const rev   = d.reviewed ? ' ✓revisado' : '';
-        lines.push(`  - ${num}${d.doc_type_name} | ${d.beneficiary_name} | ${fecha}${rev}`);
+        lines.push(`  - ${num}${d.doc_type_name} | ${fecha}${rev}`);
       });
     }
 
@@ -195,11 +197,14 @@ router.post('/', authenticate, chatLimiter, async (req, res) => {
   });
 
   ollamaReq.on('error', () => {
+    if (res.writableEnded) return;
     res.write(`data: ${JSON.stringify({ error: 'El servicio de IA local no está disponible. Verifica que Ollama esté corriendo.' })}\n\n`);
     res.write('data: [DONE]\n\n');
     res.end();
   });
 
+  // Si el equipo con Ollama está apagado o el túnel no responde, no dejar la petición colgada.
+  ollamaReq.setTimeout(Number(process.env.OLLAMA_TIMEOUT_MS) || 60000, () => ollamaReq.destroy(new Error('timeout')));
   ollamaReq.write(payload);
   ollamaReq.end();
   req.on('close', () => ollamaReq.destroy());

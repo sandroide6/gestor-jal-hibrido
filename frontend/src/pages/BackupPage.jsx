@@ -337,7 +337,7 @@ export default function BackupPage() {
         {!cfg?.configured && (
           <Notice tone="warning" title="Falta configurar las credenciales de Google en el servidor">
             <p>Quien administra el servidor debe llenar en <code className="rounded bg-surface px-1">backend/.env</code>:</p>
-            <pre className="mt-2 select-all overflow-x-auto rounded-sm bg-surface p-2 font-mono text-sm">
+            <pre tabIndex={0} aria-label="Variables de Google para el servidor" className="mt-2 select-all overflow-x-auto rounded-sm bg-surface p-2 font-mono text-sm">
 {`GOOGLE_CLIENT_ID=tu_client_id_aqui
 GOOGLE_CLIENT_SECRET=tu_client_secret_aqui`}
             </pre>

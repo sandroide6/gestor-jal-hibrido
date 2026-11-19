@@ -30,7 +30,7 @@ router.get('/', async (_req, res) => {
   res.status(healthy ? 200 : 503).json({
     status: healthy ? 'ok' : 'degraded',
     timestamp: new Date().toISOString(),
-    version: process.env.npm_package_version || '0.1.0',
+    version: require('../../package.json').version,
     environment: process.env.NODE_ENV || 'development',
     checks: {
       db: { status: dbStatus, latency_ms: dbLatency },
