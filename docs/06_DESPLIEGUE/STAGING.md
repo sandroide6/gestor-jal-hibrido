@@ -2,11 +2,11 @@
 
 Un entorno de pruebas igual a producción, pero con su propia base y sus propias claves, para probar un cambio (y medir la carga) antes de que llegue a los usuarios. Creado en las correcciones de la auditoría del 05-11-2026 (plan 4.2 y 5.1).
 
-## Por qué no sirven las vistas previas de Vercel
+## Por qué no sirven las vistas previas de Cloudflare Pages
 
-`frontend/vercel.json` reenvía `/v1/*` **siempre** al backend de producción en Render, también en las vistas previas que Vercel crea para cada PR. Una vista previa es frontend nuevo contra backend y datos **reales**: sirve para mirar pantallas, nunca para crear documentos de prueba ni para pruebas de carga.
+El proxy de Pages (`frontend/functions/`, `BACKEND_URL` en `frontend/wrangler.toml`) reenvía `/v1/*` **siempre** al backend de producción en Render, también en las vistas previas que Pages crea para cada PR. Una vista previa es frontend nuevo contra backend y datos **reales**: sirve para mirar pantallas, nunca para crear documentos de prueba ni para pruebas de carga.
 
-Por eso el staging es un único servicio de Render que sirve el frontend compilado y la API en el mismo origen (`deploy/staging/Dockerfile`), contra un proyecto de Supabase distinto. No necesita un proyecto de Vercel aparte ni toca `vercel.json`.
+Por eso el staging es un único servicio de Render que sirve el frontend compilado y la API en el mismo origen (`deploy/staging/Dockerfile`), contra un proyecto de Supabase distinto. No necesita un proyecto de Pages aparte.
 
 | | Producción | Staging |
 |---|---|---|

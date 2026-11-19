@@ -16,7 +16,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icons/*.png'],
+      includeAssets: ['icons/*.png'],
       manifest: {
         name: JAL_NOMBRE,
         short_name: JAL_SHORT,

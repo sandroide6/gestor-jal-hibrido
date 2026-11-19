@@ -1,8 +1,7 @@
 # Imagen de STAGING (auditoría 2026-11-05, plan 4.2): el mismo backend que producción más
 # el frontend compilado, servidos por un único servicio de Render en el mismo origen.
-# Así el staging no necesita un proyecto de Vercel aparte, y las pruebas no pasan por el
-# reenvío de Vercel a producción (frontend/vercel.json apunta SIEMPRE al backend de
-# producción, también en las vistas previas de cada PR).
+# Así las pruebas no pasan por el proxy de Cloudflare Pages, que apunta SIEMPRE al
+# backend de producción, también en las vistas previas de cada PR.
 #
 # Mantener alineado con deploy/render/Dockerfile.backend (misma base, mismo LibreOffice,
 # mismo entrypoint con migraciones).

@@ -116,14 +116,3 @@ describe('deactivateUser()', () => {
 
 });
 
-// ── reactivateUser() ─────────────────────────────────────────────────────────
-
-describe('reactivateUser()', () => {
-
-  it('pone active=true', async () => {
-    const user = { update: vi.fn().mockResolvedValue(undefined) };
-    await usersService.reactivateUser(user);
-    expect(user.update).toHaveBeenCalledWith({ active: true });
-  });
-
-});

@@ -49,7 +49,7 @@ Requisito previo: autorización de uso del software (titularidad resuelta) y res
 3. **Migraciones y seeders:** `npm run db:migrate` y `npm run db:seed` con `ADMIN_INITIAL_PASSWORD` propia.
 4. **Configuración JAL:** nombre, logo y **código de dependencia** de la nueva JAL.
 5. **Plantillas:** reemplazar las de la Comuna 12. Revisar textos, direcciones, teléfonos, fundamentos legales, escudos y gráficas; eliminar tipos que no apliquen.
-6. **Frontend:** `VITE_JAL_NOMBRE` y la URL del backend (`frontend/vercel.json` o nginx).
+6. **Frontend:** `VITE_JAL_NOMBRE` y la URL del backend (`BACKEND_URL` en `frontend/wrangler.toml` o nginx).
 7. **Usuarios:** crear los de la nueva JAL; entregar contraseñas por canal privado.
 8. **Datos personales:** publicar o entregar el aviso de privacidad de la nueva JAL.
 9. **Verificar:** prueba de humo con datos ficticios, documento de prueba revisado por la JAL, respaldo y restauración de ensayo.

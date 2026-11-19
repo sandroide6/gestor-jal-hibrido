@@ -47,7 +47,7 @@ services:
       - key: METRICS_TOKEN
         sync: false
 
-      # ── CORS — dominio del frontend (Vercel y/o Cloudflare Pages, separados por coma) ─
+      # ── CORS — dominio del frontend (Cloudflare Pages; varios separados por coma) ─
       - key: ALLOWED_ORIGINS
         sync: false
 

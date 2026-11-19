@@ -66,10 +66,6 @@ async function deactivateUser(user) {
   await user.update({ active: false, tokens_invalid_before: new Date() });
 }
 
-async function reactivateUser(user) {
-  await user.update({ active: true });
-}
-
 async function updateUser(user, updates) {
   await user.update(updates);
 }
@@ -102,7 +98,6 @@ module.exports = {
   createUser,
   countActiveAdmins,
   deactivateUser,
-  reactivateUser,
   updateUser,
   saveSignature,
   getSignatureData,

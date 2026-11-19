@@ -1,6 +1,6 @@
 # Monitor de disponibilidad y keepalive (auditoría 2026-11-05, P1-3 y P1-4).
 #
-# Consulta /v1/health a través de Vercel (ver horario abajo). Eso:
+# Consulta /v1/health a través de Cloudflare Pages (ver horario abajo). Eso:
 #   - toca la base, así Supabase (plan gratis) no se pausa por inactividad;
 #   - mantiene despierto el backend de Render (sin arranques en frío de 30–60 s, que
 #     además empujaban la app al modo sin conexión);

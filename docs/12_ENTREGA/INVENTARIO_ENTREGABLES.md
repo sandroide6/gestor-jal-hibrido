@@ -12,7 +12,7 @@ Estado al 31-10-2026. **Listo**: existe y se verificó · **Parcial**: existe co
 | Migraciones y seeders | `backend/migrations/`, `backend/seeders/` | Listo | 26 migraciones reversibles probadas |
 | Pruebas automáticas y CI | `backend/src/__tests__/`, `frontend/src/__tests__/`, `.github/workflows/` | Listo | 539 pruebas pasan localmente |
 | Configuración de despliegue Docker | `deploy/` | Parcial | Corregida; sin probar en ejecución |
-| Configuración de despliegue en la nube | `render.yaml`, `deploy/render/`, `frontend/vercel.json` | Parcial | Corregida; producción sin verificar |
+| Configuración de despliegue en la nube | `render.yaml`, `deploy/render/`, `frontend/wrangler.toml`, `frontend/functions/` | Parcial | Corregida; producción sin verificar |
 | Generador de claves | `deploy/generar-claves.js` | Listo | Nuevo en esta entrega |
 | Scripts de respaldo y restauración | `scripts/backup.py`, `scripts/restore.py` | Listo | Corregidos y probados en Linux |
 | Plantillas de documentos | `backend/plantillas/` | Parcial | Con escudos y gráfica de los ODS sin autorización documentada |
