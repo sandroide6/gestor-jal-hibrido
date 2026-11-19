@@ -30,7 +30,7 @@ preguntas:
 
 1. **Conecta Google Drive** con la cuenta de la JAL. Si ves «Google Drive no está conectado», las copias a Drive no se hacen.
 2. **Crea la credencial del equipo** y pégala cuando el instalador la pida en el equipo de la JAL. No la envíes por chat ni correo.
-3. Programa las **copias automáticas** (frecuencia, día y cuántas guardar) o toca **Hacer una copia ahora**.
+3. Cuando quieras una copia completa en Drive, toca **Hacer una copia ahora**. Se guardan las 10 más recientes.
 4. Revisa de vez en cuando los avisos del depósito temporal y de copias que **requieren atención**.
 
 > **Pendiente:** en la instalación en la nube, Drive y el respaldo en el equipo están pendientes de conectar con las cuentas de la JAL. Tampoco existe todavía una forma de restaurar desde el panel los ZIP descargados.

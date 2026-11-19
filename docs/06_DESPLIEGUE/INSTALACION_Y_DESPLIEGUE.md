@@ -83,7 +83,7 @@ La modalidad Windows local (`.bat`, `gestor.py`, ngrok, Word), Docker Compose co
 | `ADMIN_INITIAL_PASSWORD` | Sí en producción para sembrar | Contraseña inicial del administrador que crea el seeder; el seeder se niega a correr en producción sin ella. Hay que cambiarla al primer ingreso |
 | `TRUST_PROXY_HOPS` | Detrás de proxy | Por defecto 1 |
 | `METRICS_TOKEN` | No | Habilita `/metrics` en producción |
-| `STORAGE_PATH`, `TEMPLATES_PATH`, `MAX_FILE_SIZE_MB`, `BACKUPS_LOCAL_PATH` | No | Rutas y límites |
+| `STORAGE_PATH`, `TEMPLATES_PATH`, `MAX_FILE_SIZE_MB` | No | Rutas y límites |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Solo para Drive | |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `STORAGE_BUCKET` (la credencial del equipo se crea en el panel) | Copias de documentos (ver 07_OPERACION/RESPALDO_Y_RESTAURACION.md §6) | |
 | `LOG_SQL` | No | Depuración |

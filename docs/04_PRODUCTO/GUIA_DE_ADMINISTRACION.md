@@ -37,7 +37,7 @@ Filtre por usuario, acción y fecha. Acciones registradas, entre otras: inicio y
 ## 6. Copias de seguridad
 
 - **Descargar copia completa (zip):** contiene usuarios, plantillas, documentos y sus archivos, con **datos personales y sin cifrar**. Guárdela en un medio cifrado de la JAL; no la envíe por correo ni la deje en un computador compartido.
-- **Google Drive:** requiere que el responsable técnico configure las credenciales de Google; luego **Conectar con Google Drive** y activar las copias automáticas. Hoy no está conectado en producción.
+- **Google Drive:** requiere que el responsable técnico configure las credenciales de Google; luego **Conectar con Google Drive** y usar **Hacer una copia ahora** cuando se quiera un zip completo en Drive. Hoy no está conectado en producción.
 - **Restaurar** un zip desde el panel **no** es posible todavía. La restauración la hace el responsable técnico con los scripts ([Respaldo y restauración](../07_OPERACION/RESPALDO_Y_RESTAURACION.md)).
 
 ## 7. Revisión periódica sugerida

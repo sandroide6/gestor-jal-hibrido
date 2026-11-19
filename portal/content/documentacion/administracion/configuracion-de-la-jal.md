@@ -25,7 +25,7 @@ En **Configuración de la JAL**:
 
 ## Módulos activos
 
-Un módulo apagado deja de mostrarse en el menú. Hay módulos como copias automáticas, notificaciones, gestión de tipos de documento y registro de auditoría.
+Un módulo apagado deja de mostrarse en el menú. Hay módulos como copias de seguridad, notificaciones, gestión de tipos de documento y registro de auditoría.
 
 Al terminar toca **Guardar configuración**.
 

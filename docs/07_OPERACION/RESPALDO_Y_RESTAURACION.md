@@ -23,7 +23,7 @@ El repositorio es público: cualquiera con cuenta de GitHub puede descargar los 
 |---|---|---|---|
 | **Scripts** `python gestor.py backup` (`scripts/backup.py`) | Volcado SQL completo (`database.sql`) y carpeta de documentos en disco, en un zip | `python gestor.py restore <zip>` (`scripts/restore.py`) | **Verificado tras corrección** (29-10-2026) |
 | **Copia completa desde el panel** (Copias de seguridad › descargar; `GET /v1/admin/backup`) | Zip por JAL con usuarios, plantillas, tipos, documentos y archivos | **No hay** procedimiento ni herramienta de restauración | Respaldo verificado (S36); restauración pendiente |
-| **Google Drive automático** | El mismo zip del panel, programado, y copia de cada documento emitido | Igual que el anterior | **Bloqueado**: Drive no conectado en producción |
+| **Google Drive** | El zip del panel (bajo demanda) y copia de cada documento emitido | Igual que el anterior | **Bloqueado**: Drive no conectado en producción |
 | **Respaldo diario cifrado** (sección 1) | Base completa (esquema `public`, incluye PDF, DOCX y firmas) | `deploy/backup/restaurar.sh` | **Verificado** en cada ejecución y en la CI (05-11-2026) |
 | **Copias propias de Supabase** | Dependen del plan contratado | Panel de Supabase | No verificado; el plan gratuito puede no incluir copias restaurables [Supuesto: confirmar el plan] |
 

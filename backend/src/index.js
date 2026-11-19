@@ -5,7 +5,6 @@ errorTracking.init();
 const logger = require('./config/logger');
 const app    = require('./app');
 const { sequelize } = require('./models');
-const { checkAutoBackups } = require('./services/driveBackupService');
 const documentStorage = require('./services/documentStorageService');
 const { sendAlert } = require('./services/alertService');
 const selfKeepalive = require('./services/selfKeepalive');
@@ -17,8 +16,6 @@ const BIND_HOST = '0.0.0.0';
 const server = app.listen(PORT, BIND_HOST, () => {
   logger.info('Servidor escuchando', { host: BIND_HOST, port: PORT, health: `http://${BIND_HOST}:${PORT}/health` });
   logger.info(`Entorno: ${process.env.NODE_ENV || 'development'}`);
-  // Verificar backups automáticos cada 5 minutos
-  setInterval(checkAutoBackups, 5 * 60 * 1000);
   // Cola de copias de documentos (Drive → Storage → limpieza). Mientras Render duerme no
   // corre: al despertar (petición, keepalive o el agente local) retoma lo pendiente.
   documentStorage.runOnce();
