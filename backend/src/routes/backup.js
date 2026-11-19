@@ -1,6 +1,4 @@
 'use strict';
-const path   = require('path');
-const fs     = require('fs');
 const jwt    = require('jsonwebtoken');
 const { Router } = require('express');
 const authenticate = require('../middleware/authenticate');
@@ -13,8 +11,6 @@ const drive = require('../services/driveBackupService');
 const documentStorage = require('../services/documentStorageService');
 const logger = require('../config/logger');
 const { encryptJSON } = require('../utils/crypto');
-const validate = require('../middleware/validate');
-const { backupConfig } = require('../validations/backup');
 
 const router = Router();
 
@@ -106,44 +102,9 @@ router.get('/config', async (req, res, next) => {
       connected:        !!cfg.tokens,
       email,
       folder_id:        cfg.folder_id || null,
-      auto_enabled:     cfg.auto_enabled || false,
-      schedule:         cfg.schedule || 'daily',
-      schedule_hour:    cfg.schedule_hour ?? 2,
-      schedule_day:     cfg.schedule_day ?? 1,
-      retention_count:  cfg.retention_count || 10,
       last_backup_at:   cfg.last_backup_at || null,
-      next_backup_at:   cfg.next_backup_at || null,
       configured:       !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
     });
-  } catch (err) { next(err); }
-});
-
-router.put('/config', validate(backupConfig), async (req, res, next) => {
-  try {
-    const { auto_enabled, schedule, schedule_hour, schedule_day, retention_count } = req.body;
-    const jal = await Jal.findByPk(req.user.jal_id);
-    const cfg = jal.config?.drive_backup || {};
-
-    const next_backup_at = auto_enabled
-      ? drive.calcNextBackup(schedule || cfg.schedule || 'daily', schedule_hour ?? cfg.schedule_hour ?? 2, schedule_day ?? cfg.schedule_day ?? 1).toISOString()
-      : null;
-
-    await Jal.update({
-      config: {
-        ...jal.config,
-        drive_backup: {
-          ...cfg,
-          auto_enabled:    !!auto_enabled,
-          schedule:        schedule        || cfg.schedule        || 'daily',
-          schedule_hour:   schedule_hour   ?? cfg.schedule_hour   ?? 2,
-          schedule_day:    schedule_day    ?? cfg.schedule_day    ?? 1,
-          retention_count: retention_count ?? cfg.retention_count ?? 10,
-          next_backup_at,
-        },
-      },
-    }, { where: { id: req.user.jal_id } });
-
-    res.json({ ok: true, next_backup_at });
   } catch (err) { next(err); }
 });
 
@@ -168,8 +129,6 @@ router.delete('/disconnect', async (req, res, next) => {
     delete cfg.tokens;
     delete cfg.folder_id;
     delete cfg.docs_folder_id;
-    cfg.auto_enabled  = false;
-    cfg.next_backup_at = null;
     await Jal.update({ config: { ...jal.config, drive_backup: cfg } }, { where: { id: req.user.jal_id } });
     res.json({ ok: true });
   } catch (err) { next(err); }
@@ -257,28 +216,6 @@ router.post('/copies/retry', async (req, res, next) => {
     const reintentadas = await documentStorage.retryStopped(req.user.jal_id, destination);
     documentStorage.runOnce();
     res.json({ ok: true, reintentadas });
-  } catch (err) { next(err); }
-});
-
-// ── Backups locales ────────────────────────────────────────
-
-// Listar archivos locales
-router.get('/local-files', (req, res, next) => {
-  try {
-    res.json(drive.listLocalBackups(req.user.jal_id));
-  } catch (err) { next(err); }
-});
-
-// Descargar un archivo local
-router.get('/local-files/:filename', (req, res, next) => {
-  try {
-    const filename = path.basename(req.params.filename); // evitar path traversal
-    if (!drive.isLocalBackupOf(filename, req.user.jal_id)) return res.status(400).json({ error: true, message: 'Archivo no válido' });
-    const filePath = path.join(drive.getLocalBackupsPath(), filename);
-    if (!fs.existsSync(filePath)) return res.status(404).json({ error: true, message: 'Archivo no encontrado' });
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-    res.setHeader('Content-Type', 'application/zip');
-    res.sendFile(filePath);
   } catch (err) { next(err); }
 });
 

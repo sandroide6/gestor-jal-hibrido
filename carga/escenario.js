@@ -5,8 +5,7 @@
 // DOCX a PDF). Al final k6 compara los resultados con los umbrales de la auditoría y
 // termina con código distinto de 0 si alguno no se cumple.
 //
-// NUNCA contra producción: crea usuarios y documentos de prueba. Usar la base local o
-// el staging (docs/06_DESPLIEGUE/STAGING.md).
+// NUNCA contra producción: crea usuarios y documentos de prueba. Usar una base local.
 //
 // Uso:
 //   k6 run carga/escenario.js \

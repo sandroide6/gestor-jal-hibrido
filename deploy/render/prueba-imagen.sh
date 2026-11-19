@@ -61,15 +61,5 @@ else
   echo "[prueba] FALLA: el PDF no lo generó LibreOffice (se usó el respaldo sin estilos)"; exit 1
 fi
 
-# Imagen de staging (deploy/staging/Dockerfile): además debe servir el frontend compilado
-# en el mismo origen, con el fallback de rutas de la SPA.
-if [ "${CON_FRONTEND:-0}" = 1 ]; then
-  for ruta in / /login /documentos; do
-    curl -sf "$BASE$ruta" | grep -q '<div id="root">' || { echo "[prueba] FALLA: $ruta no devuelve el frontend"; exit 1; }
-  done
-  [ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/v1/no-existe")" = 404 ] || { echo "[prueba] FALLA: /v1 desconocida no da 404"; exit 1; }
-  echo "[prueba] OK  frontend servido por el mismo servicio (/, /login, /documentos) y /v1 desconocida en 404"
-fi
-
 OK=1
 echo "[prueba] imagen verificada"

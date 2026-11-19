@@ -20,10 +20,9 @@ preguntas:
 | Modalidad | Para qué | Estado |
 |---|---|---|
 | Nube: interfaz en Cloudflare Pages (o Vercel), API en Render, base en Supabase | Uso diario desde cualquier lugar | Documentada; la producción no se pudo verificar desde el entorno de revisión |
-| Docker Compose con nginx | Servidor propio de la entidad | Corregida, sin probar |
 
-> **Importante:** Docker Compose y la nube usan bases de datos distintas que no se sincronizan. La JAL debe elegir una sola como fuente oficial. La modalidad Windows local se retiró el 19-11-2026.
+> La modalidad Windows local, Docker Compose y el staging se retiraron el 19-11-2026: producción no los usaba.
 
 ## Guías completas
 
-Las instrucciones paso a paso están en el repositorio, en `docs/06_DESPLIEGUE/`: instalación y despliegue, Cloudflare Pages y staging. Las variables de entorno obligatorias (claves de firma de sesión, cifrado, base de datos) se explican ahí; nunca se publican.
+Las instrucciones paso a paso están en el repositorio, en `docs/06_DESPLIEGUE/`: instalación y despliegue y Cloudflare Pages. Las variables de entorno obligatorias (claves de firma de sesión, cifrado, base de datos) se explican ahí; nunca se publican.

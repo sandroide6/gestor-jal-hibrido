@@ -3,8 +3,7 @@
 // - authenticate acepta solo access tokens (no refresh ni '2fa_pending')
 // - errorHandler no expone mensajes internos de 5xx en producción
 // - /metrics no es público en producción
-// - backups: validación de config, aislamiento por JAL, retención que no borra
-//   la carpeta "Documentos generados"
+// - backups: retención que no borra la carpeta "Documentos generados"
 process.env.NODE_ENV = 'test';
 
 const fs      = require('fs');
@@ -12,9 +11,7 @@ const os      = require('os');
 const path    = require('path');
 const Module  = require('module');
 
-// BACKUPS_LOCAL_PATH se lee al cargar driveBackupService — fijarlo antes del require.
 const TMP_BACKUPS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'jal-hardening-test-'));
-process.env.BACKUPS_LOCAL_PATH = TMP_BACKUPS_DIR;
 
 const request = require('supertest');
 const jwt     = require('jsonwebtoken');
@@ -27,7 +24,6 @@ const { encryptJSON } = require('../utils/crypto');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
 const sign = (payload) => jwt.sign(payload, JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' });
-const adminToken = (jalId) => sign({ sub: 'admin-1', jal_id: jalId, role: 'administrador' });
 
 // Sesión simulada sin base: authenticate recibe un usuario activo (helpers/activeUser.js)
 const mockOfflineDb = () => mockActiveSessionUser();
@@ -99,72 +95,6 @@ describe('GET /metrics', () => {
   });
 });
 
-describe('PUT /v1/backup/drive/config — validación', () => {
-  it('400 con retention_count negativo (borraría todos los backups)', async () => {
-    mockOfflineDb();
-    const update = vi.spyOn(models.Jal, 'update');
-    const res = await request(app)
-      .put('/v1/backup/drive/config')
-      .set('Authorization', `Bearer ${adminToken('jal-1')}`)
-      .send({ retention_count: -5 });
-    expect(res.status).toBe(400);
-    expect(update).not.toHaveBeenCalled();
-  });
-
-  it('400 con schedule desconocido', async () => {
-    mockOfflineDb();
-    const res = await request(app)
-      .put('/v1/backup/drive/config')
-      .set('Authorization', `Bearer ${adminToken('jal-1')}`)
-      .send({ schedule: 'monthly' });
-    expect(res.status).toBe(400);
-  });
-
-  it('acepta el payload que envía BackupPage', async () => {
-    mockOfflineDb();
-    vi.spyOn(models.Jal, 'findByPk').mockResolvedValue({ id: 'jal-1', config: {} });
-    vi.spyOn(models.Jal, 'update').mockResolvedValue([1]);
-    const res = await request(app)
-      .put('/v1/backup/drive/config')
-      .set('Authorization', `Bearer ${adminToken('jal-1')}`)
-      .send({ auto_enabled: true, schedule: 'weekly', schedule_hour: 2, schedule_day: 1, retention_count: 10 });
-    expect(res.status).toBe(200);
-  });
-});
-
-describe('Backups locales — aislamiento por JAL', () => {
-  beforeEach(() => {
-    for (const f of fs.readdirSync(TMP_BACKUPS_DIR)) fs.unlinkSync(path.join(TMP_BACKUPS_DIR, f));
-    fs.writeFileSync(path.join(TMP_BACKUPS_DIR, 'backup_jal_jal-a_2026-01-01T00-00-00.zip'), 'a');
-    fs.writeFileSync(path.join(TMP_BACKUPS_DIR, 'backup_jal_jal-b_2026-01-01T00-00-00.zip'), 'b');
-  });
-
-  it('cada admin solo ve los backups de su JAL', async () => {
-    mockOfflineDb();
-    const res = await request(app)
-      .get('/v1/backup/drive/local-files')
-      .set('Authorization', `Bearer ${adminToken('jal-a')}`);
-    expect(res.status).toBe(200);
-    expect(res.body.map((f) => f.filename)).toEqual(['backup_jal_jal-a_2026-01-01T00-00-00.zip']);
-  });
-
-  it('no permite descargar el backup de otra JAL', async () => {
-    mockOfflineDb();
-    const res = await request(app)
-      .get('/v1/backup/drive/local-files/backup_jal_jal-b_2026-01-01T00-00-00.zip')
-      .set('Authorization', `Bearer ${adminToken('jal-a')}`);
-    expect(res.status).toBe(400);
-  });
-
-  it('sí permite descargar el propio', async () => {
-    mockOfflineDb();
-    const res = await request(app)
-      .get('/v1/backup/drive/local-files/backup_jal_jal-a_2026-01-01T00-00-00.zip')
-      .set('Authorization', `Bearer ${adminToken('jal-a')}`);
-    expect(res.status).toBe(200);
-  });
-});
-
 describe('runBackup() — retención en Drive', () => {
   const googlePath = require.resolve('googleapis');
   let realGoogle;
@@ -205,8 +135,8 @@ describe('runBackup() — retención en Drive', () => {
     const { q } = files.list.mock.calls[0][0];
     expect(q).toContain("mimeType='application/zip'");
     expect(q).toContain("name contains 'backup_jal_'");
-    // El zip local lleva el prefijo de la JAL
-    expect(fs.readdirSync(TMP_BACKUPS_DIR).some((f) => f.startsWith('backup_jal_jal-a_'))).toBe(true);
+    // El zip lleva el prefijo de la JAL
+    expect(files.create.mock.calls[0][0].requestBody.name).toMatch(/^backup_jal_jal-a_/);
   });
 });
 

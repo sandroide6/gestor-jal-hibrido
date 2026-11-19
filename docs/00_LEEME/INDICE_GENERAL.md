@@ -66,7 +66,7 @@ El estado actual, la auditoría integral del 17-11-2026, la preparación para pr
 
 ### 06 · Despliegue
 - [INSTALACION_Y_DESPLIEGUE.md](../06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md): requisitos, instalación desde cero (tres modalidades), variables, verificación, actualización, rollback y diagnóstico.
-- Detalle del despliegue en la nube: [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md). Actualización Docker: [deploy/ACTUALIZACION.md](../../deploy/ACTUALIZACION.md).
+- Detalle del despliegue en la nube: [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md).
 
 ### 07 · Operación
 - [OPERACION_Y_MANTENIMIENTO.md](../07_OPERACION/OPERACION_Y_MANTENIMIENTO.md): tareas periódicas, RACI, incidentes y continuidad.

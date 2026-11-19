@@ -8,8 +8,7 @@ en Render y la base en Supabase; no cambian.
 
 - Pages sirve el `dist/` que genera Vite (la app y la PWA).
 - `frontend/functions/v1/[[path]].js` y `frontend/functions/health.js` reenvían `/v1/*` y
-  `/health` al backend de Render (`frontend/cloudflare/proxy.js`). Es lo mismo que hacían
-  las reescrituras de `frontend/vercel.json`: el navegador solo ve el dominio de Pages y
+  `/health` al backend de Render (`frontend/cloudflare/proxy.js`). El navegador solo ve el dominio de Pages y
   las cookies de sesión quedan en ese mismo origen.
 - Solo esas dos rutas ejecutan código (Pages genera `_routes.json` a partir de la carpeta
   `functions/`). Los archivos estáticos no gastan la cuota gratuita de 100 000

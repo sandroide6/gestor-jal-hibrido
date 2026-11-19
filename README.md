@@ -53,7 +53,7 @@ Detalle: [arquitectura](docs/03_ARQUITECTURA/ARQUITECTURA_GENERAL.md) · [modelo
 backend/     API (src/: rutas → controladores → servicios → modelos), migraciones, seeders, plantillas .docx
 frontend/    Aplicativo React; functions/ y cloudflare/ = proxy de Cloudflare Pages; public/_headers = cabeceras de seguridad
 portal/      Portal público (contenido en Markdown, build.mjs)
-deploy/      Docker de Render, staging, Docker Compose con nginx, scripts de respaldo y restauración
+deploy/      Imagen de Render, generador de claves y scripts de respaldo y restauración
 e2e/         Prueba de punta a punta del flujo principal (Playwright)
 carga/       Prueba de carga (k6), solo contra bases de prueba
 scripts/     Agente de respaldo en un equipo de la JAL (scripts/windows/ lo instala)
@@ -83,8 +83,6 @@ Usuario inicial: `admin@jal.gov.co` con la contraseña de `ADMIN_INITIAL_PASSWOR
 
 Archivos de ejemplo de configuración: [`backend/.env.example`](backend/.env.example), [`frontend/.env.example`](frontend/.env.example), [`deploy/render/.env.example`](deploy/render/.env.example), [`render.yaml`](render.yaml). Nunca subas un `.env` real (están en `.gitignore`).
 
-Instalación en un servidor propio con Docker Compose: ver [instalación y despliegue](docs/06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md).
-
 ## Pruebas
 
 ```bash
@@ -97,7 +95,7 @@ La CI (`.github/workflows/ci.yml`) corre además el ensayo de respaldo y restaur
 
 ## Despliegue
 
-Un cambio fusionado en `main` se publica solo: Render reconstruye el backend (las migraciones corren al arrancar) y Cloudflare Pages el frontend; el portal se publica con su workflow. Guías: [Cloudflare Pages](docs/06_DESPLIEGUE/CLOUDFLARE_PAGES.md), [instalación y despliegue](docs/06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md), [staging](docs/06_DESPLIEGUE/STAGING.md). Operación, respaldo, incidentes y vuelta atrás: [`docs/13_CIERRE/MAINTENANCE_GUIDE.md`](docs/13_CIERRE/MAINTENANCE_GUIDE.md).
+Un cambio fusionado en `main` se publica solo: Render reconstruye el backend (las migraciones corren al arrancar) y Cloudflare Pages el frontend; el portal se publica con su workflow. Guías: [Cloudflare Pages](docs/06_DESPLIEGUE/CLOUDFLARE_PAGES.md), [instalación y despliegue](docs/06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md). Operación, respaldo, incidentes y vuelta atrás: [`docs/13_CIERRE/MAINTENANCE_GUIDE.md`](docs/13_CIERRE/MAINTENANCE_GUIDE.md).
 
 ## Versiones
 

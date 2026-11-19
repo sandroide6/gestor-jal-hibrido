@@ -1,5 +1,5 @@
 // Genera los secretos que el backend exige con NODE_ENV=production, listos para pegar
-// en deploy/.env (Docker), backend/.env (local) o el panel de Render.
+// en backend/.env (local) o el panel de Render.
 // Uso (Windows, Linux o macOS): node deploy/generar-claves.js
 // No guarda nada en disco: copia la salida a un lugar seguro y no la subas a git.
 'use strict';

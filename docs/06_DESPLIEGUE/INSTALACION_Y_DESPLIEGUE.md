@@ -1,11 +1,10 @@
 # Instalación y despliegue
 
-Hay dos modalidades. Solo la **instalación local en Linux en modo producción** se ejecutó de punta a punta en esta revisión (29-10-2026). Las demás están documentadas y corregidas, pero **no se probaron desde cero** aquí. No se despliega nada sobre servicios reales sin autorización.
+Producción corre en la nube (Cloudflare Pages + Render + Supabase). La instalación local en Linux sirve para desarrollo y verificación; se ejecutó de punta a punta el 29-10-2026. No se despliega nada sobre servicios reales sin autorización.
 
 | Modalidad | Cuándo usarla | Guía detallada | Probada en esta revisión |
 |---|---|---|---|
-| A. Servidor propio con Docker Compose | La entidad tiene un servidor o PC dedicado | Sección 3 y `deploy/` | No (sin Docker en el entorno) |
-| B. Nube: Cloudflare Pages + Render + Supabase (antes Vercel) | Uso desde cualquier lugar sin servidor propio | Sección 4 y [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md) | No (sin acceso) |
+| Nube: Cloudflare Pages + Render + Supabase (antes Vercel) | Uso desde cualquier lugar sin servidor propio | Sección 3 y [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md) | No (sin acceso) |
 | Desarrollo o verificación (Linux) | Pruebas | Sección 2 | **Sí** |
 
 ## 1. Requisitos
@@ -13,8 +12,8 @@ Hay dos modalidades. Solo la **instalación local en Linux en modo producción**
 | Componente | Versión | Nota |
 |---|---|---|
 | Node.js | ≥ 20 (probado con 22.22) | Backend y frontend |
-| PostgreSQL | 16 probado; 18 en `docker-compose.yml`; Supabase en la nube | |
-| LibreOffice | Cualquiera reciente | Necesario para PDF fiel en Linux (incluido en las imágenes Docker) |
+| PostgreSQL | 16 probado; Supabase en la nube | |
+| LibreOffice | Cualquiera reciente | Necesario para PDF fiel en Linux (incluido en la imagen de Render) |
 | `pg_dump` / `psql` | Misma versión mayor que el servidor o superior | Respaldo y restauración |
 | Navegador | Chromium probado; Safari y Firefox sin probar | |
 
@@ -40,39 +39,25 @@ npm start                # http://localhost:3001
 cd ../frontend
 npm ci
 VITE_API_URL=/v1 VITE_JAL_NOMBRE="Nombre de la JAL" npm run build
-# El backend sirve frontend/dist si existe; o publicar dist/ detrás de nginx.
+# El backend sirve frontend/dist si existe.
 ```
 
 **Verificación:** `curl http://localhost:3001/health` responde 200 con la base de datos en `ok`; entrar como administrador, cambiar la contraseña y generar un documento de prueba con datos ficticios. La prueba de humo usada en esta revisión está en [prueba-humo-produccion.cjs](../11_CALIDAD/evidencias/2026-10-29/prueba-humo-produccion.cjs).
 
-## 3. Modalidad A: Docker Compose
-
-```bash
-cd deploy
-cp .env.example .env
-node generar-claves.js         # pegar los valores en .env
-# completar contraseñas de PostgreSQL, ALLOWED_ORIGINS y ADMIN_INITIAL_PASSWORD
-docker compose up -d
-docker compose exec backend npm run db:migrate
-docker compose exec backend npm run db:seed     # solo la primera vez
-```
-
-Correcciones hechas en esta entrega: `docker-compose.yml` no pasaba `ENCRYPTION_KEY`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` ni `ADMIN_INITIAL_PASSWORD` al backend, que en producción se habría detenido al arrancar; y en `.env.example` los comentarios al final de líneas vacías se leían como valores. Verificado con `docker compose config`; **el arranque de los contenedores no se probó**. Actualizaciones: [deploy/ACTUALIZACION.md](../../deploy/ACTUALIZACION.md).
-
-## 4. Modalidad B: nube
+## 3. Nube
 
 Resumen; el paso a paso está en [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md).
 
 1. **Supabase:** crear el proyecto y usar la cadena del *session pooler* como `DATABASE_URL`, con `DB_SSL=true`.
-2. **Render:** crear el servicio desde `render.yaml` (imagen `deploy/render/Dockerfile.backend`). Cargar los secretos marcados `sync: false`: `DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` (agregados a `render.yaml` en esta entrega) y, si aplican, Google, Tailscale, receptor local, `TRUST_PROXY_HOPS` y `METRICS_TOKEN`. Desde el 05-11-2026 las migraciones corren solas al arrancar (`RUN_MIGRATIONS=true` en `render.yaml`); si una falla, el contenedor no abre el puerto y Render mantiene la versión anterior. Agregar también `ALLOWED_ORIGINS` (dominio de Vercel) y `DB_SSL_CA` (certificado del panel de Supabase).
+2. **Render:** crear el servicio desde `render.yaml` (imagen `deploy/render/Dockerfile.backend`). Cargar los secretos marcados `sync: false`: `DATABASE_URL`, `JWT_SECRET`, `ENCRYPTION_KEY`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` (agregados a `render.yaml` en esta entrega) y, si aplican, Google, Supabase Storage, `TRUST_PROXY_HOPS` y `METRICS_TOKEN`. Desde el 05-11-2026 las migraciones corren solas al arrancar (`RUN_MIGRATIONS=true` en `render.yaml`); si una falla, el contenedor no abre el puerto y Render mantiene la versión anterior. Agregar también `ALLOWED_ORIGINS` (dominio de Cloudflare Pages) y `DB_SSL_CA` (certificado del panel de Supabase).
 3. **Cloudflare Pages** (desde el 16-11-2026; Vercel quedó retirada): proyecto con raíz `frontend/`; la función de `frontend/functions/` reenvía `/v1` y `/health` al backend de Render (variable `BACKEND_URL`). Pasos en [CLOUDFLARE_PAGES.md](CLOUDFLARE_PAGES.md).
 4. **Verificar:** `/health`, inicio de sesión, documento de prueba y `TRUST_PROXY_HOPS` (que el registro muestre IP distintas para equipos distintos).
 
 **Estado actual (17-11-2026):** producción en Cloudflare Pages + Render + Supabase, verificada en vivo. Ver [PRODUCTION_READINESS.md](../13_CIERRE/PRODUCTION_READINESS.md).
 
-La modalidad Windows local (`.bat`, `gestor.py`, ngrok y conversión con Word) se retiró el 19-11-2026: producción no la usaba. Sigue en el historial de Git (versión 2.1.0).
+La modalidad Windows local (`.bat`, `gestor.py`, ngrok, Word), Docker Compose con nginx y el staging se retiraron el 19-11-2026: producción no los usaba. Siguen en el historial de Git (versión 2.1.0).
 
-## 5. Variables de entorno del backend
+## 4. Variables de entorno del backend
 
 | Variable | Obligatoria | Descripción |
 |---|---|---|
@@ -98,7 +83,7 @@ La modalidad Windows local (`.bat`, `gestor.py`, ngrok y conversión con Word) s
 | `ADMIN_INITIAL_PASSWORD` | Sí en producción para sembrar | Contraseña inicial del administrador que crea el seeder; el seeder se niega a correr en producción sin ella. Hay que cambiarla al primer ingreso |
 | `TRUST_PROXY_HOPS` | Detrás de proxy | Por defecto 1 |
 | `METRICS_TOKEN` | No | Habilita `/metrics` en producción |
-| `STORAGE_PATH`, `TEMPLATES_PATH`, `MAX_FILE_SIZE_MB`, `BACKUPS_LOCAL_PATH` | No | Rutas y límites |
+| `STORAGE_PATH`, `TEMPLATES_PATH`, `MAX_FILE_SIZE_MB` | No | Rutas y límites |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Solo para Drive | |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `STORAGE_BUCKET` (la credencial del equipo se crea en el panel) | Copias de documentos (ver 07_OPERACION/RESPALDO_Y_RESTAURACION.md §6) | |
 | `LOG_SQL` | No | Depuración |
@@ -107,7 +92,7 @@ No las lee el backend (ver D6 y D7 del [Estado real](../00_LEEME/ESTADO_REAL_DEL
 
 **Nunca** subir `.env` al repositorio (está en `.gitignore`) ni enviar estos valores por correo o chat.
 
-## 6. Actualización y vuelta atrás
+## 5. Actualización y vuelta atrás
 
 1. Respaldar la base ([Respaldo](../07_OPERACION/RESPALDO_Y_RESTAURACION.md)).
 2. Actualizar el código o la imagen.
@@ -115,7 +100,7 @@ No las lee el backend (ver D6 y D7 del [Estado real](../00_LEEME/ESTADO_REAL_DEL
 4. Verificar `/health` y un documento de prueba.
 5. **Vuelta atrás:** volver a la versión anterior del código. Si la nueva versión tenía migraciones, preferir **restaurar el respaldo** del paso 1 antes que `db:migrate:undo`, porque deshacer migraciones en una base con datos puede borrar columnas. El procedimiento de vuelta atrás no se ha ensayado. Pasos por plataforma en el [Runbook de incidentes](../07_OPERACION/RUNBOOK_INCIDENTES.md#6-volver-a-una-versión-anterior).
 
-## 7. Diagnóstico
+## 6. Diagnóstico
 
 | Síntoma | Causa probable | Qué revisar |
 |---|---|---|

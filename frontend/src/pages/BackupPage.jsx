@@ -11,8 +11,6 @@ import Icon from '../components/ui/Icon';
 import StatusBadge from '../components/ui/StatusBadge';
 import EmptyState from '../components/ui/EmptyState';
 
-const SCHEDULE_LABELS = { hourly: 'Cada hora', daily: 'Diario', weekly: 'Semanal' };
-const DAY_LABELS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 function fmt(bytes) {
   if (!bytes) return '—';
@@ -185,12 +183,8 @@ export default function BackupPage() {
   const [copies, setCopies]         = useState(null);
   const [retrying, setRetrying]     = useState(false);
   const [newToken, setNewToken]     = useState('');
-  const [localFiles, setLocalFiles] = useState([]);
   const [loading, setLoading]       = useState(true);
-  const [saving, setSaving]         = useState(false);
   const [running, setRunning]       = useState(false);
-  const [downloadingFile, setDownloadingFile] = useState('');
-  const [form, setForm]             = useState({});
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   // Avisos con el sistema común de toasts (antes había uno propio fijo arriba a la derecha)
@@ -198,23 +192,14 @@ export default function BackupPage() {
 
   const load = useCallback(async () => {
     try {
-      const [c, l, lf, cp] = await Promise.all([
+      const [c, l, cp] = await Promise.all([
         backupService.getConfig(token),
         backupService.getLogs(token),
-        backupService.getLocalFiles(token).catch(() => []),
         backupService.getCopies(token).catch(() => null),
       ]);
       setCopies(cp);
       setCfg(c);
       setLogs(l);
-      setLocalFiles(lf);
-      setForm({
-        auto_enabled:    c.auto_enabled,
-        schedule:        c.schedule,
-        schedule_hour:   c.schedule_hour,
-        schedule_day:    c.schedule_day,
-        retention_count: c.retention_count,
-      });
     } catch { showToast('No se pudo cargar la configuración de copias.', 'error'); }
     finally { setLoading(false); }
   }, [token]);
@@ -268,16 +253,6 @@ export default function BackupPage() {
     catch (err) { showToast(err.message, 'error'); }
   }
 
-  async function saveSchedule() {
-    setSaving(true);
-    try {
-      await backupService.saveConfig(form, token);
-      load();
-      showToast('Programación guardada.');
-    } catch (err) { showToast(err.message, 'error'); }
-    finally { setSaving(false); }
-  }
-
   async function runNow() {
     setRunning(true);
     try {
@@ -288,27 +263,12 @@ export default function BackupPage() {
     finally { setRunning(false); }
   }
 
-  async function handleDownloadLocal(filename) {
-    setDownloadingFile(filename);
-    try {
-      await backupService.downloadLocalFile(filename, token);
-    } catch (err) { showToast(err.message || 'Error al descargar', 'error'); }
-    finally { setDownloadingFile(''); }
-  }
-
-  const layout = { title: 'Copias de seguridad', eyebrow: 'Administración', description: 'Copias automáticas en Google Drive y copias guardadas en el equipo del servidor.' };
+  const layout = { title: 'Copias de seguridad', eyebrow: 'Administración', description: 'Copias en Google Drive y estado de las copias de cada documento.' };
 
   if (loading) return (
     <AppLayout {...layout}>
       <p role="status" className="flex h-40 items-center justify-center gap-2 text-ink-muted"><Spinner />Cargando…</p>
     </AppLayout>
-  );
-
-  const selectField = (id, label, value, onChange, options) => (
-    <div>
-      <label className="label" htmlFor={id}>{label}</label>
-      <select id={id} className="input" value={value} onChange={onChange}>{options}</select>
-    </div>
   );
 
   return (
@@ -382,78 +342,12 @@ GOOGLE_CLIENT_SECRET=tu_client_secret_aqui`}
               <dl className="space-y-1 text-ink-muted">
                 <div><dt className="inline">Incluye: </dt><dd className="inline">base de datos, documentos y plantillas</dd></div>
                 <div><dt className="inline">Última copia: </dt><dd className="inline font-semibold text-ink">{fmtDate(cfg.last_backup_at)}</dd></div>
-                {cfg.auto_enabled && <div><dt className="inline">Próxima automática: </dt><dd className="inline font-semibold text-ink">{fmtDate(cfg.next_backup_at)}</dd></div>}
               </dl>
               <button type="button" onClick={runNow} disabled={running} className="btn-primary" aria-busy={running || undefined}>
                 {running ? <Spinner /> : <Icon name="copia" />}
                 {running ? 'Iniciando…' : 'Hacer una copia ahora'}
               </button>
             </div>
-          </Section>
-
-          <Section id="s-auto" title="Copia automática" icon="config">
-            <div className="space-y-4">
-              <label className="flex min-h-[44px] cursor-pointer items-center gap-3">
-                <input type="checkbox" className="h-5 w-5 rounded accent-brand"
-                  checked={form.auto_enabled || false}
-                  onChange={e => setForm(f => ({ ...f, auto_enabled: e.target.checked }))} />
-                <span className="font-semibold">Hacer copias automáticas</span>
-              </label>
-
-              {form.auto_enabled && (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {selectField('b-freq', 'Frecuencia', form.schedule || 'daily',
-                    e => setForm(f => ({ ...f, schedule: e.target.value })),
-                    Object.entries(SCHEDULE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>))}
-
-                  {(form.schedule === 'daily' || form.schedule === 'weekly') && selectField('b-hora', 'Hora', form.schedule_hour ?? 2,
-                    e => setForm(f => ({ ...f, schedule_hour: parseInt(e.target.value) })),
-                    Array.from({ length: 24 }, (_, i) => <option key={i} value={i}>{String(i).padStart(2, '0')}:00</option>))}
-
-                  {form.schedule === 'weekly' && selectField('b-dia', 'Día de la semana', form.schedule_day ?? 1,
-                    e => setForm(f => ({ ...f, schedule_day: parseInt(e.target.value) })),
-                    DAY_LABELS.map((d, i) => <option key={i} value={i}>{d}</option>))}
-
-                  <div>
-                    <label className="label" htmlFor="b-ret">Cuántas copias guardar</label>
-                    <p className="hint" id="b-ret-hint">Las más antiguas se borran al pasar de este número.</p>
-                    <input id="b-ret" type="number" min={1} max={50} className="input" aria-describedby="b-ret-hint"
-                      value={form.retention_count ?? 10}
-                      onChange={e => setForm(f => ({ ...f, retention_count: parseInt(e.target.value) }))} />
-                  </div>
-                </div>
-              )}
-
-              <button type="button" onClick={saveSchedule} disabled={saving} className="btn-primary" aria-busy={saving || undefined}>
-                {saving && <Spinner />}
-                {saving ? 'Guardando…' : 'Guardar programación'}
-              </button>
-            </div>
-          </Section>
-
-          <Section id="s-local" title="Copias en el equipo del servidor" icon="carpeta">
-            <p className="mb-4 text-ink-muted">Guardadas en <code className="rounded bg-sunken px-1">data/backups/</code></p>
-
-            {localFiles.length === 0 ? (
-              <EmptyState compact message="Todavía no hay copias en este equipo." />
-            ) : (
-              <ul className="divide-y divide-line rounded-md border border-line">
-                {localFiles.map((f) => (
-                  <li key={f.filename} className="flex items-center gap-3 px-3 py-2.5">
-                    <Icon name="documento" className="text-ink-muted" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{f.filename}</p>
-                      <p className="text-sm text-ink-muted">{fmt(f.size_bytes)} · {fmtDate(f.created_at)}</p>
-                    </div>
-                    <button type="button" onClick={() => handleDownloadLocal(f.filename)} disabled={downloadingFile === f.filename}
-                      className="btn-ghost btn-sm" aria-label={`Descargar ${f.filename}`}>
-                      {downloadingFile === f.filename ? <Spinner /> : <Icon name="descargar" size={18} />}
-                      Descargar
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
           </Section>
 
           <Section id="s-hist" title="Historial de copias en Drive" icon="auditoria">

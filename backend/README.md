@@ -34,7 +34,6 @@ JWT_SECRET=cambia_esto_en_produccion
 PORT=3001
 STORAGE_PATH=./data/output
 TEMPLATES_PATH=./plantillas
-BACKUPS_LOCAL_PATH=./data/backups
 # Opcionales para backup en Drive:
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=

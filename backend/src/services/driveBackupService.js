@@ -4,7 +4,6 @@ const fs = require('fs');
 const path = require('path');
 const { Document, DocType, Jal, BackupLog } = require('../models');
 const { decryptJSON } = require('../utils/crypto');
-const logger = require('../config/logger');
 
 // googleapis y pizzip son pesados de cargar (googleapis en particular, por su enorme
 // discovery doc embebido) y este servicio se importa siempre al arrancar (via las rutas
@@ -288,51 +287,6 @@ async function buildBackupBuffer(jalId) {
   return zip.generate({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
 
-const BACKUPS_LOCAL_PATH = path.resolve(
-  process.env.BACKUPS_LOCAL_PATH ||
-  path.join(process.env.STORAGE_PATH || path.join(__dirname, '../../data/output'), '../backups')
-);
-
-function getLocalBackupsPath() {
-  fs.mkdirSync(BACKUPS_LOCAL_PATH, { recursive: true });
-  return BACKUPS_LOCAL_PATH;
-}
-
-// Prefijo por JAL: sin él, el admin de una JAL podía listar/descargar los backups de
-// otra y la retención de una JAL borraba los zips de las demás.
-function localBackupPrefix(jalId) {
-  return `backup_jal_${jalId}_`;
-}
-
-function isLocalBackupOf(filename, jalId) {
-  return filename.endsWith('.zip') && (!jalId || filename.startsWith(localBackupPrefix(jalId)));
-}
-
-function listLocalBackups(jalId) {
-  const dir = getLocalBackupsPath();
-  return fs.readdirSync(dir)
-    .filter((f) => isLocalBackupOf(f, jalId))
-    .map((f) => {
-      const stat = fs.statSync(path.join(dir, f));
-      return { filename: f, size_bytes: stat.size, created_at: stat.birthtime };
-    })
-    .sort((a, b) => b.created_at - a.created_at);
-}
-
-function cleanLocalBackups(retention, jalId) {
-  const dir   = getLocalBackupsPath();
-  const files = fs.readdirSync(dir)
-    .filter((f) => isLocalBackupOf(f, jalId))
-    .map((f) => ({ f, mtime: fs.statSync(path.join(dir, f)).mtimeMs }))
-    .sort((a, b) => a.mtime - b.mtime);
-  const toDelete = files.slice(0, Math.max(0, files.length - retention));
-  for (const { f } of toDelete) {
-    try { fs.unlinkSync(path.join(dir, f)); } catch (err) {
-      logger.warn('cleanLocalBackups: no se pudo borrar un backup local', { file: f, error: err.message });
-    }
-  }
-}
-
 async function runBackup(jalId, userId, type = 'manual') {
   const log = await BackupLog.create({ jal_id: jalId, status: 'running', type, created_by: userId });
 
@@ -360,13 +314,7 @@ async function runBackup(jalId, userId, type = 'manual') {
     }
 
     const buffer   = await buildBackupBuffer(jalId);
-    const filename = `${localBackupPrefix(jalId)}${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.zip`;
-
-    // Guardar copia local
-    const localDir  = getLocalBackupsPath();
-    const localPath = path.join(localDir, filename);
-    fs.writeFileSync(localPath, buffer);
-    cleanLocalBackups(cfg.retention_count || 10, jalId);
+    const filename = `backup_jal_${jalId}_${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.zip`;
 
     const stream = new Readable();
     stream.push(buffer);
@@ -401,10 +349,9 @@ async function runBackup(jalId, userId, type = 'manual') {
       size_bytes: buffer.length,
     });
 
-    // Actualizar last_backup_at y calcular next_backup_at — de nuevo, se relee la JAL
-    // justo antes de escribir por la misma razón que arriba.
+    // Actualizar last_backup_at — de nuevo, se relee la JAL justo antes de escribir
+    // por la misma razón que arriba.
     const now  = new Date();
-    const next = calcNextBackup(cfg.schedule || 'daily', cfg.schedule_hour ?? 2, cfg.schedule_day ?? 1);
     const freshEnd = await Jal.findByPk(jalId);
     await Jal.update(
       {
@@ -414,7 +361,6 @@ async function runBackup(jalId, userId, type = 'manual') {
             ...(freshEnd.config?.drive_backup || {}),
             folder_id: folderId,
             last_backup_at: now.toISOString(),
-            next_backup_at: next.toISOString(),
           },
         },
       },
@@ -428,84 +374,4 @@ async function runBackup(jalId, userId, type = 'manual') {
   }
 }
 
-function calcNextBackup(schedule, hour = 2, day = 1) {
-  const now  = new Date();
-  const next = new Date(now);
-  if (schedule === 'hourly') {
-    next.setHours(next.getHours() + 1, 0, 0, 0);
-  } else if (schedule === 'daily') {
-    next.setDate(next.getDate() + 1);
-    next.setHours(hour, 0, 0, 0);
-    if (next <= now) next.setDate(next.getDate() + 1);
-  } else if (schedule === 'weekly') {
-    const daysUntil = (day - now.getDay() + 7) % 7 || 7;
-    next.setDate(next.getDate() + daysUntil);
-    next.setHours(hour, 0, 0, 0);
-  }
-  return next;
-}
-
-// Un backup normal tarda segundos o pocos minutos; 2 horas es holgado
-const AUTO_RUNNING_TTL_MS = 2 * 60 * 60 * 1000;
-
-function isStaleAutoRunning(cfg, now = new Date()) {
-  if (!cfg.auto_running_since) return true;
-  return now - new Date(cfg.auto_running_since) > AUTO_RUNNING_TTL_MS;
-}
-
-// Limpia el flag `auto_running` de una JAL al terminar el backup automático
-// (éxito o fallo), releyendo la config fresca para no pisar cambios concurrentes.
-async function clearAutoRunning(jalId) {
-  try {
-    const fresh = await Jal.findByPk(jalId);
-    const cfg = { ...(fresh?.config?.drive_backup || {}) };
-    if (!('auto_running' in cfg)) return;
-    delete cfg.auto_running;
-    delete cfg.auto_running_since;
-    await Jal.update({ config: { ...fresh.config, drive_backup: cfg } }, { where: { id: jalId } });
-  } catch (err) {
-    logger.error('checkAutoBackups: no se pudo limpiar auto_running', { jalId, error: err.message });
-  }
-}
-
-// Llamado periódicamente desde index.js
-async function checkAutoBackups() {
-  try {
-    const jals = await Jal.findAll();
-    const now  = new Date();
-    for (const jal of jals) {
-      const cfg = jal.config?.drive_backup;
-      if (!cfg?.auto_enabled || !cfg?.tokens || !cfg?.next_backup_at) continue;
-      // Evita que un ciclo del scheduler más corto que la duración de un backup
-      // dispare el mismo backup dos veces en paralelo para la misma JAL (next_backup_at
-      // solo se recalcula al terminar, así que sin este flag varios ticks sucesivos
-      // seguían viéndolo vencido mientras el primero aún corría).
-      //
-      // La marca caduca (auditoría 2026-11-05, P0-1): si el proceso se reinicia a mitad de
-      // un backup —normal en Render— nadie la limpiaba y esa JAL no volvía a hacer copias
-      // automáticas nunca más. Una marca sin fecha (de antes de este cambio) o más vieja
-      // que AUTO_RUNNING_TTL_MS se considera colgada.
-      if (cfg.auto_running && !isStaleAutoRunning(cfg, now)) continue;
-      if (new Date(cfg.next_backup_at) <= now) {
-        await Jal.update(
-          { config: { ...jal.config, drive_backup: { ...cfg, auto_running: true, auto_running_since: now.toISOString() } } },
-          { where: { id: jal.id } },
-        );
-
-        // Falla silenciada a propósito para no tumbar el ciclo del scheduler por un
-        // fallo de UNA JAL, pero antes no quedaba ningún rastro visible del error —
-        // aquí sí se registra (runBackup ya deja su propio registro en BackupLog,
-        // esto es adicional para monitoreo de infraestructura vía logs).
-        runBackup(jal.id, null, 'auto')
-          .catch((err) => {
-            logger.error('checkAutoBackups: fallo en backup automático', { jalId: jal.id, error: err.message });
-          })
-          .finally(() => clearAutoRunning(jal.id));
-      }
-    }
-  } catch (err) {
-    logger.error('checkAutoBackups: fallo listando JALs para backup automático', { error: err.message });
-  }
-}
-
-module.exports = { addDocumentsToZip, addDocTypesToZip, getAuthUrl, exchangeCode, getUserEmail, runBackup, checkAutoBackups, calcNextBackup, listLocalBackups, isLocalBackupOf, getLocalBackupsPath, decryptTokens, getDriveForJal, storeDocumentFile, downloadDocumentFile, verifyDocumentFile, trashDocumentFile, getQuota };
+module.exports = { addDocumentsToZip, addDocTypesToZip, getAuthUrl, exchangeCode, getUserEmail, runBackup, decryptTokens, getDriveForJal, storeDocumentFile, downloadDocumentFile, verifyDocumentFile, trashDocumentFile, getQuota };
