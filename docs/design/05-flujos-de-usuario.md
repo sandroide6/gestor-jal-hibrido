@@ -14,14 +14,14 @@ Correo → contraseña → «Recordarme en este equipo» (opcional) → **Inicia
 Salir con datos escritos pide confirmación («¿Salir sin crear el documento?») y el navegador avisa si se cierra la pestaña. Al cambiar de paso, el foco va al título.
 
 ## 3. Volver a descargar
-Inicio → «Mis documentos recientes» → renglón (fecha, documento, persona, radicado) → **PDF** o **Word**.
+Inicio → «Mis documentos recientes» → renglón (fecha, documento, persona, radicado) → **PDF** o **Word**. Quien administra ve además una insignia roja si la copia de ese documento requiere atención.
 
 ## 4. Buscar y revisar (edil, administrador)
-Buscar documentos → «Nombre o cédula de la persona» → **Buscar**. «Más filtros» abre tipo, radicado, revisión, quién lo hizo y fechas. **Solo pendientes (N)** filtra lo que falta revisar. En cada documento: PDF, Word, **Revisado** (y **Eliminar** para administrador, con confirmación). En escritorio ancho es una tabla; en tableta y celular, fichas.
+Buscar documentos → «Nombre o cédula de la persona» → **Buscar**. «Más filtros» abre tipo, radicado, revisión, quién lo hizo y fechas. **Solo pendientes (N)** filtra lo que falta revisar. En cada documento: PDF, Word, **Revisado** (botón secundario con ✓) y **Eliminar** con texto visible para administrador, con confirmación. En escritorio ancho es una tabla; en tableta y celular, fichas.
 
 ## 5. Administración
 - **Usuarios:** Nuevo usuario (diálogo), Editar, Desactivar (confirmación que explica que los documentos se conservan), Eliminar para siempre (solo sin documentos).
-- **Tipos de documento:** fichas con folio, número de datos y si tiene plantilla Word; editor en diálogo grande; activar/desactivar con confirmación.
+- **Tipos de documento:** fichas con la misma muesca que Inicio, trámite, número de datos y si tiene plantilla Word; editor en diálogo grande; activar/desactivar con confirmación.
 - **Configuración JAL, Copias, Auditoría, Reportes:** formularios con etiqueta y ayuda; avisos del sistema común de toasts.
 
 ## 6. Sin conexión

@@ -5,7 +5,7 @@ import { useAuthStore } from '../stores/authStore';
 import AppLayout from '../components/ui/AppLayout';
 import { downloadBackup, downloadExportData } from '../services/adminService';
 import { useAdminStats } from '../hooks/useAdminStats';
-import { SYNC_LABEL, SYNC_CLASS } from '../constants';
+import { DocumentStatus } from '../components/ui/StatusBadge';
 import { formatDate } from '../utils/format';
 import { SkeletonTable } from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
@@ -124,7 +124,7 @@ export default function DashboardPage() {
                       </td>
                       <td className="hidden md:table-cell text-ink-muted">{doc.author}</td>
                       <td className="whitespace-nowrap text-ink-muted">{formatDate(doc.created_at)}</td>
-                      <td><span className={SYNC_CLASS[doc.sync_status]}>{SYNC_LABEL[doc.sync_status]}</span></td>
+                      <td><DocumentStatus syncStatus={doc.sync_status} reviewed={doc.reviewed} /></td>
                     </tr>
                   ))}
                 </tbody>

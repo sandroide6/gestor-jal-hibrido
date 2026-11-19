@@ -15,7 +15,8 @@ Para quien siga construyendo pantallas en `frontend/`.
 4. **Campo:** `label.label[htmlFor]` + `p.hint[id]` + `input.input[aria-describedby]` + `p.field-error[id]` con `aria-invalid` cuando hay error.
 5. **Confirmar algo destructivo:** `ConfirmDialog danger` con título en pregunta («¿Eliminar tu firma?»), un mensaje que diga qué se pierde y qué no, y un botón con el verbo exacto. Nunca `window.confirm`.
 6. **Avisos:** `Notice` dentro de la página para lo que debe quedar a la vista; `toast.success/error` para confirmaciones pasajeras. El éxito se anuncia **después** de que la API responda.
-7. **Estados de un documento:** usa `DocumentStatus` (no inventes textos).
+7. **Estados de un documento:** usa `DocumentStatus` (no inventes textos ni uses «Sincronizado»). El estado de las copias (`CopyStatus`) es de quien administra: en listas de trabajo diario, solo con `onlyProblems`.
+7b. **Menos es más:** sin filetes bajo títulos, sin cajas dentro de cajas, sin sombras fuera de hojas de revisión y flotantes, sin fondos de color en filas cuando ya hay una insignia, iconos siempre con texto visible. Antes de agregar un rótulo, pregúntate si orienta o solo repite ([12](12-depuracion-visual.md)).
 8. **Movimiento:** reutiliza las clases `anim-*`; si hace falta otra, solo `transform`/`opacity`, tokens `--dur-*` y `--ease-*`, y su línea en el bloque de reducir movimiento.
 9. **Tablas anchas:** envuélvelas en `div.table-wrap.relative.overflow-x-auto[tabIndex=0][role=region][aria-label]` y ofrece fichas en pantallas pequeñas.
 10. **Columnas de grilla o flex con tablas dentro:** `min-w-0`.
@@ -23,7 +24,7 @@ Para quien siga construyendo pantallas en `frontend/`.
 ## Comandos
 ```bash
 cd frontend
-npm run lint      # 0 errores (quedan 10 avisos heredados de variables sin usar)
+npm run lint      # 0 errores, 0 avisos
 npm test          # vitest
 npm run build     # incluye el Service Worker
 ```

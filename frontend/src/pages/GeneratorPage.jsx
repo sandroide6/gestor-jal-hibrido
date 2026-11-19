@@ -12,7 +12,6 @@ import PageHeader from '../components/ui/PageHeader';
 import Steps from '../components/ui/Steps';
 import Notice from '../components/ui/Notice';
 import Radicado from '../components/ui/Radicado';
-import { CopyStatus } from '../components/ui/StatusBadge';
 import Spinner from '../components/ui/Spinner';
 import Icon from '../components/ui/Icon';
 import { ConfirmDialog } from '../components/ui/Dialog';
@@ -282,8 +281,8 @@ export default function GeneratorPage() {
             <EmptyState title="Todavía no hay documentos configurados" message="Pide al administrador de la JAL que los agregue." />
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2">
-              {docTypes.map((type, i) => (
-                <li key={type.id} className="flex"><DocTypeCard type={type} index={i} onSelect={handleSelectType} /></li>
+              {docTypes.map((type) => (
+                <li key={type.id} className="flex"><DocTypeCard type={type} onSelect={handleSelectType} /></li>
               ))}
             </ul>
           )}
@@ -381,7 +380,8 @@ export default function GeneratorPage() {
             </form>
           ) : (
             <div className="space-y-6">
-              <article className="sheet px-5 py-6 sm:px-10 sm:py-8">
+              {/* El estado del archivo ya lo dice el aviso de arriba en palabras: sin insignias de copia aquí */}
+          <article className="sheet px-5 py-6 sm:px-10 sm:py-8">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                   <h2 className="title-section">{selectedType.name}</h2>
                   <Radicado label="Borrador" value="sin radicar" />
@@ -460,7 +460,6 @@ export default function GeneratorPage() {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {result.numero_radicado && <Radicado value={result.numero_radicado} stamp />}
               {result.document_number && <span className="text-ink-muted">N.° <strong className="font-mono text-ink">{result.document_number}</strong></span>}
-              <CopyStatus estado={result.estado} />
             </div>
 
             {result?.id && (

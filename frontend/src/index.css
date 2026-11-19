@@ -101,7 +101,7 @@
     @apply mt-1.5 flex items-start gap-1.5 text-[0.9375rem] font-semibold text-danger-fg;
   }
   .fieldset-legend {
-    @apply font-serif text-xl font-semibold text-ink pb-2 mb-4 border-b border-line w-full;
+    @apply font-serif text-xl font-semibold text-ink mb-4 w-full;
   }
 
   /* ── Tipografía de página ─────────────────────────────── */
@@ -126,7 +126,7 @@
   .table tbody tr { transition: background-color var(--dur-fast) ease; }
   .table tbody tr:hover { @apply bg-gray-50; }
 
-  /* ── Insignias heredadas (constants/SYNC_CLASS) ─────── */
+  /* ── Insignias (las usa ui/StatusBadge) ─────────────── */
   .badge { @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap; }
   .badge::before { content: ''; @apply block h-1.5 w-1.5 rounded-full bg-current; }
   .badge-synced   { @apply badge bg-success-bg text-success-fg border-success-border; }
@@ -165,15 +165,12 @@
   .anim-stamp { opacity: 0; transform: rotate(-2deg) scale(1.08); }
 }
 
-/* Ficha de documento: se eleva 2 px al pasar el puntero (solo con mouse) */
-.lift { transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease, background-color var(--dur-fast) ease; }
+/* Ficha de documento: al pasar el puntero solo cambia el borde; al presionar se encoge
+   como un botón. Sin elevación desde 2026-11 (docs/design/12-depuracion-visual.md). */
+.lift { transition: transform var(--dur-press) var(--ease-out), border-color var(--dur-fast) ease, background-color var(--dur-fast) ease; }
 .lift:active { transform: scale(0.98); }
 /* Chevrón de las guías de Ayuda: gira 90° al abrir (ease-in-out: se mueve en su sitio) */
 .help-chevron { transition: transform var(--dur-base) var(--ease-in-out); }
-
-@media (hover: hover) and (pointer: fine) {
-  .lift:hover { transform: translateY(-2px); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   /* Menos movimiento, no cero: se conservan los fundidos y se quitan los desplazamientos */
@@ -181,7 +178,7 @@
     .anim-dialog, .anim-toast, .anim-step, .anim-pop, .anim-stamp { transform: none; }
   }
   .anim-drawer, .switch-thumb, .help-chevron { transition: none; }
-  .lift:hover, .lift:active, .btn:not(:disabled):active { transform: none; }
+  .lift:active, .btn:not(:disabled):active { transform: none; }
   .animate-pulse { animation: none; }
   .animate-spin { animation-duration: 1.6s; }
 }

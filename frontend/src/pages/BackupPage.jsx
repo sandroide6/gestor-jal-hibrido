@@ -29,14 +29,13 @@ const LOG_STATUS = {
   running: { tone: 'info',    label: 'En curso' },
 };
 
-function Section({ title, icon, children, id }) {
+// Mismo patrón de sección que Mi perfil y Configuración: título dentro de la hoja,
+// sin icono ni filete de cabecera.
+function Section({ title, children, id }) {
   return (
-    <section className="card p-0" aria-labelledby={id}>
-      <div className="flex items-center gap-2.5 border-b border-line px-5 py-4">
-        <Icon name={icon} className="text-brand" />
-        <h2 id={id} className="title-card">{title}</h2>
-      </div>
-      <div className="p-5">{children}</div>
+    <section className="card" aria-labelledby={id}>
+      <h2 id={id} className="title-section mb-4">{title}</h2>
+      {children}
     </section>
   );
 }
@@ -75,7 +74,7 @@ function CopiesSection({ copies, retrying, onRetry, onAgentToken, onRevoke, newT
   const plan = copies.archivo_drive;
   const search = async (e) => { e.preventDefault(); setDoc(await lookup(ref.trim())); };
   return (
-    <Section id="s-copias" title="Copias de los documentos" icon="copia">
+    <Section id="s-copias" title="Copias de los documentos">
       <div className="space-y-5">
         <dl className="grid gap-2 sm:grid-cols-2">
           <Row label="Google Drive">
@@ -89,7 +88,7 @@ function CopiesSection({ copies, retrying, onRetry, onAgentToken, onRevoke, newT
         {copies.suspension_storage && <Notice tone="warning" title="No se están creando copias temporales">{copies.suspension_storage} Encienda el equipo de la JAL para que descargue lo pendiente.</Notice>}
         {!copies.storage_configurado && <Notice tone="info">El depósito temporal no está configurado: los archivos se conservan en la base de datos hasta que Drive los confirme.</Notice>}
 
-        <div className="space-y-2 rounded-md border border-line p-4">
+        <div className="space-y-2">
           <h3 className="font-semibold text-ink">Equipo de la JAL</h3>
           {ag ? (
             <dl className="space-y-1">
@@ -129,7 +128,7 @@ function CopiesSection({ copies, retrying, onRetry, onAgentToken, onRevoke, newT
         )}
 
         {plan && (
-          <div className="space-y-1 rounded-md border border-line p-4">
+          <div className="space-y-1">
             <h3 className="font-semibold text-ink">Archivo histórico de Drive</h3>
             <p className="text-ink-muted">Documentos de más de {Math.round(plan.activos_dias / 365 * 10) / 10} años: {plan.candidatos} archivos candidatos, {plan.autorizados} se podrían retirar ({fmt(plan.bytes_recuperables)}).</p>
             {Object.entries(plan.bloqueos || {}).map(([k, n]) => <p key={k} className="text-ink-muted">· {n} bloqueados: {BLOCK_LABEL[k] || k}</p>)}
@@ -167,11 +166,8 @@ CopiesSection.propTypes = {
   onAgentToken: PropTypes.func.isRequired, onRevoke: PropTypes.func.isRequired, newToken: PropTypes.string, lookup: PropTypes.func.isRequired,
 };
 
-Section.propTypes = { copies: PropTypes.object, retrying: PropTypes.bool, onRetry: PropTypes.func.isRequired };
-
 Section.propTypes = {
   title: PropTypes.string.isRequired,
-  icon: PropTypes.string.isRequired,
   children: PropTypes.node,
   id: PropTypes.string.isRequired,
 };
@@ -297,7 +293,7 @@ GOOGLE_CLIENT_SECRET=tu_client_secret_aqui`}
           </Notice>
         )}
 
-        <Section id="s-drive" title="Conexión con Google Drive" icon="nube">
+        <Section id="s-drive" title="Conexión con Google Drive">
           {cfg?.connected ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -337,7 +333,7 @@ GOOGLE_CLIENT_SECRET=tu_client_secret_aqui`}
         <CopiesSection copies={copies} retrying={retrying} onRetry={retryCopies} onAgentToken={createAgentToken} onRevoke={revokeAgentToken} newToken={newToken} lookup={lookupCopies} />
 
         {cfg?.connected && (<>
-          <Section id="s-manual" title="Copia manual" icon="copia">
+          <Section id="s-manual" title="Copia manual">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <dl className="space-y-1 text-ink-muted">
                 <div><dt className="inline">Incluye: </dt><dd className="inline">base de datos, documentos y plantillas</dd></div>
@@ -350,7 +346,7 @@ GOOGLE_CLIENT_SECRET=tu_client_secret_aqui`}
             </div>
           </Section>
 
-          <Section id="s-hist" title="Historial de copias en Drive" icon="auditoria">
+          <Section id="s-hist" title="Historial de copias en Drive">
             {logs.length === 0 ? (
               <EmptyState compact message="Todavía no hay copias registradas." />
             ) : (

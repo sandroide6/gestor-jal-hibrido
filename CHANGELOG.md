@@ -7,6 +7,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ## [Sin publicar] — Simplificación
 
+### Cambiado (interfaz)
+- Depuración visual para personas mayores y con poca experiencia tecnológica, sin cambiar identidad ni funciones: fichas sin el rótulo «Folio · Trámite», cabeceras y bloques sin filetes, estado de copias en Inicio solo para quien administra y solo si requiere atención, «Revisado» como botón secundario y «Eliminar» con texto visible en Buscar, mismos nombres de estado en Resumen, Copias de seguridad sin cajas anidadas, fichas que ya no se elevan al pasar el puntero y portal sin animaciones de aparición. Imágenes de Ayuda y capturas del portal actualizadas. Detalle en [`docs/design/12-depuracion-visual.md`](docs/design/12-depuracion-visual.md)
+
 ### Eliminado
 - Asistente de chat (Ollama) y Tailscale: la ruta `/v1/chat`, el botón del chat, Tailscale y su proxy SOCKS en la imagen de Render (dependencia `socks`) y las variables `TS_*`, `PROXY_TARGET_HOST`, `OLLAMA_*` y `VITE_CHAT_ENABLED`. Desde el 17-11 estaban apagados en producción
 - Modalidad Windows local: `gestor.py`, `scripts/*.py`, los `.bat` de la raíz, `ecosystem.config.js` (PM2), `deploy/permisos-windows.ps1`, la conversión a PDF con Word (`wordConverter.js`, `word_server.ps1`) y el botón «Abrir carpeta» (`POST /v1/backup/drive/open-folder`). El PDF se genera siempre con LibreOffice. El agente de respaldo (`scripts/agente_respaldo_local.js` y `scripts/windows/`) se conserva

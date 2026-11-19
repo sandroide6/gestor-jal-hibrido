@@ -13,12 +13,12 @@
 | 2.4.1 Saltar bloques | «Saltar al contenido», primer elemento enfocable |
 | 2.4.2 Título | `document.title` por pantalla |
 | 2.4.3 Orden del foco | Al cambiar de paso en Crear, el foco va al título; los diálogos devuelven el foco al cerrar |
-| 2.4.7 / 2.4.11 Foco visible y no tapado | Anillo terracota de 3 px con 2 px de separación; toasts colocados encima de la barra inferior y del botón del asistente; espacio inferior extra en el contenido |
+| 2.4.7 / 2.4.11 Foco visible y no tapado | Anillo terracota de 3 px con 2 px de separación; toasts colocados encima de la barra inferior; espacio inferior extra en el contenido |
 | 2.5.8 Tamaño del objetivo | Botones de 40 a 46 px, campos de 48 px, casillas en zonas de 44 px |
 | 3.3.1 / 3.3.3 Errores | Mensaje junto al campo con icono, `aria-invalid` y `aria-describedby`, y resumen arriba del botón |
 | 3.3.2 Etiquetas o instrucciones | Ayuda persistente bajo la etiqueta (el placeholder ya no es la única pista) |
 | 4.1.2 Nombre, función, valor | Diálogos `role="dialog"`/`alertdialog` con `aria-labelledby`; `aria-current` en navegación y pasos; `aria-pressed` en «Solo pendientes»; `aria-expanded` en menús y filtros |
-| 4.1.3 Mensajes de estado | Toasts y avisos con `role="status"`/`alert`; «Escribiendo…» del asistente anunciado |
+| 4.1.3 Mensajes de estado | Toasts y avisos con `role="status"`/`alert` |
 | 2.3.3 Animación por interacción | `prefers-reduced-motion` respetado ([06](06-motion-y-animaciones.md)) |
 
 ## Cómo se verificó

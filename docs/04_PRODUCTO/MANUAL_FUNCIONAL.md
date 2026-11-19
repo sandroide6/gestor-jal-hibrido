@@ -23,7 +23,6 @@ Todos los ejemplos usan datos ficticios.
 | Copias de seguridad | Copias de seguridad | | | ✔ | Zip verificado; Drive bloqueado |
 | Perfil, firma, contraseña y verificación en dos pasos | Su nombre › Mi perfil y firma | ✔ | ✔ | ✔ | Implementado |
 | Notificaciones | Campana | ✔ | ✔ | ✔ | Implementado |
-| Asistente de chat | Botón del asistente | ✔ | ✔ | ✔ | Bloqueado (depende de un PC) |
 | Trabajo sin internet | Automático | ✔ | ✔ | ✔ | Sin verificar en navegador real |
 
 ## 2. Primer ingreso

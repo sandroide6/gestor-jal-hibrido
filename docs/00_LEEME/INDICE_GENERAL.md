@@ -59,7 +59,7 @@ El estado actual, la auditoría integral del 17-11-2026, la preparación para pr
 - [MANUAL_FUNCIONAL.md](../04_PRODUCTO/MANUAL_FUNCIONAL.md): catálogo de funcionalidades y manual por módulo.
 - [GUIA_DE_ADMINISTRACION.md](../04_PRODUCTO/GUIA_DE_ADMINISTRACION.md): tareas del administrador dentro de la aplicación.
 - [ACCESIBILIDAD_Y_USABILIDAD.md](../04_PRODUCTO/ACCESIBILIDAD_Y_USABILIDAD.md): auditoría de uso para personas con poca experiencia digital.
-- Sistema de diseño: [docs/design/](../design/) (00 a 11).
+- Sistema de diseño: [docs/design/](../design/) (00 a 12; la 12 es la depuración visual de 2026-11).
 
 ### 05 · Tutoriales
 - [INVENTARIO_Y_CAPACITACION.md](../05_TUTORIALES/INVENTARIO_Y_CAPACITACION.md): los 12 videos, su estado, guía de capacitación y pendientes.

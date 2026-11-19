@@ -70,16 +70,3 @@ if (filtro) {
     estado.textContent = `${n} tutoriales${rol ? ` para ${ev.target.parentElement.textContent.trim().toLowerCase()}` : ''}.`;
   });
 }
-
-// Aparición al desplazarse (adaptado de initReveal de la web de proyectos).
-const aparecen = document.querySelectorAll('.aparece');
-if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  aparecen.forEach((el) => el.classList.add('visible'));
-} else {
-  // La clase la pone este archivo: si no carga, nada queda oculto.
-  document.documentElement.classList.add('animar');
-  const obs = new IntersectionObserver((entradas) => entradas.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
-  }), { threshold: 0.12 });
-  aparecen.forEach((el) => obs.observe(el));
-}

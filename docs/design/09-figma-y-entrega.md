@@ -24,6 +24,8 @@
 - El símbolo «✓» del componente Pasos no se dibuja en la fuente usada en Figma.
 - En Figma el radicado usa IBM Plex Mono; en código, la monoespaciada del sistema.
 
+**Sincronización pendiente (19-11-2026):** los cambios de la [depuración visual](12-depuracion-visual.md) **no** están en Figma; la lista exacta de qué actualizar está en esa página.
+
 **La referencia completa y verificada es el código y las capturas** en `/mnt/project-files/rediseno-v2/` (todas las pantallas a 1440, 1024 y 390 px). No se generó Code Connect.
 
 ## Capturas de tutoriales que quedaron desactualizadas

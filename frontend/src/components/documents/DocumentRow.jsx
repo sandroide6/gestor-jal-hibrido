@@ -21,9 +21,11 @@ LedgerDate.propTypes = { iso: PropTypes.string };
 
 /**
  * Fila del registro de documentos: fecha, tipo y persona, radicado, estado y descargas.
+ * El estado de las copias solo se muestra a quien administra y solo cuando requiere
+ * atención: el resto del tiempo es información de Copias de seguridad, no de la persona.
  * En pantallas angostas los bloques se apilan; las descargas siguen a la vista.
  */
-export default function DocumentRow({ doc, downloading, onDownload, showStatus = false, children }) {
+export default function DocumentRow({ doc, downloading, onDownload, showStatus = false, showCopyProblems = false, children }) {
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line py-4">
       <LedgerDate iso={doc.created_at} />
@@ -36,7 +38,7 @@ export default function DocumentRow({ doc, downloading, onDownload, showStatus =
       <div className="flex flex-wrap items-center gap-3">
         <Radicado value={doc.numero_radicado} />
         {showStatus && <DocumentStatus syncStatus={doc.sync_status} reviewed={doc.reviewed} />}
-        <CopyStatus estado={doc.estado} />
+        {showCopyProblems && <CopyStatus estado={doc.estado} onlyProblems />}
       </div>
       <div className="flex w-full gap-2 sm:w-auto">
         {['pdf', 'docx'].map((fmt) => {
@@ -77,5 +79,6 @@ DocumentRow.propTypes = {
   downloading: PropTypes.string,
   onDownload: PropTypes.func.isRequired,
   showStatus: PropTypes.bool,
+  showCopyProblems: PropTypes.bool,
   children: PropTypes.node,
 };

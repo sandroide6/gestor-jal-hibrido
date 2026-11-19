@@ -104,9 +104,9 @@ export default function HomePage() {
             />
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {docTypes.map((type, i) => (
+              {docTypes.map((type) => (
                 <li key={type.id} className="flex">
-                  <DocTypeCard type={type} index={i} to={`/generador?tipo=${type.id}`} />
+                  <DocTypeCard type={type} to={`/generador?tipo=${type.id}`} />
                 </li>
               ))}
             </ul>
@@ -145,7 +145,7 @@ export default function HomePage() {
           ) : (
             <ul className="border-b border-line">
               {docs.map((doc) => (
-                <DocumentRow key={doc.id} doc={doc} downloading={downloading} onDownload={handleDownload} />
+                <DocumentRow key={doc.id} doc={doc} downloading={downloading} onDownload={handleDownload} showCopyProblems={hasRole('administrador')} />
               ))}
             </ul>
           )}

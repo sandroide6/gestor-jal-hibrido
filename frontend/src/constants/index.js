@@ -15,8 +15,6 @@ export const FIELD_TYPE_LABEL = {
   periodo:   'Periodo académico (año + semestre)',
 };
 
-export const SYNC_LABEL = { pending: 'Pendiente', synced: 'Sincronizado', conflict: 'Conflicto' };
-export const SYNC_CLASS  = { pending: 'badge-pending', synced: 'badge-synced', conflict: 'badge-conflict' };
 
 export const TIPOS_TRAMITE = ['entrada', 'salida', 'interno'];
 export const TIPO_TRAMITE_LABEL = { entrada: 'Entrada', salida: 'Salida', interno: 'Interno' };

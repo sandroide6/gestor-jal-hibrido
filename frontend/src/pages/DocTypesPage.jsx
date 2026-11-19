@@ -504,21 +504,19 @@ export default function DocTypesPage() {
         />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {displayTypes.map((dt, i) => (
-            <li key={dt.id} className={`card relative flex flex-col p-5 ${!dt.active ? 'bg-sunken' : ''}`}>
-              <span aria-hidden="true" className="absolute left-0 top-5 h-8 w-1 rounded-r bg-accent" />
-              <p className="text-eyebrow uppercase text-ink-muted">
-                Folio {String(i + 1).padStart(2, '0')} · {TIPO_TRAMITE_LABEL[dt.tipo_tramite] ?? 'Trámite'}
-              </p>
-              <h2 className="title-card mt-1">{dt.name}</h2>
-              <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-ink-muted">
+          {displayTypes.map((dt) => (
+            <li key={dt.id} className={`card relative flex flex-col px-5 pb-5 pt-6 ${!dt.active ? 'bg-sunken' : ''}`}>
+              <span aria-hidden="true" className="absolute left-5 top-0 h-1.5 w-10 rounded-b-sm bg-accent" />
+              <h2 className="title-card">{dt.name}</h2>
+              <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-ink-muted">
+                <div><dt className="sr-only">Trámite</dt><dd>{TIPO_TRAMITE_LABEL[dt.tipo_tramite] ?? 'Trámite'}</dd></div>
                 <div><dt className="sr-only">Campos</dt><dd>{dt.fields?.length ?? 0} dato{(dt.fields?.length ?? 0) === 1 ? '' : 's'}</dd></div>
                 <div><dt className="sr-only">Plantilla</dt><dd>{(dt.has_template || dt.template_path) ? 'Con plantilla Word' : 'Sin plantilla'}</dd></div>
               </dl>
               <div className="mb-4 mt-3">
                 {dt.active ? <StatusBadge tone="success">Activo</StatusBadge> : <StatusBadge tone="neutral">Inactivo</StatusBadge>}
               </div>
-              <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
+              <div className="mt-auto flex flex-wrap gap-2">
                 <button
                   type="button"
                   className="btn-secondary btn-sm"

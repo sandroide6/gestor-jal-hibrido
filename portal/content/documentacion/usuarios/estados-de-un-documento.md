@@ -3,7 +3,7 @@ titulo: Estados de un documento
 descripcion: Por qué estados pasa un documento desde que se crea hasta que queda respaldado.
 orden: 2
 roles: [todos]
-actualizado: 2026-11-16
+actualizado: 2026-11-19
 estado: implementado
 fuente: frontend/src/pages/GeneratorPage.jsx, docs/07_OPERACION/RESPALDO_Y_RESTAURACION.md
 relacionados:
@@ -30,5 +30,7 @@ En **Copias de seguridad** se ven por separado:
 
 - **Almacenamiento:** guardando, guardado temporal, guardado en Drive, archivado o requiere atención.
 - **Respaldo:** pendiente, pendiente sin copia temporal, respaldado en el equipo o requiere atención.
+
+En **Inicio › Mis documentos recientes**, quien administra ve una insignia roja solo cuando la copia de un documento **requiere atención**; el resto de los estados se consulta en Copias de seguridad.
 
 Más detalle en [Copias y almacenamiento](/documentacion/administracion/copias-y-almacenamiento/).

@@ -353,33 +353,33 @@ function paginaInicio(funcs, paginas) {
 </section>
 
 <section class="seccion contenedor ciclo" aria-labelledby="pasos-t">
-  <div class="ciclo-intro aparece">
+  <div class="ciclo-intro">
     <p class="rotulo">Cómo se hace un documento</p>
     <h2 id="pasos-t" class="titulo-seccion">Cuatro pasos, siempre los mismos</h2>
     <p class="entradilla">El aplicativo pide una sola cosa por pantalla y dice siempre cuál es el siguiente paso. Nada se crea sin que lo hayas revisado.</p>
     <a class="enlace-flecha" href="/tutoriales/crear-documento/">Tutorial completo <span class="flecha" aria-hidden="true">→</span></a>
   </div>
-  <ol class="ciclo-pasos">${pasos.map(([n, d, img], i) => `<li class="ciclo-paso aparece"><span class="ciclo-num" aria-hidden="true">0${i + 1}</span><div><h3>${n}</h3><p>${d}</p>${figura(img, `Paso ${i + 1}, ${n}: ${capturas[img].descripcion}`)}</div></li>`).join('')}</ol>
+  <ol class="ciclo-pasos">${pasos.map(([n, d, img], i) => `<li class="ciclo-paso"><span class="ciclo-num" aria-hidden="true">0${i + 1}</span><div><h3>${n}</h3><p>${d}</p>${figura(img, `Paso ${i + 1}, ${n}: ${capturas[img].descripcion}`)}</div></li>`).join('')}</ol>
 </section>
 
 <section class="banda" aria-labelledby="func-t">
   <div class="contenedor seccion">
-    <div class="cabecera-seccion aparece">
+    <div class="cabecera-seccion">
       <div><p class="rotulo">Qué permite hacer</p><h2 id="func-t" class="titulo-seccion">Hecho para el trabajo diario de la JAL</h2></div>
       <a class="btn btn-secundario btn-sm" href="/funcionalidades/">Todas las funcionalidades <span class="flecha" aria-hidden="true">→</span></a>
     </div>
-    <ul class="rejilla-func">${destacadas.map((f) => `<li class="func aparece"><span class="func-ico">${icono(f.icono)}</span><h3><a href="/funcionalidades/#${f.id}">${esc(f.titulo)}</a></h3><p>${esc(f.resumen)}</p>${insignia(f.estado)}</li>`).join('')}</ul>
+    <ul class="rejilla-func">${destacadas.map((f) => `<li class="func"><span class="func-ico">${icono(f.icono)}</span><h3><a href="/funcionalidades/#${f.id}">${esc(f.titulo)}</a></h3><p>${esc(f.resumen)}</p>${insignia(f.estado)}</li>`).join('')}</ul>
   </div>
 </section>
 
 <section class="contenedor seccion" aria-labelledby="rol-t">
-  <div class="cabecera-seccion aparece"><div><p class="rotulo">Por dónde empezar</p><h2 id="rol-t" class="titulo-seccion">Según lo que haces en la JAL</h2></div></div>
-  <ul class="rejilla-roles">${Object.entries(porRol).map(([rol, urls]) => `<li class="ficha-rol aparece"><span class="ficha-muesca" aria-hidden="true"></span><h3><a href="/documentacion/roles/${rol}/">${ROLES[rol].nombre}</a></h3><p>${ROLES[rol].desc}</p><ul>${urls.map((u) => `<li><a href="${u}">${esc(t(u).titulo)}</a></li>`).join('')}</ul></li>`).join('')}</ul>
+  <div class="cabecera-seccion"><div><p class="rotulo">Por dónde empezar</p><h2 id="rol-t" class="titulo-seccion">Según lo que haces en la JAL</h2></div></div>
+  <ul class="rejilla-roles">${Object.entries(porRol).map(([rol, urls]) => `<li class="ficha-rol"><span class="ficha-muesca" aria-hidden="true"></span><h3><a href="/documentacion/roles/${rol}/">${ROLES[rol].nombre}</a></h3><p>${ROLES[rol].desc}</p><ul>${urls.map((u) => `<li><a href="${u}">${esc(t(u).titulo)}</a></li>`).join('')}</ul></li>`).join('')}</ul>
 </section>
 
 <section class="banda" aria-labelledby="doc-t">
   <div class="contenedor seccion">
-    <div class="cabecera-seccion aparece">
+    <div class="cabecera-seccion">
       <div><p class="rotulo">Documentación</p><h2 id="doc-t" class="titulo-seccion">Manuales, guías y referencia técnica</h2></div>
       <a class="btn btn-secundario btn-sm" href="/documentacion/">Centro de documentación <span class="flecha" aria-hidden="true">→</span></a>
     </div>
@@ -405,11 +405,11 @@ function paginaInicio(funcs, paginas) {
 </section>
 
 <section class="contenedor seccion" aria-labelledby="hist-t">
-  <div class="cabecera-seccion aparece">
+  <div class="cabecera-seccion">
     <div><p class="rotulo">Libro de registro</p><h2 id="hist-t" class="titulo-seccion">Cómo ha avanzado</h2></div>
     <a class="btn btn-secundario btn-sm" href="/documentacion/tecnica/versiones/">Historial de versiones <span class="flecha" aria-hidden="true">→</span></a>
   </div>
-  <ol class="libro">${historia.map(([d, ti, x]) => { const f = new Date(`${d}T12:00:00`); return `<li class="aparece"><time datetime="${d}" class="libro-fecha"><span>${f.getDate()}</span><span>${f.toLocaleDateString('es-CO', { month: 'short' }).replace('.', '')} ${f.getFullYear()}</span></time><div><h3>${ti}</h3><p>${x}</p></div></li>`; }).join('')}</ol>
+  <ol class="libro">${historia.map(([d, ti, x]) => { const f = new Date(`${d}T12:00:00`); return `<li><time datetime="${d}" class="libro-fecha"><span>${f.getDate()}</span><span>${f.toLocaleDateString('es-CO', { month: 'short' }).replace('.', '')} ${f.getFullYear()}</span></time><div><h3>${ti}</h3><p>${x}</p></div></li>`; }).join('')}</ol>
 </section>
 
 <section class="banda-final" aria-labelledby="final-t">
@@ -425,7 +425,7 @@ function paginaInicio(funcs, paginas) {
 }
 
 function cabecera(rotulo, titulo, texto) {
-  return `<header class="contenedor cabecera-pagina aparece"><p class="rotulo">${esc(rotulo)}</p><h1>${esc(titulo)}</h1><p class="entradilla">${texto}</p></header>`;
+  return `<header class="contenedor cabecera-pagina"><p class="rotulo">${esc(rotulo)}</p><h1>${esc(titulo)}</h1><p class="entradilla">${texto}</p></header>`;
 }
 
 function paginaFuncionalidades(funcs, porUrl) {

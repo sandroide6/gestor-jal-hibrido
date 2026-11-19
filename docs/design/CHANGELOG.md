@@ -1,5 +1,27 @@
 # Changelog del diseño
 
+## 2026-11-19 — Depuración visual
+
+Refinamiento sin cambiar identidad, tokens ni funciones. Detalle y justificación de cada punto en [12](12-depuracion-visual.md).
+
+### Quitado
+- Rótulo «Folio NN · Trámite» de las fichas de Inicio y Crear; en Tipos, el folio (el trámite queda como dato).
+- Filete bajo la cabecera de página y bajo los títulos de bloque del formulario.
+- Insignias de copia en «Mis documentos recientes» para quien no administra, y en la pantalla Listo (el aviso ya lo dice).
+- Fondo amarillo de las filas pendientes en Buscar; sombras de la vista previa de firma y de las guías abiertas de Ayuda.
+- Elevación de las fichas al pasar el puntero; en el portal, la entrada escalonada y la aparición al desplazarse.
+- `SYNC_LABEL` y `SYNC_CLASS` («Sincronizado»).
+
+### Cambiado
+- Una sola forma de ficha (muesca superior) en Inicio, Crear y Tipos.
+- «Revisado» en Buscar es botón secundario; «Eliminar» siempre con texto visible.
+- Resumen usa los mismos estados que el resto (`DocumentStatus`).
+- Copias de seguridad usa el patrón de sección de Mi perfil (título en la hoja, sin icono, filete ni cajas internas).
+- Imágenes de la página Ayuda y capturas del portal regeneradas con la interfaz actual.
+
+### Pendiente
+- Figma sin sincronizar (sin acceso de edición); lista exacta en [12](12-depuracion-visual.md).
+
 ## 2026-10-29 — «El archivo vivo de la comunidad»
 
 ### Agregado

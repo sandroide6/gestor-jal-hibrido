@@ -9,7 +9,7 @@ Todos en `frontend/src/components/`. Clases base en `frontend/src/index.css` (`@
 | Interruptor | `.switch`, `.switch-thumb` | `role="switch"` con `aria-checked` y `aria-labelledby` |
 | `Icon` | `ui/Icon.jsx` | 35 iconos de línea propios |
 | `Notice` | `ui/Notice.jsx` | Aviso info/éxito/advertencia/error con título, cuerpo y acción; error = `role="alert"` |
-| `StatusBadge`, `DocumentStatus` | `ui/StatusBadge.jsx` | Estado con texto: Revisado, Pendiente de revisión, Sin enviar, Conflicto |
+| `StatusBadge`, `DocumentStatus`, `CopyStatus` | `ui/StatusBadge.jsx` | Estado con texto: Revisado, Pendiente de revisión, Sin enviar, Conflicto (en todas las listas, también Resumen). `CopyStatus onlyProblems` muestra solo las copias que requieren atención |
 | `Radicado` | `ui/Radicado.jsx` | Sello del número de radicado; `stamp` lo «estampa» al expedir |
 | `Spinner` | `ui/Spinner.jsx` | Indicador de proceso dentro de botones |
 | `Dialog`, `ConfirmDialog` | `ui/Dialog.jsx` | Modal con foco atrapado, Escape, título y descripción enlazados; confirmación que nombra lo que se pierde |
@@ -21,9 +21,8 @@ Todos en `frontend/src/components/`. Clases base en `frontend/src/index.css` (`@
 | `EmptyState` | `ui/EmptyState.jsx` | Qué falta y qué hacer |
 | `ToastContainer` | `ui/ToastContainer.jsx` | Avisos flotantes con barra de color, icono y texto |
 | `NotificationBell` | `ui/NotificationBell.jsx` | Panel de notificaciones con botones reales |
-| `ChatWidget` | `ui/ChatWidget.jsx` | Asistente; formulario con etiqueta, sin rebote |
-| `DocTypeCard` | `documents/DocTypeCard.jsx` | Ficha de documento: muesca, folio, trámite, número de datos, «Empezar →» |
-| `DocumentRow`, `LedgerDate` | `documents/DocumentRow.jsx` | Renglón del libro de registro con descargas etiquetadas |
+| `DocTypeCard` | `documents/DocTypeCard.jsx` | Ficha de documento: muesca, nombre, número de datos, «Empezar →». La misma muesca en Tipos de documento |
+| `DocumentRow`, `LedgerDate` | `documents/DocumentRow.jsx` | Renglón del libro de registro con descargas etiquetadas; `showCopyProblems` solo para quien administra |
 | `DynamicForm` | `forms/DynamicForm.jsx` | Formularios por tipo; ahora con secciones (`fieldset`) y ayuda persistente |
 
-Reglas: un solo botón principal por zona; los botones destructivos dicen exactamente qué hacen («Eliminar firma», «Desactivar»); nada de `window.confirm`.
+Reglas: un solo botón principal por zona (en listas, las acciones de cada fila son secundarias); los botones destructivos dicen exactamente qué hacen («Eliminar firma», «Desactivar»); nada de `window.confirm`.

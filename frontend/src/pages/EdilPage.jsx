@@ -37,8 +37,9 @@ const isFiltered = (f) => f.beneficiary !== '' || countAdvanced(f) > 0;
 
 // Acciones de un documento: descargas, revisar (edil/admin) y eliminar (solo admin).
 function DocActions({ doc, downloading, onDownload, onReview, reviewing, onDelete }) {
+  // En la tabla (xl) el ancho fijo deja las descargas en un renglón y revisar/eliminar en otro
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 xl:w-[15rem]">
       {['pdf', 'docx'].map((fmt) => {
         const key = `${doc.id}-${fmt}`;
         return (
@@ -59,7 +60,7 @@ function DocActions({ doc, downloading, onDownload, onReview, reviewing, onDelet
       {!doc.reviewed && (
         <button
           type="button"
-          className="btn-primary btn-sm"
+          className="btn-secondary btn-sm"
           onClick={() => onReview(doc.id)}
           disabled={reviewing === doc.id}
           aria-busy={reviewing === doc.id || undefined}
@@ -77,7 +78,7 @@ function DocActions({ doc, downloading, onDownload, onReview, reviewing, onDelet
           aria-label={`Eliminar ${doc.doc_type_name} de ${doc.beneficiary_name}`}
         >
           <Icon name="papelera" size={18} />
-          <span className="xl:sr-only">Eliminar</span>
+          Eliminar
         </button>
       )}
     </div>
@@ -369,9 +370,8 @@ export default function EdilPage() {
               </thead>
               <tbody>
                 {docs.map((doc) => {
-                  const pending = !doc.reviewed && doc.sync_status === 'synced';
                   return (
-                    <tr key={doc.id} className={pending ? '!bg-warning-bg/50' : ''}>
+                    <tr key={doc.id}>
                       <td className="whitespace-nowrap">{formatDate(doc.created_at)}</td>
                       <td>
                         <p className="font-semibold">{doc.doc_type_name}</p>

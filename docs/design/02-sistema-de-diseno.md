@@ -15,7 +15,7 @@ Fuente de verdad: `frontend/src/styles/tokens.css` (variables CSS como canales R
 | `line-control` | #7D8681 | Borde de campos y controles (≥ 3:1) |
 | `brand` | #193B35 | Verde institucional: lomo, botón principal |
 | `brand-hover` / `brand-tint` | #12302A / #EEF3F0 | Estados |
-| `accent` | #9B4133 | Terracota: radicado, folio, foco, avisos de no leído |
+| `accent` | #9B4133 | Terracota: radicado, muesca de las fichas, foco, avisos de no leído |
 | `success` · `warning` · `danger` · `info` | fondo, texto, borde y sólido cada uno | Estados del sistema |
 
 Escala `gray` sobrescrita con grises cálidos; `gray-400` (#6B746F) es el primer paso apto para texto sobre blanco. Los alias heredados `jal.blue` y `jal.gold` apuntan ahora a la escala verde y a la terracota, para que ningún resto del código anterior rompa la paleta.
@@ -57,7 +57,7 @@ Autoalojadas con `@fontsource-variable` (licencia OFL) para que funcionen **sin 
 
 ## Forma
 
-Radios `sm 4 · md 6 · lg 10 · tab 12` px. Sin sombras por defecto: las hojas se separan con filete. `shadow-sheet` para la hoja de revisión y `shadow-float` para diálogos, menús y toasts.
+Radios `sm 4 · md 6 · lg 10 · tab 12` px. Sin sombras por defecto: las hojas se separan con filete. `shadow-sheet` solo para la hoja de revisión y el resultado al crear; `shadow-float` para diálogos, menús y toasts. Las cabeceras de página y los títulos de bloque no llevan filete: los separa el espacio ([12](12-depuracion-visual.md)).
 
 ## Movimiento
 

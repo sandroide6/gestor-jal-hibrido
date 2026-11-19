@@ -153,7 +153,7 @@ const FAQ = [
 
 function Guide({ guide, index }) {
   return (
-    <details id={guide.id} className="group scroll-mt-20 rounded-lg border border-line bg-surface open:shadow-sheet">
+    <details id={guide.id} className="group scroll-mt-20 rounded-lg border border-line bg-surface">
       <summary className="flex min-h-[3.5rem] cursor-pointer list-none items-center gap-4 rounded-lg px-5 py-4 hover:bg-gray-50 [&::-webkit-details-marker]:hidden">
         <span aria-hidden="true" className="font-mono text-sm text-accent">{String(index + 1).padStart(2, '0')}</span>
         <span className="flex-1 font-serif text-lg font-semibold text-ink">{guide.title}</span>

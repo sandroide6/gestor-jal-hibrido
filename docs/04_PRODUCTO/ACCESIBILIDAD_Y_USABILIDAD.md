@@ -10,6 +10,7 @@
 | Navegación con teclado: saltar al contenido, foco visible de 3 px, diálogo con foco atrapado y Escape | Correcto (Playwright) | docs/design/07 |
 | Reflujo: sin desplazamiento horizontal a 390 px | Correcto en las 14 pantallas | [docs/design/11](../design/11-validacion-visual-y-funcional.md) |
 | Tamaño de texto base 17 px, objetivos táctiles de 40 a 48 px, contraste documentado | Implementado | docs/design/02 y 07 |
+| Depuración visual (19-11-2026): axe-core 4.10.2 en 14 pantallas × 1440, 1024 y 390 px contra el stack local real, y portal × 1440 y 390 | 0 violaciones, 0 px de desborde | [docs/design/12](../design/12-depuracion-visual.md) |
 
 ## 2. Qué no se verificó
 

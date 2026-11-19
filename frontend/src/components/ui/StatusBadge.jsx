@@ -48,10 +48,11 @@ const BACKUP_LABEL = {
   atencion: ['danger', 'Respaldo: requiere atención'],
 };
 
-export function CopyStatus({ estado }) {
+export function CopyStatus({ estado, onlyProblems = false }) {
   if (!estado) return null;
-  const a = STORAGE_LABEL[estado.almacenamiento];
-  const r = BACKUP_LABEL[estado.respaldo];
+  const keep = (l) => (l && (!onlyProblems || l[0] === 'danger') ? l : null);
+  const a = keep(STORAGE_LABEL[estado.almacenamiento]);
+  const r = keep(BACKUP_LABEL[estado.respaldo]);
   return (
     <>
       {a && <StatusBadge tone={a[0]}>{a[1]}</StatusBadge>}
@@ -62,4 +63,5 @@ export function CopyStatus({ estado }) {
 
 CopyStatus.propTypes = {
   estado: PropTypes.shape({ almacenamiento: PropTypes.string, respaldo: PropTypes.string }),
+  onlyProblems: PropTypes.bool,
 };

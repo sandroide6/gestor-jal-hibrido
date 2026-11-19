@@ -6,8 +6,8 @@ La JAL guarda la memoria del barrio en papel: certificados, constancias, actas. 
 
 - **Papel** (#F6F3EC) como fondo: la página es una hoja, no un «dashboard».
 - **Lomo verde** (#193B35): el menú lateral es el lomo de la carpeta; la pestaña activa sale del lomo al papel.
-- **Terracota** (#9B4133) como tinta de sello: solo para lo que identifica (radicado, folio, foco del teclado).
-- **Fichas de archivo**: cada tipo de documento es una ficha con su muesca, número de folio y trámite.
+- **Terracota** (#9B4133) como tinta de sello: solo para lo que identifica (radicado, muesca de las fichas, foco del teclado).
+- **Fichas de archivo**: cada tipo de documento es una ficha con su muesca terracota y su nombre (el rótulo «Folio · Trámite» se quitó en la [depuración de 2026-11](12-depuracion-visual.md)).
 - **Libro de registro**: los documentos recientes se listan como renglones con la fecha grande a la izquierda.
 - **Sello de radicado**: el número de radicado es un sello con borde punteado; al expedir un documento «se estampa».
 

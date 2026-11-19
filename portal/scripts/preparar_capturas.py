@@ -3,6 +3,8 @@
 Los originales están en la carpeta compartida del proyecto (no en el repositorio):
   rediseno-v2/                          capturas del rediseño v2 (29-10-2026), API simulada
   auditoria/.../14-e2e-capturas/        prueba E2E del 05-11-2026, base de prueba
+  depuracion-2026-11/despues/           depuración visual (19-11-2026), stack local real con
+                                        base de prueba (docs/design/12-depuracion-visual.md)
 
 Uso:  python3 scripts/preparar_capturas.py /ruta/a/project-files
 Escribe WebP en static/img/capturas/ y el manifiesto static/img/capturas/capturas.json
@@ -18,35 +20,36 @@ from PIL import Image
 
 E2E = 'auditoria/correcciones-2026-11/evidencias/14-e2e-capturas/'
 V2 = 'rediseno-v2/'
+D = 'depuracion-2026-11/despues/'
 
 # nombre: (archivo de origen, recorte (x0, y0, x1, y1) o None, ancho final, fecha, descripción)
 CAPTURAS = {
-    'login':            (V2 + '01-login-1440.png', None, 1200, '2026-10-29', 'Pantalla para iniciar sesión'),
-    'login-movil':      (V2 + '01-login-390.png', None, 390, '2026-10-29', 'Iniciar sesión en el celular'),
+    'login':            (D + '01-login-1440.png', None, 1200, '2026-11-19', 'Pantalla para iniciar sesión'),
+    'login-movil':      (D + '01-login-390.png', (0, 0, 390, 844), 390, '2026-11-19', 'Iniciar sesión en el celular'),
     'login-error':      (E2E + '08.png', (640, 320, 1150, 600), 510, '2026-11-05', 'Aviso de correo o contraseña incorrectos'),
     'privacidad':       (E2E + '01.png', None, 1200, '2026-11-05', 'Política de privacidad que se acepta la primera vez'),
     'cambio-clave':     (E2E + '02.png', (380, 70, 900, 650), 520, '2026-11-05', 'Ventana para elegir una contraseña propia'),
-    'inicio':           (V2 + '02-inicio-1440.png', (0, 0, 1440, 900), 1200, '2026-10-29', 'Inicio: fichas de documentos y documentos recientes'),
-    'inicio-completo':  (V2 + '02-inicio-1440.png', None, 1200, '2026-10-29', 'Inicio completo con Mis documentos recientes'),
-    'inicio-movil':     (V2 + '02-inicio-390.png', (0, 0, 390, 844), 390, '2026-10-29', 'Inicio en el celular'),
+    'inicio':           (D + '02-inicio-1440.png', (0, 0, 1440, 900), 1200, '2026-11-19', 'Inicio: fichas de documentos y documentos recientes'),
+    'inicio-completo':  (D + '02-inicio-1440.png', None, 1200, '2026-11-19', 'Inicio completo con Mis documentos recientes'),
+    'inicio-movil':     (D + '02-inicio-390.png', (0, 0, 390, 844), 390, '2026-11-19', 'Inicio en el celular'),
     'inicio-sin-firma': (E2E + '04.png', (0, 0, 1280, 760), 1200, '2026-11-05', 'Aviso para registrar la firma antes del primer documento'),
-    'crear-elegir':     (V2 + '03-crear-elegir-1440.png', (0, 0, 1440, 900), 1200, '2026-10-29', 'Crear documento: elegir el tipo'),
-    'crear-datos':      (V2 + '04-crear-datos-1440.png', (0, 0, 1440, 1100), 1200, '2026-10-29', 'Crear documento: escribir los datos'),
-    'crear-datos-movil':(V2 + '04-crear-datos-390.png', (0, 0, 390, 844), 390, '2026-10-29', 'Formulario en el celular'),
-    'crear-revision':   (V2 + '05a-crear-revision-1440.png', (0, 0, 1440, 900), 1200, '2026-10-29', 'Crear documento: revisión antes de crear'),
-    'crear-listo':      (V2 + '05b-crear-listo-1440.png', None, 1200, '2026-10-29', 'Documento creado con radicado y descargas'),
-    'buscar':           (V2 + '06-buscar-1440.png', (0, 0, 1440, 1000), 1200, '2026-10-29', 'Buscar documentos con filtros y revisión'),
-    'buscar-movil':     (V2 + '06-buscar-390.png', (0, 0, 390, 844), 390, '2026-10-29', 'Buscar documentos en el celular'),
-    'resumen':          (V2 + '07-resumen-1440.png', (0, 0, 1440, 1000), 1200, '2026-10-29', 'Resumen para administración'),
-    'usuarios':         (V2 + '08-usuarios-1440.png', (0, 0, 1440, 700), 1200, '2026-10-29', 'Usuarios de la JAL'),
-    'tipos':            (V2 + '09-tipos-1440.png', (0, 0, 1440, 800), 1200, '2026-10-29', 'Tipos de documento'),
-    'reportes':         (V2 + '10-reportes-1440.png', (0, 0, 1440, 1000), 1200, '2026-10-29', 'Reportes con gráficas y descarga en Excel'),
-    'auditoria':        (V2 + '11-auditoria-1440.png', (0, 0, 1440, 800), 1200, '2026-10-29', 'Registro de auditoría'),
-    'configuracion':    (V2 + '12-configuracion-1440.png', (0, 0, 1440, 1000), 1200, '2026-10-29', 'Configuración de la JAL'),
-    'perfil':           (V2 + '14-perfil-1440.png', (0, 0, 1440, 1000), 1200, '2026-10-29', 'Mi perfil, firma y verificación en dos pasos'),
-    'ayuda-app':        (V2 + '15-ayuda-1440.png', (0, 0, 1440, 900), 1200, '2026-10-29', 'Página Ayuda dentro del aplicativo'),
-    'menu-movil':       (V2 + '16-menu-movil-390.png', None, 390, '2026-10-29', 'Menú del celular'),
-    'notificaciones':   (V2 + '17-notificaciones-1440.png', (0, 0, 1440, 700), 1200, '2026-10-29', 'Panel de notificaciones'),
+    'crear-elegir':     (D + '03-crear-elegir-1440.png', (0, 0, 1440, 900), 1200, '2026-11-19', 'Crear documento: elegir el tipo'),
+    'crear-datos':      (D + '04-crear-datos-1440.png', (0, 0, 1440, 1100), 1200, '2026-11-19', 'Crear documento: escribir los datos'),
+    'crear-datos-movil':(D + '04-crear-datos-390.png', (0, 0, 390, 844), 390, '2026-11-19', 'Formulario en el celular'),
+    'crear-revision':   (D + '05a-crear-revision-1440.png', (0, 0, 1440, 900), 1200, '2026-11-19', 'Crear documento: revisión antes de crear'),
+    'crear-listo':      (D + '05b-crear-listo-1440.png', None, 1200, '2026-11-19', 'Documento creado con radicado y descargas'),
+    'buscar':           (D + '06-buscar-1440.png', (0, 0, 1440, 1000), 1200, '2026-11-19', 'Buscar documentos con filtros y revisión'),
+    'buscar-movil':     (D + '06-buscar-390.png', (0, 0, 390, 844), 390, '2026-11-19', 'Buscar documentos en el celular'),
+    'resumen':          (D + '07-resumen-1440.png', (0, 0, 1440, 1000), 1200, '2026-11-19', 'Resumen para administración'),
+    'usuarios':         (D + '08-usuarios-1440.png', (0, 0, 1440, 700), 1200, '2026-11-19', 'Usuarios de la JAL'),
+    'tipos':            (D + '09-tipos-1440.png', (0, 0, 1440, 800), 1200, '2026-11-19', 'Tipos de documento'),
+    'reportes':         (D + '10-reportes-1440.png', (0, 0, 1440, 1000), 1200, '2026-11-19', 'Reportes con gráficas y descarga en Excel'),
+    'auditoria':        (D + '11-auditoria-1440.png', (0, 0, 1440, 800), 1200, '2026-11-19', 'Registro de auditoría'),
+    'configuracion':    (D + '12-configuracion-1440.png', (0, 0, 1440, 1000), 1200, '2026-11-19', 'Configuración de la JAL'),
+    'perfil':           (D + '14-perfil-1440.png', (0, 0, 1440, 1000), 1200, '2026-11-19', 'Mi perfil, firma y verificación en dos pasos'),
+    'ayuda-app':        (D + '15-ayuda-1440.png', (0, 0, 1440, 900), 1200, '2026-11-19', 'Página Ayuda dentro del aplicativo'),
+    'menu-movil':       (D + '16-menu-movil-390.png', (0, 0, 390, 844), 390, '2026-11-19', 'Menú del celular'),
+    'notificaciones':   (D + '17-notificaciones-1440.png', (0, 0, 1440, 700), 1200, '2026-11-19', 'Panel de notificaciones'),
 }
 
 

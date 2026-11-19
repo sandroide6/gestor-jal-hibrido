@@ -193,7 +193,7 @@ export default function ProfilePage() {
 
           {profile?.has_firma ? (
             <div className="space-y-4">
-              <div className="flex min-h-[6rem] items-center justify-center rounded-sm border border-line bg-white p-4 shadow-sheet">
+              <div className="flex min-h-[6rem] items-center justify-center rounded-sm border border-line bg-white p-4">
                 {firmaUrl
                   ? <img src={firmaUrl} alt="Tu firma guardada" className="max-h-20 max-w-full object-contain" />
                   : <span className="text-ink-muted">Cargando firma…</span>}
