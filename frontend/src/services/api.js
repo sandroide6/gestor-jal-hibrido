@@ -84,7 +84,6 @@ async function request(path, options = {}) {
 
   const headers = withCsrfHeader(method, {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-    'ngrok-skip-browser-warning': '1',
     ...options.headers,
   });
 
@@ -134,7 +133,7 @@ async function request(path, options = {}) {
 async function requestBlob(path, options = {}) {
   const { token: _token, _retry, ...rest } = options;
   const method = (rest.method || 'GET').toUpperCase();
-  const headers = withCsrfHeader(method, { 'ngrok-skip-browser-warning': '1', ...options.headers });
+  const headers = withCsrfHeader(method, { ...options.headers });
 
   let res;
   try {

@@ -26,7 +26,6 @@ Aplicativo web con el que la Junta Administradora Local (JAL) de la Comuna 12 �
 | Copias de los documentos | Cada documento se guarda en Google Drive de la JAL, en un depósito temporal (Supabase Storage) y, si se instala el agente, en un equipo de la JAL |
 | Respaldo de la base | Copia diaria cifrada con restauración de prueba automática (GitHub Actions) |
 | Sin conexión | PWA: si se cae la red, el documento se prepara en el navegador y se sincroniza sin duplicar radicados |
-| Asistente de chat | Opcional y **apagado por defecto**: depende de Ollama en un equipo externo (`VITE_CHAT_ENABLED`) |
 
 ## Arquitectura en producción
 
@@ -57,7 +56,7 @@ portal/      Portal público (contenido en Markdown, build.mjs)
 deploy/      Docker de Render, staging, Docker Compose con nginx, scripts de respaldo y restauración
 e2e/         Prueba de punta a punta del flujo principal (Playwright)
 carga/       Prueba de carga (k6), solo contra bases de prueba
-scripts/     Operación local en Windows (Python), agente de respaldo local
+scripts/     Agente de respaldo en un equipo de la JAL (scripts/windows/ lo instala)
 docs/        Documentación técnica, funcional, legal y de entrega
 ```
 
@@ -84,7 +83,7 @@ Usuario inicial: `admin@jal.gov.co` con la contraseña de `ADMIN_INITIAL_PASSWOR
 
 Archivos de ejemplo de configuración: [`backend/.env.example`](backend/.env.example), [`frontend/.env.example`](frontend/.env.example), [`deploy/render/.env.example`](deploy/render/.env.example), [`render.yaml`](render.yaml). Nunca subas un `.env` real (están en `.gitignore`).
 
-Modalidad local en Windows con `.bat` y túnel ngrok, y Docker Compose: ver [instalación y despliegue](docs/06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md).
+Instalación en un servidor propio con Docker Compose: ver [instalación y despliegue](docs/06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md).
 
 ## Pruebas
 

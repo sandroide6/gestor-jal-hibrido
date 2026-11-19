@@ -51,13 +51,9 @@ services:
       MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-20}
       JAL_NOMBRE:       ${JAL_NOMBRE:-JAL}
       JAL_NOMBRE_CORTO: ${JAL_NOMBRE_CORTO:-JAL}
-      NGROK_AUTHTOKEN:  ${NGROK_AUTHTOKEN:-}
-      NGROK_DOMAIN:     ${NGROK_DOMAIN:-}
       GOOGLE_CLIENT_ID:     ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI:  ${GOOGLE_REDIRECT_URI:-http://localhost/v1/backup/drive/callback}
-      OLLAMA_URL:   ${OLLAMA_URL:-http://localhost:11434}
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:1b}
       LOG_SQL: "false"
     volumes:
       - backend-data:/app/data          # documentos generados y backups locales

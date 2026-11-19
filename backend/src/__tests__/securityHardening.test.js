@@ -4,7 +4,7 @@
 // - errorHandler no expone mensajes internos de 5xx en producción
 // - /metrics no es público en producción
 // - backups: validación de config, aislamiento por JAL, retención que no borra
-//   la carpeta "Documentos generados", open-folder no tumba el proceso fuera de Windows
+//   la carpeta "Documentos generados"
 process.env.NODE_ENV = 'test';
 
 const fs      = require('fs');
@@ -162,16 +162,6 @@ describe('Backups locales — aislamiento por JAL', () => {
       .get('/v1/backup/drive/local-files/backup_jal_jal-a_2026-01-01T00-00-00.zip')
       .set('Authorization', `Bearer ${adminToken('jal-a')}`);
     expect(res.status).toBe(200);
-  });
-});
-
-describe('POST /v1/backup/drive/open-folder fuera de Windows', () => {
-  it.skipIf(process.platform === 'win32')('responde 501 en vez de tumbar el proceso', async () => {
-    mockOfflineDb();
-    const res = await request(app)
-      .post('/v1/backup/drive/open-folder')
-      .set('Authorization', `Bearer ${adminToken('jal-1')}`);
-    expect(res.status).toBe(501);
   });
 });
 

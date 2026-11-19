@@ -10,7 +10,6 @@ import ChangePasswordModal from './ChangePasswordModal';
 import NotificationBell from './NotificationBell';
 import ConnectionStatus from './ConnectionStatus';
 import PageHeader from './PageHeader';
-import ChatWidget from './ChatWidget';
 import Icon from './Icon';
 import { ROLE_LABEL } from '../../constants';
 
@@ -370,8 +369,6 @@ export default function AppLayout({ children, title, heading, eyebrow, descripti
         </main>
       </div>
 
-      {/* El asistente depende de Ollama en un equipo externo: solo se muestra si se activa al compilar */}
-      {import.meta.env.VITE_CHAT_ENABLED === 'true' && <ChatWidget />}
       <BottomNav pathname={location.pathname} canSearch={hasRole('edil', 'administrador')} onMenu={() => setShowMobileMenu(true)} />
 
       {showMobileMenu && (

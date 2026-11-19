@@ -4,9 +4,8 @@ const path = require('path');
 const os = require('os');
 const fs = require('fs');
 
-// Conversión DOCX → PDF vía LibreOffice headless — usada en Linux (Render), donde
-// Word COM (wordConverter.js) no existe. A diferencia de Word, LibreOffice no ofrece
-// un modo servidor persistente sencillo: se lanza un proceso `soffice` por conversión.
+// Conversión DOCX → PDF vía LibreOffice headless. LibreOffice no ofrece un modo
+// servidor persistente sencillo: se lanza un proceso `soffice` por conversión.
 // Cada invocación recibe su propio `-env:UserInstallation` porque LibreOffice falla o
 // se cuelga si dos procesos headless comparten el mismo perfil de usuario en paralelo
 // — con hasta 7 usuarios concurrentes generando documentos, esto puede pasar.

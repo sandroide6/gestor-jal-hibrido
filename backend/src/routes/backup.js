@@ -2,7 +2,6 @@
 const path   = require('path');
 const fs     = require('fs');
 const jwt    = require('jsonwebtoken');
-const { spawn } = require('child_process');
 const { Router } = require('express');
 const authenticate = require('../middleware/authenticate');
 const authorize    = require('../middleware/authorize');
@@ -280,27 +279,6 @@ router.get('/local-files/:filename', (req, res, next) => {
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.setHeader('Content-Type', 'application/zip');
     res.sendFile(filePath);
-  } catch (err) { next(err); }
-});
-
-// Abrir carpeta en el explorador de Windows
-router.post('/open-folder', (req, res, next) => {
-  // explorer.exe solo existe en Windows; en Linux (Render) el spawn emitía 'error' sin
-  // manejar y tumbaba el proceso.
-  if (process.platform !== 'win32') {
-    return res.status(501).json({ error: true, message: 'Solo disponible en el servidor Windows' });
-  }
-  try {
-    const folderPath = drive.getLocalBackupsPath();
-    // Validar que la ruta es absoluta y no contiene caracteres peligrosos
-    // antes de pasarla a spawn (defensa en profundidad)
-    if (!path.isAbsolute(folderPath) || /[;&|`$<>]/.test(folderPath)) {
-      return res.status(400).json({ error: true, message: 'Ruta de carpeta no válida' });
-    }
-    spawn('explorer.exe', [folderPath], { detached: true, stdio: 'ignore' })
-      .on('error', (err) => logger.warn('backup.open-folder: no se pudo abrir el explorador', { error: err.message }))
-      .unref();
-    res.json({ ok: true, path: folderPath });
   } catch (err) { next(err); }
 });
 

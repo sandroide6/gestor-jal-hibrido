@@ -189,7 +189,6 @@ export default function BackupPage() {
   const [loading, setLoading]       = useState(true);
   const [saving, setSaving]         = useState(false);
   const [running, setRunning]       = useState(false);
-  const [openingFolder, setOpeningFolder] = useState(false);
   const [downloadingFile, setDownloadingFile] = useState('');
   const [form, setForm]             = useState({});
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
@@ -287,14 +286,6 @@ export default function BackupPage() {
       setTimeout(load, 4000);
     } catch (err) { showToast(err.message || 'Error al crear backup', 'error'); }
     finally { setRunning(false); }
-  }
-
-  async function handleOpenFolder() {
-    setOpeningFolder(true);
-    try {
-      await backupService.openFolder(token);
-    } catch (err) { showToast(err.message || 'No se pudo abrir la carpeta', 'error'); }
-    finally { setOpeningFolder(false); }
   }
 
   async function handleDownloadLocal(filename) {
@@ -441,13 +432,7 @@ GOOGLE_CLIENT_SECRET=tu_client_secret_aqui`}
           </Section>
 
           <Section id="s-local" title="Copias en el equipo del servidor" icon="carpeta">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-ink-muted">Guardadas en <code className="rounded bg-sunken px-1">data/backups/</code></p>
-              <button type="button" onClick={handleOpenFolder} disabled={openingFolder} className="btn-secondary btn-sm" aria-busy={openingFolder || undefined}>
-                {openingFolder && <Spinner />}
-                {openingFolder ? 'Abriendo…' : 'Abrir carpeta'}
-              </button>
-            </div>
+            <p className="mb-4 text-ink-muted">Guardadas en <code className="rounded bg-sunken px-1">data/backups/</code></p>
 
             {localFiles.length === 0 ? (
               <EmptyState compact message="Todavía no hay copias en este equipo." />

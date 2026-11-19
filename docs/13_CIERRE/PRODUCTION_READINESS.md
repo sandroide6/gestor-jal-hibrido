@@ -43,9 +43,8 @@ Para la **entrega institucional formal** (acta, transferencia, réplica en otras
 | Render (servidor dormido o caído) | «El servidor se está despertando» y reintento automático; si sigue caído, el documento se prepara sin conexión | Nada: la cola sin conexión sincroniza sin duplicar radicados | Render reinicia solo; si una versión nueva falla, Render mantiene la anterior. Runbook: [`RUNBOOK_INCIDENTES.md`](../07_OPERACION/RUNBOOK_INCIDENTES.md) |
 | Supabase (base pausada o caída) | Error claro «la base no responde» (503) | Nada mientras se recupere; si se pierde el proyecto, lo posterior al último respaldo | Reactivar en el panel; o restaurar el último respaldo cifrado con `deploy/backup/restaurar.sh` |
 | Google Drive (desconectado o sin cuota) | Nada inmediato | Nada: el archivo queda en el depósito temporal y en la bandeja de la base. Si 25 documentos seguidos no llegan a ningún destino, la app deja de aceptar nuevos y avisa | Reconectar Drive en Copias de seguridad; la cola reintenta sola |
-| Cloudflare Pages | No carga la app | Nada | Volver a publicar; alternativa documentada: modo local con `iniciar.bat` |
+| Cloudflare Pages | No carga la app | Nada | Volver a publicar; la API sigue en Render |
 | GitHub Actions | Nada visible | Respaldos y monitor de esos días | Lanzar «Respaldo diario» a mano; reactivar workflows si GitHub los desactivó |
-| El equipo del chat (Ollama) | Nada (el chat queda oculto por defecto) | — | — |
 | El desarrollador no está | Nada mientras todo funcione | Capacidad de actuar ante un incidente | Ver dependencia de cuentas personales (A-06) y [MAINTENANCE_GUIDE.md](MAINTENANCE_GUIDE.md) |
 
 ## 4. Costos y límites de los planes gratuitos

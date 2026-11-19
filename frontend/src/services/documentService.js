@@ -214,14 +214,6 @@ export async function generateDocument({ docType, formData, beneficiaryName, ben
 
 // ── Descarga ──────────────────────────────────────────────
 
-export function getDownloadUrls(docId) {
-  const base = import.meta.env.VITE_API_URL || '/v1';
-  return {
-    docx: `${base}/documents/${docId}/download?format=docx`,
-    pdf:  `${base}/documents/${docId}/download?format=pdf`,
-  };
-}
-
 export async function downloadDocument(docId, format, token, filename) {
   await api.download(
     `/documents/${docId}/download?format=${format}`,

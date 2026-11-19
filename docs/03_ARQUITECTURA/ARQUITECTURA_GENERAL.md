@@ -11,19 +11,17 @@ flowchart LR
     end
     subgraph Nube["Modalidad nube (producción, verificada el 17-11-2026)"]
       V[Cloudflare Pages<br/>sirve el frontend y reenvía /v1 y /health<br/>con una función (frontend/functions)]
-      R[Render, contenedor Docker<br/>Node 22 + Express + LibreOffice + Tailscale]
+      R[Render, contenedor Docker<br/>Node 24 + Express + LibreOffice]
       S[(Supabase PostgreSQL<br/>pooler de sesión)]
     end
     subgraph Opcional["Integraciones opcionales"]
       G[Google Drive<br/>copias y documentos]
-      O[Ollama en un PC<br/>chat IA vía Tailscale]
       L[Receptor local de documentos<br/>en un PC de la JAL]
     end
     B -->|HTTPS| V
     V -->|proxy /v1| R
     R --> S
     R -.-> G
-    R -.-> O
     R -.-> L
 ```
 
@@ -32,9 +30,9 @@ flowchart LR
 | Interfaz | React 18, React Router 7, Zustand, Tailwind, Workbox (PWA), IndexedDB (`idb`) | `frontend/` |
 | API | Node.js ≥ 20, Express 4.22, Joi, helmet, express-rate-limit, multer, jsonwebtoken, speakeasy | `backend/src/` |
 | Acceso a datos | Sequelize 6.37 con migraciones `sequelize-cli` | `backend/src/models/`, `backend/migrations/` |
-| Generación de documentos | docxtemplater + PizZip + módulo de imagen; PDF con LibreOffice (Linux), Word COM (Windows) o, como último recurso, mammoth + pdf-lib | `backend/src/services/documentGeneratorService.js`, `libreOfficeConverter.js`, `wordConverter.js` |
+| Generación de documentos | docxtemplater + PizZip + módulo de imagen; PDF con LibreOffice o, como último recurso, mammoth + pdf-lib | `backend/src/services/documentGeneratorService.js`, `libreOfficeConverter.js` |
 | Generación sin conexión | Mismo motor de plantillas en el navegador | `frontend/src/services/clientDocumentGenerator.js` |
-| Operación local (Windows) | Scripts `.bat` + `gestor.py` + `scripts/*.py`, túnel ngrok | raíz y `scripts/` |
+| Agente de respaldo en un equipo de la JAL | Node + tarea programada de Windows | `scripts/agente_respaldo_local.js`, `scripts/windows/` |
 | Contenedores | Docker Compose con nginx, backend y PostgreSQL | `deploy/` |
 | Nube | `render.yaml`, `deploy/render/`, `frontend/functions/` y `frontend/cloudflare/` (proxy de Pages) | raíz, `deploy/render/`, `frontend/` |
 | Portal público | Generador estático propio (`portal/build.mjs`), publicado en GitHub Pages | `portal/` |
@@ -47,7 +45,6 @@ Capas del backend: **rutas** (`routes/`, validación Joi y permisos) → **contr
 |---|---|---|
 | Nube: Cloudflare Pages + Render + Supabase | Uso diario desde cualquier lugar (producción) | **En uso.** Verificada en vivo el 17-11-2026 ([evidencia](../11_CALIDAD/evidencias/2026-11-17/produccion-solo-lectura.txt)); guía en [CLOUDFLARE_PAGES.md](../06_DESPLIEGUE/CLOUDFLARE_PAGES.md). Vercel quedó retirada y bloqueada en el servidor |
 | Docker Compose (`deploy/`) | Servidor propio de la entidad | Corregida (faltaban claves); **no probada** (sin Docker en el entorno) |
-| Windows local (`iniciar.bat`, ngrok) | PC de la sede o del desarrollador | Documentada; no probada en esta revisión |
 | Local de desarrollo (Linux) | Pruebas | **Verificada** (modo producción, humo 38/39) |
 
 > Las modalidades local y nube usan **bases de datos distintas** que no se sincronizan entre sí. La JAL debe usar una sola como fuente oficial.

@@ -98,23 +98,6 @@ export async function updateDocument(localId, updates) {
   }
 }
 
-export async function getDocuments() {
-  const db = await getDB();
-  return db.getAllFromIndex('documents', 'by_created_at');
-}
-
-export async function getDocument(id) {
-  const db = await getDB();
-  return db.get('documents', id);
-}
-
-// ── Doc Types ─────────────────────────────────────────────
-
-export async function getCachedDocTypes() {
-  const db = await getDB();
-  return db.getAll('doc_types');
-}
-
 // ── Templates (caché offline de plantillas DOCX) ──────────
 
 export async function cacheTemplate(docTypeId, arrayBuffer) {

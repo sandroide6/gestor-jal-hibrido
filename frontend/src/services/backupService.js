@@ -15,7 +15,6 @@ export const backupService = {
   createAgentToken:  (name, token)      => api.post(`${BASE}/agent-token`, { name }, { token }),
   revokeAgentToken:  (token)            => api.delete(`${BASE}/agent-token`, { token }),
   getLocalFiles:     (token)            => api.get(`${BASE}/local-files`, { token }),
-  openFolder:        (token)            => api.post(`${BASE}/open-folder`, {}, { token }),
   downloadLocalFile: (filename, token)  =>
     api.download(`${BASE}/local-files/${encodeURIComponent(filename)}`, { token }, filename),
 };

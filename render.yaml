@@ -51,18 +51,6 @@ services:
       - key: ALLOWED_ORIGINS
         sync: false
 
-      # ── Tailscale — opcional, para el chat IA (Ollama) y/o el receptor
-      # local de documentos. La base de datos ya no pasa por aquí (vive en
-      # Supabase). Deja TS_AUTHKEY vacío si no usas ninguno de los dos.
-      - key: TS_AUTHKEY
-        sync: false
-      - key: TS_HOSTNAME
-        value: gestor-jal-backend
-      # IP/MagicDNS de Tailscale del PC local — destino de los forwarders
-      # de Ollama y del receptor de documentos (ver entrypoint.sh)
-      - key: PROXY_TARGET_HOST
-        sync: false
-
       # ── Copias de documentos: Storage temporal y agente del equipo local ──
       # Ver docs/07_OPERACION/RESPALDO_Y_RESTAURACION.md, sección 6.
       - key: SUPABASE_URL
@@ -83,12 +71,6 @@ services:
         sync: false
       - key: JAL_NOMBRE_CORTO
         sync: false
-
-      # ── Chat IA — Ollama local, vía el mismo túnel Tailscale (opcional) ─
-      - key: OLLAMA_URL
-        sync: false
-      - key: OLLAMA_MODEL
-        value: llama3.2:1b
 
       # ── Backup Google Drive (opcional) ──────────────────────────────
       - key: GOOGLE_CLIENT_ID

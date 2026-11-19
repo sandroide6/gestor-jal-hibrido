@@ -171,10 +171,6 @@
 /* Chevrón de las guías de Ayuda: gira 90° al abrir (ease-in-out: se mueve en su sitio) */
 .help-chevron { transition: transform var(--dur-base) var(--ease-in-out); }
 
-/* Botón del asistente: confirma la pulsación; sin rebote ni escala al pasar el puntero */
-.chat-fab { transition: background-color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out); }
-.chat-fab:active { transform: scale(0.95); }
-
 @media (hover: hover) and (pointer: fine) {
   .lift:hover { transform: translateY(-2px); }
 }
@@ -185,7 +181,7 @@
     .anim-dialog, .anim-toast, .anim-step, .anim-pop, .anim-stamp { transform: none; }
   }
   .anim-drawer, .switch-thumb, .help-chevron { transition: none; }
-  .lift:hover, .lift:active, .chat-fab:active, .btn:not(:disabled):active { transform: none; }
+  .lift:hover, .lift:active, .btn:not(:disabled):active { transform: none; }
   .animate-pulse { animation: none; }
   .animate-spin { animation-duration: 1.6s; }
 }

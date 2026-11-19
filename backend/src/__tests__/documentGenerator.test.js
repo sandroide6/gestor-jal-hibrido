@@ -162,9 +162,8 @@ describe('generateDocuments — PT-01: Generación de documentos', () => {
     const r = await generateDocuments({ jalId: JAL_ID, jalName: 'JAL', docType: docTypeConTemplate, data: DATA });
     const { value: text } = await mammoth.extractRawText({ path: r.docxPath });
     expect(text).toContain('PLANTILLA FIJA DE PRUEBA');
-    // Word COM es una instancia única compartida por todo el proceso (ver wordConverter.js) —
-    // bajo la suite completa (30+ archivos en paralelo) puede tardar más que el timeout
-    // por defecto de 20s solo por contención, sin que sea un fallo real.
+    // La conversión a PDF con LibreOffice puede pasar del límite por defecto de 20 s
+    // cuando la suite completa corre en paralelo.
   }, 45000);
 
   // ── Etiquetas de plantilla vs. campos del formulario ──────────────────────

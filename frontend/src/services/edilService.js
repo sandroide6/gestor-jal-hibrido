@@ -9,11 +9,6 @@ export async function fetchDocuments(filters, token) {
   return api.get(`/documents${qs ? `?${qs}` : ''}`, { token });
 }
 
-export async function fetchAuxiliares(token) {
-  const users = await api.get('/users', { token });
-  return users.filter((u) => u.role === 'auxiliar' || u.role === 'administrador');
-}
-
 export async function fetchDocTypes(token) {
   return api.get('/doc-types', { token });
 }
