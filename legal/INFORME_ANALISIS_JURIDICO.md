@@ -214,6 +214,8 @@ Fuentes: SPDX, Apache Software Foundation, GNU (ver matriz).
 | **Requisitos previos** | Ver `README-LEGAL.md`, sección 4 |
 | **Condición para publicarla legalmente** | Autorización escrita de cada titular de derechos patrimoniales, con el alcance del objeto licenciado |
 
+Comparación detallada con Apache 2.0 y paquete de entrega institucional en [`entrega-institucional/`](entrega-institucional/README.md). Punto nuevo: MIT no dice expresamente que la licencia sea perpetua y mundial; como la Ley 23 (art. 183) presume cinco años y Colombia cuando no se fija, la autorización escrita del titular debe fijar plazo y territorio.
+
 ## 13. Documentación preparada
 
 **PR de documentos legales (carpeta `legal/`):** `README-LEGAL.md`, este informe, `LEGAL-COMPLIANCE-MATRIX.md`, `PREGUNTAS_Y_AUTORIZACIONES.md`, `PRIVACY-POLICY.md` (modelo), `DATA-PROCESSING.md`, `DATA-RETENTION.md`, `SECURITY-POLICY.md`, `TERMS-OF-USE.md`, `DISCLAIMER.md`, `THIRD-PARTY-NOTICES.md` con inventario CSV de 512 paquetes, `borradores/LICENSE-MIT.borrador.txt` y `borradores/MODELO_AUTORIZACION_LICENCIA_ABIERTA.md`. Se actualizó el aviso del `README.md` para remitir a esta carpeta sin cambiar los derechos declarados.

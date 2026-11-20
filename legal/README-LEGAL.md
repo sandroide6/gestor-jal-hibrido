@@ -27,6 +27,7 @@ Esta carpeta reúne los documentos jurídicos del proyecto. Empiece por aquí.
 | [`DISCLAIMER.md`](DISCLAIMER.md) | Alcance y limitaciones | Propuesta (no adoptada) |
 | [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) | Inventario de componentes de terceros y sus licencias | Aplicable |
 | [`borradores/`](borradores/) | Texto MIT y modelos de autorización | **Borradores** |
+| [`entrega-institucional/`](entrega-institucional/README.md) | Comparación MIT y Apache 2.0, y paquete de entrega: autorización de uso, instalación, adaptación, replicación, atribución, mantenimiento, datos, garantías y acta | **Borradores** para revisión y firma |
 
 Los documentos anteriores de `docs/10_LEGAL_Y_LICENCIAS/` y `docs/13_CIERRE/LEGAL_AND_LICENSING.md` se conservan como historial. Donde difieran, prevalece esta carpeta.
 
