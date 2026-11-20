@@ -3,7 +3,7 @@ titulo: Mantener este portal
 descripcion: Cómo se agrega o corrige contenido, cómo se publica el portal y cómo se conecta con el aplicativo.
 orden: 9
 roles: [administrador]
-actualizado: 2026-11-16
+actualizado: 2026-11-20
 estado: implementado
 fuente: portal/README.md, portal/build.mjs, portal/portal.config.json
 relacionados:
@@ -52,11 +52,11 @@ La compilación falla si falta un metadato obligatorio, si un enlace interno est
 
 ## Publicación
 
-El portal se publica en **GitHub Pages** con el flujo `.github/workflows/portal.yml`: cada cambio en `portal/` que llega a `main` se compila, se prueba y se publica solo. La dirección es `https://sandroide6.github.io/gestor-jal-hibrido/`. Las pull requests solo compilan y prueban.
+El portal se publica en **Cloudflare Pages**, en un proyecto separado del aplicativo (`gestor-jal-portal`), con raíz `portal`, compilación `npm run build` y salida `dist`. Cada cambio que llega a `main` se publica solo y las pull requests generan una vista previa. La dirección es `https://gestor-jal-portal.pages.dev/`. El flujo `.github/workflows/portal.yml` compila y prueba el portal en cada pull request.
 
-Para publicar en una subcarpeta, la compilación usa la variable `PORTAL_BASE` (en GitHub Pages, `/gestor-jal-hibrido`). Sin ella, el sitio queda listo para la raíz de un dominio.
+Para publicar en una subcarpeta, la compilación usa la variable `PORTAL_BASE` (por ejemplo `/gestor-jal-hibrido`). Sin ella, el sitio queda listo para la raíz de un dominio. `PORTAL_SITE_URL` cambia la dirección pública con la que se generan los enlaces canónicos y el mapa del sitio; por defecto es `siteUrl` de `portal/portal.config.json`.
 
-Alternativa sin costo: un proyecto de Cloudflare Pages separado del aplicativo, con raíz `portal`, compilación `npm ci && npm run build` y salida `dist`. Un dominio propio (por ejemplo, `ayuda.` y `app.` como subdominios de un mismo dominio) es opcional, tiene costo anual y requiere una decisión de la JAL.
+Un dominio propio (por ejemplo, `ayuda.` y `app.` como subdominios de un mismo dominio) es opcional, tiene costo anual y requiere una decisión de la JAL.
 
 ## Conexión con el aplicativo
 

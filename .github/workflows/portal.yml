@@ -1,5 +1,8 @@
-# Publica el portal público (portal/) en GitHub Pages. No toca el aplicativo.
-# Requisito único: Settings → Pages → Source: «GitHub Actions».
+# Compila y prueba el portal público (portal/) y, mientras dure la migración, lo sigue
+# publicando en GitHub Pages. La publicación principal es Cloudflare Pages
+# (proyecto gestor-jal-portal, se despliega solo desde main; ver portal/README.md).
+# Cuando el portal de Cloudflare esté verificado y el repositorio pase a privado, se borra
+# el trabajo «deploy» y el paso upload-pages-artifact: este flujo queda solo como prueba.
 name: Portal
 
 on:
@@ -36,6 +39,7 @@ jobs:
       - run: npm run build
         env:
           PORTAL_BASE: /${{ github.event.repository.name }}
+          PORTAL_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:

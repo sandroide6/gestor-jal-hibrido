@@ -12,6 +12,9 @@ const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(RAIZ, 'dist');
 const CONTENT = path.join(RAIZ, 'content');
 const config = JSON.parse(fs.readFileSync(path.join(RAIZ, 'portal.config.json'), 'utf8'));
+// Dirección pública con la que se compila (enlaces canónicos, Open Graph, sitemap). Por defecto la
+// de portal.config.json (Cloudflare Pages); PORTAL_SITE_URL la cambia para otra publicación.
+if (process.env.PORTAL_SITE_URL) config.siteUrl = process.env.PORTAL_SITE_URL.replace(/\/+$/, '');
 const capturas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'static/img/capturas/capturas.json'), 'utf8'));
 const HOY = new Date();
 const errores = [];

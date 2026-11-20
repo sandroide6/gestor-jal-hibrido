@@ -34,9 +34,23 @@ Falla si falta `titulo`, `descripcion`, `actualizado` o `estado`; si un enlace i
 
 ## Publicación
 
-GitHub Pages, con `.github/workflows/portal.yml`: cada cambio en `portal/` que llega a `main` se compila con `PORTAL_BASE=/gestor-jal-hibrido`, se prueba y se publica en `https://sandroide6.github.io/gestor-jal-hibrido/`. Requisito único en el repositorio: *Settings → Pages → Source: GitHub Actions*.
+**Cloudflare Pages**, proyecto `gestor-jal-portal` → `https://gestor-jal-portal.pages.dev/`. Es un proyecto aparte del aplicativo (`gestor-jal`), en la misma cuenta. Cada cambio que llega a `main` se publica solo; las pull requests generan una vista previa. Funciona igual con el repositorio privado y no gasta minutos de GitHub Actions.
 
-Alternativa: proyecto de Cloudflare Pages separado (raíz `portal`, `npm ci && npm run build`, salida `dist`), sin `PORTAL_BASE`.
+Configuración del proyecto (*Workers & Pages → Create → Pages → Connect to Git*, repositorio `sandroide6/gestor-jal-hibrido`):
+
+| Campo | Valor |
+|---|---|
+| Project name | `gestor-jal-portal` (si Cloudflare propone otro, cambia `siteUrl` en `portal.config.json`) |
+| Production branch | `main` |
+| Framework preset | `None` |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory (advanced) | `portal` |
+| Variables | ninguna (`.nvmrc` fija Node 22; sin `PORTAL_BASE`, el sitio va en la raíz) |
+
+`static/_headers` pone las cabeceras de seguridad y caché. Para no compilar el portal cuando solo cambia el aplicativo: *Settings → Builds → Build watch paths → Include paths*: `portal/*`.
+
+`.github/workflows/portal.yml` compila y prueba el portal en cada pull request. Mientras dura la migración también lo sigue publicando en GitHub Pages (`https://sandroide6.github.io/gestor-jal-hibrido/`, con `PORTAL_BASE=/gestor-jal-hibrido`). Cuando el portal de Cloudflare esté verificado, se quita esa publicación y se apaga GitHub Pages (*Settings → Pages → Unpublish site*) antes de pasar el repositorio a privado.
 
 ## Inventario de material audiovisual
 

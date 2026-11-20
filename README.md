@@ -7,7 +7,7 @@ Aplicativo web con el que la Junta Administradora Local (JAL) de la Comuna 12 鈥
 | Qu茅 | D贸nde |
 |---|---|
 | Aplicativo (personal de la JAL) | https://gestor-jal.pages.dev |
-| Portal p煤blico de ayuda, tutoriales y documentaci贸n | https://sandroide6.github.io/gestor-jal-hibrido/ |
+| Portal p煤blico de ayuda, tutoriales y documentaci贸n | https://gestor-jal-portal.pages.dev/ |
 | Estado del proyecto, auditor铆a y entrega | [`docs/13_CIERRE/`](docs/13_CIERRE/) |
 | 脥ndice de toda la documentaci贸n | [`docs/00_LEEME/INDICE_GENERAL.md`](docs/00_LEEME/INDICE_GENERAL.md) |
 
