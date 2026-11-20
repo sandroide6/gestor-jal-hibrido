@@ -1,5 +1,7 @@
 # Decisiones jurídicas pendientes
 
+> **Actualización 20-11-2026:** este análisis se amplió y corrigió en [`legal/`](../../legal/README-LEGAL.md). Donde difieran, prevalece esa carpeta.
+
 Cada decisión bloquea algo concreto. Las opciones son orientativas; la decisión es de las áreas indicadas.
 
 | # | Decisión | Opciones | Bloquea | Quién decide (sugerido) | Insumo necesario |

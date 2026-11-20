@@ -1,5 +1,7 @@
 # Matriz normativa
 
+> **Actualización 20-11-2026:** este análisis se amplió y corrigió en [`legal/`](../../legal/README-LEGAL.md). Donde difieran, prevalece esa carpeta.
+
 > Relaciona normas con el producto para orientar la revisión jurídica. **No certifica cumplimiento.** "Consultada" indica que la fuente se revisó en línea durante esta revisión; algunas páginas de Función Pública no permiten la lectura automática y se citan por su dirección. Fecha de consulta: **31-10-2026**, salvo que se indique otra.
 
 | Norma | Tema | Qué exige, en lo pertinente | Relación con el Gestor JAL | Estado | Fuente oficial | Consultada |

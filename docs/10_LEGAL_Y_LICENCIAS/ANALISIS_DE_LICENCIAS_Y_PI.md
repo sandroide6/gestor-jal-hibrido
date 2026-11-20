@@ -1,5 +1,7 @@
 # Análisis de licencias y propiedad intelectual
 
+> **Actualización 20-11-2026:** este análisis se amplió y corrigió en [`legal/`](../../legal/README-LEGAL.md). Donde difieran, prevalece esa carpeta.
+
 > Análisis técnico para el área jurídica. **No es un concepto jurídico.** No se modificó ninguna licencia ni aviso de derechos en el repositorio: hacerlo antes de resolver la titularidad podría tener efectos jurídicos. Los textos de la sección 6 son **borradores**.
 
 ## 1. Situación actual
