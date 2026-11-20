@@ -44,7 +44,7 @@ export default function HabeasDataPage() {
           </p>
           <ul className="list-disc space-y-1.5 pl-5">
             <li><strong>Finalidad:</strong> Los datos recopilados se usan exclusivamente para la gestión de documentos y trámites institucionales ante la JAL.</li>
-            <li><strong>Legitimación:</strong> El tratamiento está autorizado por la función pública de la JAL y el consentimiento expreso del titular.</li>
+            <li><strong>Legitimación:</strong> Sus datos como usuario se tratan con su autorización, que otorga al aceptar esta política. La base legal del tratamiento de los datos de los ciudadanos la define la entidad responsable del tratamiento.</li>
             <li><strong>Conservación:</strong> Los datos se conservan durante el tiempo exigido por la normatividad colombiana y el archivo público.</li>
             <li><strong>Destinatarios:</strong> Los datos no se comparten con terceros salvo obligación legal o autorización del titular. Se alojan en proveedores de servicios tecnológicos que actúan por cuenta de la entidad (base de datos, servidor y copias de seguridad), algunos con servidores fuera de Colombia.</li>
             <li><strong>Derechos:</strong> Usted tiene derecho a conocer, actualizar, rectificar y suprimir su información personal.</li>

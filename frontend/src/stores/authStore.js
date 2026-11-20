@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getDB, purgeSyncedDocuments } from '../db/index';
+import { getDB, purgeSyncedDocuments, clearUserCache } from '../db/index';
 import { api } from '../services/api';
 
 const AUTH_KEY = 'jal-auth';
@@ -73,6 +73,9 @@ export const useAuthStore = create((set, get) => ({
     // Al cerrar sesión no deben quedar en el navegador datos de ciudadanos ya guardados
     // en el servidor (equipos compartidos en la sede). Un fallo aquí no impide salir.
     try { await purgeSyncedDocuments(); } catch { /* sin efecto en el cierre de sesión */ }
+    // También las firmas escaneadas (propia y de ediles) y el perfil guardados para el
+    // modo sin conexión: en un equipo compartido otra persona podría copiarlas.
+    try { await clearUserCache(); } catch { /* ídem */ }
     set({ user: null, isAuthenticated: false });
   },
 

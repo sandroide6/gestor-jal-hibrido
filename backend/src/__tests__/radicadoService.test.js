@@ -12,7 +12,7 @@
 process.env.NODE_ENV = 'test';
 
 const models = require('../models');
-const { assignNumeroRadicado } = require('../services/radicadoService');
+const { assignNumeroRadicado, yearInColombia } = require('../services/radicadoService');
 
 const FAKE_TRANSACTION = { id: 'fake-tx' };
 
@@ -155,6 +155,24 @@ describe('assignNumeroRadicado()', () => {
 
     const [, options] = models.Document.sequelize.query.mock.calls[0];
     expect(options.replacements).toEqual({ jalId: 'jal-1', year: 2026, tipoTramite: 'entrada' });
+  });
+
+  it('usa el año de Colombia: el 31 de diciembre a las 8 p. m. (1 de enero en UTC) sigue siendo el año que termina', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2027-01-01T01:00:00Z')); // 31-12-2026, 8:00 p. m. en Colombia
+    models.Jal.findByPk.mockResolvedValue({ id: 'jal-1', config: {} });
+    mockCounterRow(1);
+
+    const numero = await assignNumeroRadicado({ jalId: 'jal-1', tipoTramite: 'entrada', transaction: FAKE_TRANSACTION });
+
+    const [, options] = models.Document.sequelize.query.mock.calls[0];
+    expect(options.replacements.year).toBe(2026);
+    expect(numero.startsWith('2026-')).toBe(true);
+  });
+
+  it('el 1 de enero a la medianoche de Colombia ya es el año nuevo', () => {
+    expect(yearInColombia(new Date('2027-01-01T05:00:00Z'))).toBe(2027);
+    expect(yearInColombia(new Date('2027-01-01T04:59:59Z'))).toBe(2026);
   });
 
   it('ejecuta la query del contador dentro de la misma transacción recibida', async () => {

@@ -7,13 +7,14 @@
 vi.mock('../db/index', () => ({
   getDB: vi.fn(),
   purgeSyncedDocuments: vi.fn(),
+  clearUserCache: vi.fn(),
 }));
 
 vi.mock('../services/api', () => ({
   api: { post: vi.fn() },
 }));
 
-import { getDB, purgeSyncedDocuments } from '../db/index';
+import { getDB, purgeSyncedDocuments, clearUserCache } from '../db/index';
 import { api } from '../services/api';
 import { useAuthStore, loadPersistedAuth } from '../stores/authStore';
 
@@ -94,6 +95,7 @@ describe('authStore — logout', () => {
     expect(api.post).toHaveBeenCalledWith('/auth/logout', {});
     expect(dbMock.delete).toHaveBeenCalledWith('config', 'jal-auth');
     expect(purgeSyncedDocuments).toHaveBeenCalled();
+    expect(clearUserCache).toHaveBeenCalled();
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
     expect(state.isAuthenticated).toBe(false);

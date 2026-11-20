@@ -140,6 +140,11 @@ export async function cacheUserData(key, value) {
   await db.put('user_cache', { key, ...value, cachedAt: new Date().toISOString() });
 }
 
+export async function clearUserCache() {
+  const db = await getDB();
+  await db.clear('user_cache');
+}
+
 export async function getCachedUserData(key) {
   const db = await getDB();
   return db.get('user_cache', key);

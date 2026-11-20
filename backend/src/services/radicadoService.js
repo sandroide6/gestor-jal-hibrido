@@ -17,8 +17,16 @@ function sanitizeCodigo(codigo) {
  * un fallo posterior (generación de archivos o el propio INSERT) revierta también
  * el consecutivo reclamado y no queden huecos en la numeración.
  */
+// Año calendario en Colombia (UTC-5, sin horario de verano). El servidor corre en UTC:
+// con getFullYear() los documentos del 31 de diciembre desde las 7:00 p. m. salían con
+// el año siguiente, y el consecutivo anual (Acuerdo AGN 001 de 2024) no se reiniciaba
+// el 1 de enero hora de Colombia sino a las 7:00 p. m. del día anterior.
+function yearInColombia(now = new Date()) {
+  return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', year: 'numeric' }).format(now));
+}
+
 async function assignNumeroRadicado({ jalId, tipoTramite, transaction }) {
-  const year = new Date().getFullYear();
+  const year = yearInColombia();
 
   const jal = await Jal.findByPk(jalId, { transaction });
   const codigoDependencia = sanitizeCodigo(jal?.config?.codigo_dependencia);
@@ -42,4 +50,4 @@ async function assignNumeroRadicado({ jalId, tipoTramite, transaction }) {
   return `${year}-${codigoDependencia}-${abbr}-${String(consecutivo).padStart(6, '0')}`;
 }
 
-module.exports = { assignNumeroRadicado };
+module.exports = { assignNumeroRadicado, yearInColombia };
