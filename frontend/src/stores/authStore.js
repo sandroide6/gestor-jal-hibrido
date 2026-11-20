@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getDB } from '../db/index';
+import { getDB, purgeSyncedDocuments } from '../db/index';
 import { api } from '../services/api';
 
 const AUTH_KEY = 'jal-auth';
@@ -70,6 +70,9 @@ export const useAuthStore = create((set, get) => ({
       // Si falla el logout remoto, igual limpiamos la sesión local
     }
     await clearAuth();
+    // Al cerrar sesión no deben quedar en el navegador datos de ciudadanos ya guardados
+    // en el servidor (equipos compartidos en la sede). Un fallo aquí no impide salir.
+    try { await purgeSyncedDocuments(); } catch { /* sin efecto en el cierre de sesión */ }
     set({ user: null, isAuthenticated: false });
   },
 

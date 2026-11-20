@@ -6,13 +6,14 @@
 // guarda. Solo se persiste `user` (datos no sensibles) para la UI offline.
 vi.mock('../db/index', () => ({
   getDB: vi.fn(),
+  purgeSyncedDocuments: vi.fn(),
 }));
 
 vi.mock('../services/api', () => ({
   api: { post: vi.fn() },
 }));
 
-import { getDB } from '../db/index';
+import { getDB, purgeSyncedDocuments } from '../db/index';
 import { api } from '../services/api';
 import { useAuthStore, loadPersistedAuth } from '../stores/authStore';
 
@@ -92,6 +93,7 @@ describe('authStore — logout', () => {
 
     expect(api.post).toHaveBeenCalledWith('/auth/logout', {});
     expect(dbMock.delete).toHaveBeenCalledWith('config', 'jal-auth');
+    expect(purgeSyncedDocuments).toHaveBeenCalled();
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
     expect(state.isAuthenticated).toBe(false);
@@ -104,6 +106,16 @@ describe('authStore — logout', () => {
     await useAuthStore.getState().logout();
 
     expect(dbMock.delete).toHaveBeenCalledWith('config', 'jal-auth');
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('cierra la sesión aunque falle el borrado de copias locales', async () => {
+    useAuthStore.setState({ user: { id: 1 }, isAuthenticated: true });
+    api.post.mockResolvedValue({});
+    purgeSyncedDocuments.mockRejectedValueOnce(new Error('IndexedDB bloqueado'));
+
+    await useAuthStore.getState().logout();
+
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 });
