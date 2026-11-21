@@ -65,5 +65,5 @@ npx sequelize-cli db:seed:all         # cargar seeders
 
 ---
 
-**Copyright © 2026 Santiago Echeverri. Todos los derechos reservados.**  
+**Copyright © 2026 Santiago Andrés Echeverri. Licencia MIT (ver [`LICENSE`](../LICENSE)).**  
 Parte del proyecto **Gestor JAL** desarrollado por Santiago Echeverri.

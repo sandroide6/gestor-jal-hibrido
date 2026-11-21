@@ -1,5 +1,7 @@
 # INFORME DE ANÁLISIS JURÍDICO Y CUMPLIMIENTO DEL GESTOR DOCUMENTAL JAL
 
+> **Actualización 21-11-2026.** El autor decidió aplicar la licencia MIT a su nombre (archivo `LICENSE` en la raíz). Este informe se conserva como análisis de respaldo; el riesgo de titularidad descrito en la sección 6 sigue vigente y se resume en [`LEEME-PRIMERO.md`](LEEME-PRIMERO.md).
+
 **Fecha:** 20 de noviembre de 2026 · **Versión analizada:** 2.1.0 (rama `main`, commit `3a6e8b6`)
 **Naturaleza:** análisis técnico-jurídico para tomar decisiones. **No es un concepto jurídico** y no reemplaza la revisión de un abogado colombiano. No garantiza que el proyecto quede libre de problemas jurídicos.
 
@@ -218,7 +220,7 @@ Comparación detallada con Apache 2.0 y paquete de entrega institucional en [`en
 
 ## 13. Documentación preparada
 
-**PR de documentos legales (carpeta `legal/`):** `README-LEGAL.md`, este informe, `LEGAL-COMPLIANCE-MATRIX.md`, `PREGUNTAS_Y_AUTORIZACIONES.md`, `PRIVACY-POLICY.md` (modelo), `DATA-PROCESSING.md`, `DATA-RETENTION.md`, `SECURITY-POLICY.md`, `TERMS-OF-USE.md`, `DISCLAIMER.md`, `THIRD-PARTY-NOTICES.md` con inventario CSV de 512 paquetes, `borradores/LICENSE-MIT.borrador.txt` y `borradores/MODELO_AUTORIZACION_LICENCIA_ABIERTA.md`. Se actualizó el aviso del `README.md` para remitir a esta carpeta sin cambiar los derechos declarados.
+**PR de documentos legales (carpeta `legal/`):** `README-LEGAL.md`, este informe, `LEGAL-COMPLIANCE-MATRIX.md`, `PREGUNTAS_Y_AUTORIZACIONES.md`, `PRIVACY-POLICY.md` (modelo), `DATA-PROCESSING.md`, `DATA-RETENTION.md`, `SECURITY-POLICY.md`, `TERMS-OF-USE.md`, `DISCLAIMER.md`, `THIRD-PARTY-NOTICES.md` con inventario CSV de 512 paquetes, `borradores/MODELO_AUTORIZACION_LICENCIA_ABIERTA.md` (el borrador del texto MIT se reemplazó por el `LICENSE` de la raíz el 21-11-2026). Se actualizó el aviso del `README.md` para remitir a esta carpeta sin cambiar los derechos declarados.
 
 **No se creó** un archivo `LICENSE` en la raíz: GitHub lo mostraría como licencia vigente sin que exista autorización.
 

@@ -107,12 +107,8 @@ Para reportar una vulnerabilidad, ver [`SECURITY.md`](SECURITY.md). Informe de s
 
 ## Licencia y derechos
 
-**© 2026. Todos los derechos reservados.** Autor: **Santiago Echeverri**.
+Copyright (c) 2026 **Santiago Andrés Echeverri**, autor. Licenciado bajo la licencia **MIT** ([`LICENSE`](LICENSE)): cualquier persona o entidad, incluidas otras Juntas Administradoras Locales, puede usar, copiar, modificar y redistribuir el software, conservando el aviso de copyright y de licencia. El autor otorga esta licencia por todo el término de protección de los derechos y para todos los países.
 
-Este software fue desarrollado por **Santiago Echeverri** para la Junta Administradora Local (JAL) de Medellín. Parte del desarrollo se hizo dentro de un contrato de prestación de servicios, por lo que **la titularidad de los derechos patrimoniales está en revisión** ([`legal/README-LEGAL.md`](legal/README-LEGAL.md)).
-
-Queda prohibida la reproducción, distribución o modificación total o parcial de este software sin autorización expresa y por escrito de quien sea titular de los derechos. El uso del sistema está restringido a los fines administrativos de la JAL para la cual fue creado.
-
-Que el código sea visible en GitHub no concede ninguna licencia. Los escudos y símbolos incluidos en las plantillas pertenecen a sus titulares. Las bibliotecas de terceros conservan sus propias licencias ([avisos de terceros](legal/THIRD-PARTY-NOTICES.md)). Análisis jurídico del 20-11-2026, política de datos y preguntas pendientes: [`legal/`](legal/README-LEGAL.md).
+La licencia cubre el código y la documentación técnica. **No** cubre escudos, logos ni símbolos institucionales, la gráfica de los ODS, los textos y datos de contacto de las plantillas de la JAL Comuna 12, datos personales ni documentos generados con el sistema. Las bibliotecas de terceros conservan sus propias licencias ([avisos de terceros](legal/THIRD-PARTY-NOTICES.md)). Resumen jurídico en una página: [`legal/LEEME-PRIMERO.md`](legal/LEEME-PRIMERO.md).
 
 > **Autor:** Santiago Echeverri · **Proyecto:** Gestor JAL — Sistema de Gestión Documental · **Año:** 2026

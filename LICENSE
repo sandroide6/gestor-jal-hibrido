@@ -1,16 +1,6 @@
-============================================================================
-BORRADOR — NO ES UNA LICENCIA VIGENTE. NO COPIAR A LA RAÍZ DEL REPOSITORIO.
-Se convierte en el archivo LICENSE solo cuando el o los titulares de los
-derechos patrimoniales estén definidos por escrito y autoricen la publicación
-(ver legal/README-LEGAL.md y legal/PREGUNTAS_Y_AUTORIZACIONES.md).
-Al usarlo: borrar este encabezado, completar año y titular, y dejar el resto
-sin cambios. Texto oficial: https://spdx.org/licenses/MIT.html
-(consultado el 20-11-2026).
-============================================================================
-
 MIT License
 
-Copyright (c) [AÑO] [TITULAR O TITULARES DE LOS DERECHOS PATRIMONIALES — POR CONFIRMAR]
+Copyright (c) 2026 Santiago Andrés Echeverri
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

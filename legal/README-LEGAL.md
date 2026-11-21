@@ -2,13 +2,13 @@
 
 **Estado al 20-11-2026 · versión 2.1.0**
 
-Esta carpeta reúne los documentos jurídicos del proyecto. Empiece por aquí.
+Esta carpeta reúne los documentos jurídicos del proyecto. **Versión corta: [`LEEME-PRIMERO.md`](LEEME-PRIMERO.md).** Lo demás es material de apoyo opcional.
 
 ## 1. Resumen en cinco puntos
 
 1. **Autor.** El autor declarado del software es **Santiago Echeverri**, que escribió y dirigió el código (en buena parte con asistencia de inteligencia artificial, revisada por él). Como autor conserva siempre sus derechos morales: ser reconocido como autor y que se respete la integridad de la obra.
 2. **Titular de los derechos patrimoniales: indeterminado.** Ser autor no basta para decidir la licencia. Según los documentos revisados, el software se desarrolló en tres marcos: antes de cualquier vínculo (hay indicios de código anterior a agosto de 2026), durante una actividad académica de apoyo a la JAL Comuna 12 y dentro del **contrato de prestación de servicios PS 2779** con la I.U. Pascual Bravo (desde agosto de 2026). Lo hecho dentro del contrato puede ser, en derechos patrimoniales, de la Pascual Bravo o del Distrito, según lo que diga el contrato. **Hasta leerlo, no se puede afirmar quién es titular de cada parte.**
-3. **Licencia: ninguna vigente.** El código **no** tiene hoy una licencia abierta. El aviso del `README.md` ("todos los derechos reservados") sigue rigiendo. La licencia recomendada, cuando se resuelva la titularidad, es **MIT** (ver sección 4). El texto está preparado como borrador en [`borradores/LICENSE-MIT.borrador.txt`](borradores/LICENSE-MIT.borrador.txt) y **no** se puso en la raíz a propósito: GitHub lo mostraría como licencia vigente.
+3. **Licencia: MIT, decidida por el autor el 21-11-2026.** El archivo [`LICENSE`](../LICENSE) está en la raíz a nombre de Santiago Andrés Echeverri. Si el contrato PS 2779 o la actividad académica cedieron derechos a una entidad, la licencia podría no valer sobre esa parte; por eso se conservan los modelos de autorización para entidades en [`borradores/`](borradores/).
 4. **Lo que nunca cubre una licencia del código:** escudos y logotipos, textos y datos de contacto de las plantillas de la JAL, datos personales, documentos generados ni contenidos de terceros (sección 3).
 5. **Datos personales.** El responsable del tratamiento debe ser la entidad (probablemente el Distrito de Medellín). Mientras ninguna entidad lo asuma por escrito, quien hoy decide cómo funciona la instalación (el desarrollador) podría ser considerado responsable de hecho. Por eso urge que el Distrito lo defina y adopte la política. Ver [`PRIVACY-POLICY.md`](PRIVACY-POLICY.md).
 
@@ -26,7 +26,7 @@ Esta carpeta reúne los documentos jurídicos del proyecto. Empiece por aquí.
 | [`TERMS-OF-USE.md`](TERMS-OF-USE.md) | Condiciones de uso del aplicativo | Propuesta |
 | [`DISCLAIMER.md`](DISCLAIMER.md) | Alcance y limitaciones | Propuesta (no adoptada) |
 | [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) | Inventario de componentes de terceros y sus licencias | Aplicable |
-| [`borradores/`](borradores/) | Texto MIT y modelos de autorización | **Borradores** |
+| [`borradores/`](borradores/) | Modelos de autorización para entidades | **Borradores**, opcionales |
 | [`entrega-institucional/`](entrega-institucional/README.md) | Comparación MIT y Apache 2.0, y paquete de entrega: autorización de uso, instalación, adaptación, replicación, atribución, mantenimiento, datos, garantías y acta | **Borradores** para revisión y firma |
 
 Los documentos anteriores de `docs/10_LEGAL_Y_LICENCIAS/` y `docs/13_CIERRE/LEGAL_AND_LICENSING.md` se conservan como historial. Donde difieran, prevalece esta carpeta.

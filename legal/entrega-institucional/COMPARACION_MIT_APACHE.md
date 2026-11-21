@@ -52,4 +52,4 @@ Fuentes: texto de la licencia MIT (https://spdx.org/licenses/MIT.html) y de Apac
 
 **Cuándo elegir Apache 2.0 en su lugar:** si el titular institucional lo exige, si quiere que la exclusión de marcas y el plazo perpetuo queden dentro de la licencia misma, o si el proyecto empieza a recibir aportes de muchas personas externas.
 
-**Condición para aplicar cualquiera de las dos:** autorización escrita de **cada** titular de derechos patrimoniales. Mientras no exista, el código sigue con "todos los derechos reservados".
+**Decisión (21-11-2026):** el autor aplicó MIT a su nombre. Si alguna entidad resulta titular de una parte, esa parte necesitaría su autorización escrita (documento 01, variantes B o C).

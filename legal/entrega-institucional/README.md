@@ -2,11 +2,11 @@
 
 **Gestor Documental JAL · 20-11-2026**
 
-> **Estado: todo el paquete es borrador.** No está demostrado que el autor pueda otorgar solo estos permisos, porque la titularidad de los derechos patrimoniales es **indeterminada** (ver [`../INFORME_ANALISIS_JURIDICO.md`](../INFORME_ANALISIS_JURIDICO.md), §6). Los documentos quedan listos para que un abogado los revise y para que los firmen quienes resulten titulares. **Ninguna autorización existe todavía.**
+> **Estado al 21-11-2026.** El autor aplicó la licencia MIT a su nombre (archivo [`LICENSE`](../../LICENSE)). Estos documentos son **opcionales**: sirven si una entidad pide un papel firmado. Si el contrato PS 2779 o la actividad académica cedieron derechos a una entidad, esa entidad tendría que firmar también (variantes B o C del documento 01). Versión corta: [`../LEEME-PRIMERO.md`](../LEEME-PRIMERO.md).
 
 ## Licencia recomendada
 
-**MIT**, con una autorización escrita que fije plazo, territorio y exclusiones. Comparación con Apache 2.0 y verificaciones previas (titularidad, obligaciones institucionales, dependencias y derechos de terceros) en [`COMPARACION_MIT_APACHE.md`](COMPARACION_MIT_APACHE.md).
+**MIT**, ya aplicada por el autor. Si se firma una autorización escrita, debe fijar plazo, territorio y exclusiones. Comparación con Apache 2.0 y verificaciones previas (titularidad, obligaciones institucionales, dependencias y derechos de terceros) en [`COMPARACION_MIT_APACHE.md`](COMPARACION_MIT_APACHE.md).
 
 ## Los nueve asuntos y dónde se documentan
 
