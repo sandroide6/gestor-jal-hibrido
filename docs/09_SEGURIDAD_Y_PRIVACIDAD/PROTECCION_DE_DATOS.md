@@ -1,7 +1,5 @@
 # Protección de datos personales
 
-> **Actualización 20-11-2026:** este análisis se amplió y corrigió en [`legal/`](../../legal/README-LEGAL.md). Donde difieran, prevalece esa carpeta.
-
 > Este documento es un análisis técnico para apoyar al área jurídica. **No es un concepto jurídico** ni una política aprobada. Los textos de la sección 6 son **borradores** sin validez hasta que el responsable del tratamiento los revise y adopte.
 
 Marco principal: Ley 1581 de 2012 y Decreto 1074 de 2015 (Libro 2, Parte 2, Título 2, Capítulo 25, que compila el antiguo Decreto 1377 de 2013). Fuentes en la [Matriz normativa](../10_LEGAL_Y_LICENCIAS/MATRIZ_NORMATIVA.md).

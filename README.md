@@ -107,8 +107,6 @@ Para reportar una vulnerabilidad, ver [`SECURITY.md`](SECURITY.md). Informe de s
 
 ## Licencia y derechos
 
-Copyright (c) 2026 **Santiago Andrés Echeverri**, autor. Licenciado bajo la licencia **MIT** ([`LICENSE`](LICENSE)): cualquier persona o entidad, incluidas otras Juntas Administradoras Locales, puede usar, copiar, modificar y redistribuir el software, conservando el aviso de copyright y de licencia. El autor otorga esta licencia por todo el término de protección de los derechos y para todos los países.
-
-La licencia cubre el código y la documentación técnica. **No** cubre escudos, logos ni símbolos institucionales, la gráfica de los ODS, los textos y datos de contacto de las plantillas de la JAL Comuna 12, datos personales ni documentos generados con el sistema. Las bibliotecas de terceros conservan sus propias licencias ([avisos de terceros](legal/THIRD-PARTY-NOTICES.md)). Resumen jurídico en una página: [`legal/LEEME-PRIMERO.md`](legal/LEEME-PRIMERO.md).
+Copyright (c) 2026 **Santiago Andrés Echeverri**. Licenciado bajo la licencia **MIT** ([`LICENSE`](LICENSE)). La licencia cubre el código y la documentación técnica; no cubre escudos, logos ni símbolos institucionales, las plantillas con datos de la JAL ni datos personales. Las bibliotecas de terceros conservan sus propias licencias.
 
 > **Autor:** Santiago Echeverri · **Proyecto:** Gestor JAL — Sistema de Gestión Documental · **Año:** 2026

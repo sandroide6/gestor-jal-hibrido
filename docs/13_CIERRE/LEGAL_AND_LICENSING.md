@@ -1,7 +1,5 @@
 # Aspectos legales y licenciamiento — Gestor JAL
 
-> **Actualización 20-11-2026:** este análisis se amplió y corrigió en [`legal/`](../../legal/README-LEGAL.md). Donde difieran, prevalece esa carpeta.
-
 **Fecha:** 17-11-2026 · **Naturaleza:** análisis técnico preparado para tomar decisiones con asesoría jurídica. **No es un concepto jurídico.** No se cambió la licencia, no se cedió ningún derecho y no se publicó el código bajo una licencia abierta.
 
 Amplía, sin repetir, los documentos de [`10_LEGAL_Y_LICENCIAS/`](../10_LEGAL_Y_LICENCIAS/): [análisis de PI y comparación de licencias](../10_LEGAL_Y_LICENCIAS/ANALISIS_DE_LICENCIAS_Y_PI.md), [matriz normativa con fuentes](../10_LEGAL_Y_LICENCIAS/MATRIZ_NORMATIVA.md), [componentes de terceros](../10_LEGAL_Y_LICENCIAS/COMPONENTES_DE_TERCEROS.md) y [decisiones pendientes DJ-01 a DJ-11](../10_LEGAL_Y_LICENCIAS/DECISIONES_JURIDICAS_PENDIENTES.md).

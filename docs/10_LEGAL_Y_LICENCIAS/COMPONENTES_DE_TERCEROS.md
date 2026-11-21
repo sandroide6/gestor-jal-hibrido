@@ -1,7 +1,5 @@
 # Componentes de terceros
 
-> **Actualización 20-11-2026:** este análisis se amplió y corrigió en [`legal/`](../../legal/README-LEGAL.md). Donde difieran, prevalece esa carpeta.
-
 Inventario del 29-10-2026 generado desde `package-lock.json` de backend y frontend (solo dependencias de producción) y de los archivos del repositorio. La lista completa, paquete por paquete, está en [dependencias-npm-produccion.csv](dependencias-npm-produccion.csv). Las licencias son las **declaradas** por cada paquete; no se auditó el texto de cada una.
 
 ## 1. Dependencias npm de producción
