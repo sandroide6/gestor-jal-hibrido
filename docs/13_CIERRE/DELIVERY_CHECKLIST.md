@@ -33,7 +33,7 @@
 
 | Nivel | Qué incluye | Dónde puede estar |
 |---|---|---|
-| **Pública** | Portal, manual de usuario, tutoriales con datos ficticios, descripción del producto | Portal (GitHub Pages) |
+| **Pública** | Portal, manual de usuario, tutoriales con datos ficticios, descripción del producto | Portal (`https://gestor-jal.pages.dev/portal/`) |
 | **Interna** (JAL y entidad) | Manual de administración, informes técnicos, arquitectura, guía de mantenimiento, evidencias de prueba | Repositorio (si se vuelve privado) o carpeta de entrega |
 | **Confidencial** | Datos de ciudadanos y documentos emitidos, usuarios, auditoría, respaldos cifrados, plantillas con datos de contacto | Solo en la app, Supabase, Drive de la JAL y los respaldos cifrados |
 | **Exclusiva del desarrollador** (o de quien asuma la operación) | Contraseñas y claves de los servicios (`JWT_PRIVATE_KEY`, `ENCRYPTION_KEY`, `BACKUP_PASSPHRASE`, `SUPABASE_DB_URL`, `TS_AUTHKEY`, credenciales de Google), acceso a las cuentas, borradores legales y contratos | Gestor de contraseñas; nunca en el repositorio ni en correos |

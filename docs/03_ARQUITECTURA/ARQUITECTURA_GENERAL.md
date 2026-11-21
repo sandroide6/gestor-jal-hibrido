@@ -34,7 +34,7 @@ flowchart LR
 | Generación sin conexión | Mismo motor de plantillas en el navegador | `frontend/src/services/clientDocumentGenerator.js` |
 | Agente de respaldo en un equipo de la JAL | Node + tarea programada de Windows | `scripts/agente_respaldo_local.js`, `scripts/windows/` |
 | Nube | `render.yaml`, `deploy/render/`, `frontend/functions/` y `frontend/cloudflare/` (proxy de Pages) | raíz, `deploy/render/`, `frontend/` |
-| Portal público | Generador estático propio (`portal/build.mjs`), publicado en GitHub Pages | `portal/` |
+| Portal público | Generador estático propio (`portal/build.mjs`), publicado dentro de la app en Cloudflare Pages (`/portal/`) | `portal/` |
 
 Capas del backend: **rutas** (`routes/`, validación Joi y permisos) → **controladores** (`controllers/`) → **servicios** (`services/`, lógica de negocio) → **modelos** (`models/`). Middleware común: `requestId`, métricas Prometheus, helmet, CORS, límite de peticiones, `sanitize`, `authenticate`, `authorize`, `validate`, `errorHandler`.
 
