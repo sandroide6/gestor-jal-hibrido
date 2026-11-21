@@ -605,7 +605,7 @@ function revisarSensibles(archivos) {
 }
 
 // ---------- principal ----------
-// Prefijo para publicar en una subcarpeta (p. ej. GitHub Pages de proyecto: PORTAL_BASE=/gestor-jal-hibrido).
+// Prefijo para publicar en una subcarpeta (dentro de la app: PORTAL_BASE=/portal).
 const BASE = (process.env.PORTAL_BASE || '').replace(/\/+$/, '');
 const conBase = (html) => (BASE ? html.replace(/(\s(?:href|src|action)=")\/(?!\/)/g, `$1${BASE}/`) : html);
 

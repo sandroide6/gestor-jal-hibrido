@@ -9,7 +9,7 @@ El desarrollo queda **en pausa** en esta versión. No hay funcionalidades a medi
 | Qué | Valor |
 |---|---|
 | Código | `main` + PR de cierre 2.1.0. Las etiquetas `pre-cierre-2026-11-17` (sobre `6509256`) y `v2.1.0` (al fusionar) quedan por crear: el entorno de trabajo no permite subir etiquetas |
-| Producción | Frontend en Cloudflare Pages, backend en Render (`gestor-jal-backend`), base y depósito temporal en Supabase (`gestor-jal`), documentos en el Drive de la JAL, portal en GitHub Pages |
+| Producción | Frontend en Cloudflare Pages, backend en Render (`gestor-jal-backend`), base y depósito temporal en Supabase (`gestor-jal`), documentos en el Drive de la JAL, portal dentro de la app en Cloudflare Pages (`/portal/`) |
 | Versión publicada hoy | `6509256` (PR #38). La 2.1.0 se publica sola al fusionar la PR de cierre |
 | Base de datos | 30 migraciones aplicadas (última `20260101000030`); 2.1.0 no agrega migraciones |
 | Datos en producción | 1 JAL, 3 usuarios, 29 documentos, 20 MB |

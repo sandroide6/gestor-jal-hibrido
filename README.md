@@ -34,7 +34,7 @@ Navegador ──HTTPS──> Cloudflare Pages (frontend React + proxy /v1)
                          └──> Render (backend Node/Express en Docker, LibreOffice)
                                  ├──> Supabase PostgreSQL (datos) y Storage (temporal)
                                  └──> Google Drive de la JAL (documentos definitivos)
-GitHub Actions: CI en cada PR, respaldo diario cifrado, monitor/keepalive, portal en GitHub Pages
+GitHub Actions: CI en cada PR, respaldo diario cifrado, monitor/keepalive y prueba del portal (publicado dentro de la app en Cloudflare Pages)
 ```
 
 Detalle: [arquitectura](docs/03_ARQUITECTURA/ARQUITECTURA_GENERAL.md) · [modelo de datos](docs/03_ARQUITECTURA/MODELO_DE_DATOS.md) · [API](docs/03_ARQUITECTURA/API.md) · [decisiones](docs/03_ARQUITECTURA/DECISIONES_ARQUITECTONICAS.md).

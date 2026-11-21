@@ -56,7 +56,7 @@ Todo funciona hoy sin costo. Límites que pueden volverse un problema:
 | Render (web service free) | 750 h/mes por cuenta, 512 MB de RAM, 0,1 CPU, se duerme a los 15 min sin uso | Despierto de 6 a. m. a 11 p. m. (~527 h/mes) más los otros 2 servicios de la cuenta cuando reciben visitas | Si se agotan las horas, el servicio se suspende hasta el mes siguiente. Mover los otros servicios a otra cuenta o pasar a Starter (~7 USD/mes, confirmar precio) |
 | Supabase Free | 500 MB de base, 1 GB de Storage, pausa tras 7 días sin uso | 20 MB de base | Alerta configurada a 350 MB. Los documentos nuevos ya no se guardan en la base (van a Drive), así que crece despacio |
 | Cloudflare Pages | 500 compilaciones/mes, 100 000 peticiones/día a funciones | Bajo | No previsible con una JAL |
-| GitHub (repositorio público) | Actions sin límite de minutos; Pages gratis | — | **Si el repositorio pasa a privado:** 2 000 min/mes de Actions y GitHub Pages deja de ser gratuito para repositorios privados en el plan Free (confirmar en la documentación de GitHub antes de decidir) |
+| GitHub (repositorio privado, plan Free) | 2 000 min/mes de Actions | Monitor ~600 min, respaldo diario ~200 min, CI unos minutos por PR | Si se acercan al límite, bajar el monitor (keepalive.yml); el portal ya no usa GitHub Pages |
 | Google Drive | 15 GB de la cuenta | ~0,5 MB por documento | Muchos años al ritmo actual |
 
 Dependencias que podrían generar costo futuro: el plan de Render si las horas no alcanzan, Supabase Pro si se necesitan copias administradas, y GitHub si el repositorio se vuelve privado.

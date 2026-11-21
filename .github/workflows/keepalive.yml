@@ -8,21 +8,20 @@
 #     un correo de "workflow failed" y, si existe el secreto ALERT_WEBHOOK_URL, avisa ahí.
 # GitHub puede retrasar los cron unos minutos en horas de carga: para avisos al minuto,
 # añade además un monitor externo (UptimeRobot o Better Stack) sobre la misma URL.
-# En repositorios públicos GitHub desactiva los workflows programados tras 60 días sin
-# actividad en el repositorio y lo avisa por correo: si pasa, reactívalo en Actions.
+# GitHub desactiva los workflows programados tras 60 días sin actividad en el
+# repositorio y lo avisa por correo: si pasa, reactívalo en Actions.
 name: Monitor y keepalive
 
 on:
   schedule:
-    # Cada 10 min de 06:00 a 22:59 en Colombia (11:00–03:59 UTC) y una vez por hora de
-    # noche. Así Render no se duerme en horario de uso pero el servicio no queda encendido
-    # las 24 h: el plan gratis de Render da 750 horas al mes por espacio de trabajo, y
-    # 24 h × 31 días = 744 h dejaría sin horas a cualquier otro servicio gratuito.
-    # GitHub retrasa u omite muchos cron programados (del 5 al 17/11/2026 corrió 6 veces),
-    # así que esto es solo un respaldo: lo que mantiene despierto a Render en ese horario
-    # es el propio backend (backend/src/services/selfKeepalive.js).
-    - cron: '*/10 0-3,11-23 * * *'
-    - cron: '0 4-10 * * *'
+    # Una vez por hora de 06:00 a 22:59 en Colombia (11:00–03:59 UTC); de noche no corre.
+    # Es solo un respaldo y un monitor: lo que mantiene despierto a Render en horario de
+    # uso es el propio backend (backend/src/services/selfKeepalive.js), y GitHub retrasa u
+    # omite muchos cron programados (del 5 al 17/11/2026 corrió 6 veces).
+    # Con el repositorio privado, GitHub Actions da 2 000 minutos al mes y cada ejecución
+    # cuenta como mínimo un minuto: cada 10 minutos gastaba unos 3 300 al mes. Así son
+    # unos 600, y quedan minutos para la CI y el respaldo diario.
+    - cron: '23 0-3,11-23 * * *'
     # Respaldo del despertador de la mañana (6:07 y 6:41 a. m. en Colombia). GitHub los
     # retrasa u omite a menudo: el despertador principal es un trabajo de cron-job.org
     # que llama al Deploy Hook a las 6:00 y 6:30 (docs/07_OPERACION/RUNBOOK_INCIDENTES.md).
