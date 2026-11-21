@@ -57,7 +57,7 @@ Mientras el repositorio sea público, el aviso «todos los derechos reservados»
 
 | Opción | Ventaja | Costo o efecto |
 |---|---|---|
-| **Hacerlo privado** (recomendado si quieres proteger la obra) | Nadie fuera de quienes invites ve el código | GitHub Pages del portal deja de ser gratuito con un repositorio privado en el plan Free: habría que mover el portal (por ejemplo a Cloudflare Pages, gratis) o separarlo en un repositorio público aparte. GitHub Actions pasa a 2 000 minutos al mes (confirmar en la documentación de GitHub); la CI actual cabe si no se abren muchas PR |
+| **Hacerlo privado** (recomendado si quieres proteger la obra) | Nadie fuera de quienes invites ve el código | **Hecho el 21/11/2026.** El portal se movió dentro de la app en Cloudflare Pages (`/portal/`) y el monitor se bajó a una vez por hora para caber en los 2 000 minutos al mes de GitHub Actions; los respaldos cifrados de Actions ya solo los ven los colaboradores |
 | Dejarlo público | Nada cambia | La protección depende solo del aviso; los escudos y teléfonos de las plantillas quedan expuestos |
 
 No lo cambié porque rompe la publicación del portal y es tu decisión.
