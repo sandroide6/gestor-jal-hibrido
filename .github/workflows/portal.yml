@@ -1,6 +1,6 @@
 # Compila y prueba el portal público (portal/) y, mientras dure la migración, lo sigue
-# publicando en GitHub Pages. La publicación principal es Cloudflare Pages
-# (proyecto gestor-jal-portal, se despliega solo desde main; ver portal/README.md).
+# publicando en GitHub Pages. La publicación principal es dentro de la app en Cloudflare
+# Pages (https://gestor-jal.pages.dev/portal/, la compila frontend/scripts/portal.mjs).
 # Cuando el portal de Cloudflare esté verificado y el repositorio pase a privado, se borra
 # el trabajo «deploy» y el paso upload-pages-artifact: este flujo queda solo como prueba.
 name: Portal

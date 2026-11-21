@@ -175,6 +175,7 @@ export default function LoginPage() {
               : 'Iniciar sesión'}
           </button>
           <p className="text-[0.9375rem] text-ink-muted">¿Olvidaste tu contraseña? Habla con el administrador de la JAL.</p>
+          <p className="text-[0.9375rem] text-ink-muted"><a href="/portal/" className="link">Conoce el Gestor JAL: ayuda, tutoriales y documentación</a></p>
         </form>
       ) : (
         <form onSubmit={handleTotpSubmit} className="space-y-5" noValidate>

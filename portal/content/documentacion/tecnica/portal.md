@@ -52,7 +52,7 @@ La compilación falla si falta un metadato obligatorio, si un enlace interno est
 
 ## Publicación
 
-El portal se publica en **Cloudflare Pages**, en un proyecto separado del aplicativo (`gestor-jal-portal`), con raíz `portal`, compilación `npm run build` y salida `dist`. Cada cambio que llega a `main` se publica solo y las pull requests generan una vista previa. La dirección es `https://gestor-jal-portal.pages.dev/`. El flujo `.github/workflows/portal.yml` compila y prueba el portal en cada pull request.
+El portal se publica **junto con el aplicativo** en Cloudflare Pages, en `https://gestor-jal.pages.dev/portal/`. La compilación del frontend (`npm run build`) compila también el portal con `PORTAL_BASE=/portal` y lo copia en `frontend/dist/portal/` (`frontend/scripts/portal.mjs`). Cada cambio que llega a `main` se publica solo, igual que la app. El flujo `.github/workflows/portal.yml` compila y prueba el portal en cada pull request.
 
 Para publicar en una subcarpeta, la compilación usa la variable `PORTAL_BASE` (por ejemplo `/gestor-jal-hibrido`). Sin ella, el sitio queda listo para la raíz de un dominio. `PORTAL_SITE_URL` cambia la dirección pública con la que se generan los enlaces canónicos y el mapa del sitio; por defecto es `siteUrl` de `portal/portal.config.json`.
 

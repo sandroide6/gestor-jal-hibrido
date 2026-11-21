@@ -11,7 +11,7 @@ Para quien mantenga el sistema, incluido el autor al volver después de meses. E
 | Backend | Render, servicio `gestor-jal-backend` (Docker, plan free, Oregon) | Render personal | Solo, al fusionar en `main` (migraciones al arrancar) |
 | Base de datos y depósito temporal | Supabase, proyecto `gestor-jal` (us-west-2) | Supabase personal | Migraciones desde Render |
 | Documentos definitivos | Google Drive de la JAL (conectado desde la app) | Google | — |
-| Portal | Cloudflare Pages, proyecto `gestor-jal-portal` → https://gestor-jal-portal.pages.dev | Cloudflare personal | Solo, al fusionar en `main` (el workflow «Portal» solo compila y prueba) |
+| Portal | Dentro del frontend en Cloudflare Pages → https://gestor-jal.pages.dev/portal/ (`frontend/scripts/portal.mjs`) | Cloudflare personal | Junto con el frontend, al fusionar en `main` (el workflow «Portal» solo compila y prueba) |
 | Tareas automáticas | GitHub Actions: CI, Respaldo diario (02:47 y 13:13), Monitor y keepalive, Portal | GitHub | — |
 
 Variables y secretos: los nombres están en [`render.yaml`](../../render.yaml), [`deploy/render/.env.example`](../../deploy/render/.env.example) y [`frontend/.env.example`](../../frontend/.env.example). Los valores **no** están en el repositorio: guárdalos en un gestor de contraseñas, junto con la frase `BACKUP_PASSPHRASE` (sin ella ningún respaldo se puede abrir).

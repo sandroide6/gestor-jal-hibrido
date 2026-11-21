@@ -34,21 +34,9 @@ Falla si falta `titulo`, `descripcion`, `actualizado` o `estado`; si un enlace i
 
 ## Publicación
 
-**Cloudflare Pages**, proyecto `gestor-jal-portal` → `https://gestor-jal-portal.pages.dev/`. Es un proyecto aparte del aplicativo (`gestor-jal`), en la misma cuenta. Cada cambio que llega a `main` se publica solo; las pull requests generan una vista previa. Funciona igual con el repositorio privado y no gasta minutos de GitHub Actions.
+**Dentro de la app, en Cloudflare Pages:** `https://gestor-jal.pages.dev/portal/`. No es un proyecto aparte: `npm run build` del frontend corre `frontend/scripts/portal.mjs` después de Vite, que compila el portal con `PORTAL_BASE=/portal` y lo copia en `frontend/dist/portal/`. Así se publica solo con cada cambio en `main`, igual que la app, también con el repositorio privado.
 
-Configuración del proyecto (*Workers & Pages → Create → Pages → Connect to Git*, repositorio `sandroide6/gestor-jal-hibrido`):
-
-| Campo | Valor |
-|---|---|
-| Project name | `gestor-jal-portal` (si Cloudflare propone otro, cambia `siteUrl` en `portal.config.json`) |
-| Production branch | `main` |
-| Framework preset | `None` |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Root directory (advanced) | `portal` |
-| Variables | ninguna (`.nvmrc` fija Node 22; sin `PORTAL_BASE`, el sitio va en la raíz) |
-
-`static/_headers` pone las cabeceras de seguridad y caché. Para no compilar el portal cuando solo cambia el aplicativo: *Settings → Builds → Build watch paths → Include paths*: `portal/*`.
+Las cabeceras de `static/_headers` se pasan al `_headers` de la app con el prefijo `/portal` (la CSP y el `noindex` de la app no se aplican al portal). El service worker de la app no atiende las páginas de `/portal`. La app enlaza al portal desde el inicio de sesión y desde Ayuda.
 
 `.github/workflows/portal.yml` compila y prueba el portal en cada pull request. Mientras dura la migración también lo sigue publicando en GitHub Pages (`https://sandroide6.github.io/gestor-jal-hibrido/`, con `PORTAL_BASE=/gestor-jal-hibrido`). Cuando el portal de Cloudflare esté verificado, se quita esa publicación y se apaga GitHub Pages (*Settings → Pages → Unpublish site*) antes de pasar el repositorio a privado.
 

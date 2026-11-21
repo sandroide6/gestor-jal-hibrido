@@ -188,7 +188,7 @@ ${url === '/404' ? '<meta name="robots" content="noindex">' : `<link rel="canoni
 <link rel="icon" href="/img/icono.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/portal.css">
-<script>document.documentElement.classList.add('js')</script>
+<script src="/js/js.js"></script>
 <script type="module" src="/js/portal.js"></script>
 </head>
 <body class="${clase}">
