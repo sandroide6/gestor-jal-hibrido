@@ -34,9 +34,11 @@ Falla si falta `titulo`, `descripcion`, `actualizado` o `estado`; si un enlace i
 
 ## Publicación
 
-GitHub Pages, con `.github/workflows/portal.yml`: cada cambio en `portal/` que llega a `main` se compila con `PORTAL_BASE=/gestor-jal-hibrido`, se prueba y se publica en `https://sandroide6.github.io/gestor-jal-hibrido/`. Requisito único en el repositorio: *Settings → Pages → Source: GitHub Actions*.
+**Dentro de la app, en Cloudflare Pages:** `https://gestor-jal.pages.dev/portal/`. No es un proyecto aparte: `npm run build` del frontend corre `frontend/scripts/portal.mjs` después de Vite, que compila el portal con `PORTAL_BASE=/portal` y lo copia en `frontend/dist/portal/`. Así se publica solo con cada cambio en `main`, igual que la app, también con el repositorio privado.
 
-Alternativa: proyecto de Cloudflare Pages separado (raíz `portal`, `npm ci && npm run build`, salida `dist`), sin `PORTAL_BASE`.
+Las cabeceras de `static/_headers` se pasan al `_headers` de la app con el prefijo `/portal` (la CSP y el `noindex` de la app no se aplican al portal). El service worker de la app no atiende las páginas de `/portal`. La app enlaza al portal desde el inicio de sesión y desde Ayuda.
+
+`.github/workflows/portal.yml` compila y prueba el portal en cada pull request. Mientras dura la migración también lo sigue publicando en GitHub Pages (`https://sandroide6.github.io/gestor-jal-hibrido/`, con `PORTAL_BASE=/gestor-jal-hibrido`). Cuando el portal de Cloudflare esté verificado, se quita esa publicación y se apaga GitHub Pages (*Settings → Pages → Unpublish site*) antes de pasar el repositorio a privado.
 
 ## Inventario de material audiovisual
 

@@ -201,6 +201,7 @@ export default function HelpPage() {
       actions={<Link to="/generador" className="btn-primary">Crear un documento ahora</Link>}
     >
       <div className="space-y-10">
+        <p className="text-ink-muted">¿Buscas más? En el <a href="/portal/" className="link">portal del Gestor JAL</a> están todos los tutoriales y la documentación.</p>
         <section aria-label="Guías" className="space-y-3">
           {guides.map((g, i) => <Guide key={g.id} guide={g} index={i} />)}
         </section>

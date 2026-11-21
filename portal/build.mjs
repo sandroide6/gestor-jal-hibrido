@@ -12,6 +12,9 @@ const RAIZ = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(RAIZ, 'dist');
 const CONTENT = path.join(RAIZ, 'content');
 const config = JSON.parse(fs.readFileSync(path.join(RAIZ, 'portal.config.json'), 'utf8'));
+// Dirección pública con la que se compila (enlaces canónicos, Open Graph, sitemap). Por defecto la
+// de portal.config.json (Cloudflare Pages); PORTAL_SITE_URL la cambia para otra publicación.
+if (process.env.PORTAL_SITE_URL) config.siteUrl = process.env.PORTAL_SITE_URL.replace(/\/+$/, '');
 const capturas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'static/img/capturas/capturas.json'), 'utf8'));
 const HOY = new Date();
 const errores = [];
@@ -185,7 +188,7 @@ ${url === '/404' ? '<meta name="robots" content="noindex">' : `<link rel="canoni
 <link rel="icon" href="/img/icono.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/portal.css">
-<script>document.documentElement.classList.add('js')</script>
+<script src="/js/js.js"></script>
 <script type="module" src="/js/portal.js"></script>
 </head>
 <body class="${clase}">

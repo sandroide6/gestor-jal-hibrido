@@ -44,6 +44,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // El portal público (/portal, scripts/portal.mjs) es otro sitio: el service worker
+        // no debe responder sus páginas con la de la app.
+        navigateFallbackDenylist: [/^\/portal(\/|$)/],
         // Auditoría 2026-11-05 (P3-5): la precarga bajaba 2,1 MB en la primera visita,
         // incluido lo que casi nadie usa sin conexión. Fuera de la precarga (se bajan al
         // usarse y quedan en caché): la página de Reportes (Recharts, solo
