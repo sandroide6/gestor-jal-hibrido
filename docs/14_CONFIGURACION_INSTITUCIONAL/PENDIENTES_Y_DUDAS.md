@@ -11,9 +11,8 @@ Pendiente para cada persona nueva: entregarle su contraseña temporal por un can
 | ID | Pendiente | Por qué importa | Decide |
 |---|---|---|---|
 | P-00 | ~~Autorizar la configuración en producción~~ **Hecho el 24-11-2026** con autorización de Albert: respaldo previo, 4 cuentas nuevas (3 ediles y 1 auxiliar) con contraseña temporal, cargo del administrador, «Certificado Labor Social» renombrado y 4 tipos desactivados. Registro `jal.config.script` en la auditoría | — |
-| P-01 | Correo real de 3 ediles que en el exporte tienen `correo@parcialN.com` | Con un correo de relleno no se puede recuperar la contraseña ni identificar a la persona. Quedan fuera hasta tenerlo | A |
+| P-01 | Agregar más adelante a 3 ediles que en el exporte tienen correo de relleno (`correo@parcialN.com`), cuando se tenga su correo real | Decisión de Albert (24-11-2026): se agregan después; no bloquea | A |
 | P-04 | ~~Cuentas de prueba activas en producción~~ **Hecho**: las 2 cuentas `@correo.com` quedaron desactivadas (sus documentos se conservan) | — |
-| P-05 | **Plantilla .docx de «Constancia de Residencia» (CR)** | El exporte dice que tiene plantilla propia, pero no vino. En producción se genera sin plantilla (formato tabla) | A: subirla al hilo |
 | P-07 | Confirmar los datos de contacto institucionales: dirección Carrera 94 N° 47B – 30, teléfono 604 434 65 15, correo medellinjalc12@gmail.com, sitio en wixsite | Se tomaron del pie de las plantillas oficiales. El correo es al que las citaciones piden responder | A |
 | P-08 | **Código de dependencia** de la JAL | No viene en los exportes. Hoy los radicados salen `2026-JAL-SAL-…`. Cambiarlo no reinicia el consecutivo | A |
 
@@ -33,7 +32,7 @@ Pendiente para cada persona nueva: entregarle su contraseña temporal por un can
 
 | ID | Duda | Estado |
 |---|---|---|
-| P-05b | «Constancia de Residencia» (CR, activa) y «Certificado de Residencia» (inactiva en el exporte) son el mismo trámite | **No se decidió.** En producción la que tiene la plantilla oficial es el Certificado. No se desactiva hasta tener la plantilla de CR (P-05) |
+| P-05 | «Constancia de Residencia» (CR) | **Resuelto**: Albert indicó que ya no se usa; quedó desactivada en producción (no se borró). El trámite de residencia se hace con el «Certificado de Residencia», que tiene la plantilla oficial |
 | P-06 | Ninguna plantilla imprime el radicado | Para que salga en la hoja hay que agregar `{numero_radicado}` al Word. No se hizo porque cambia el formato oficial. ¿Se agrega? |
 | P-11 | «Revisión y aprobación»: el aplicativo solo tiene «marcar como revisado» (edil o administrador). No hay un estado de aprobado ni un flujo de varios pasos | Confirmar si basta. Un flujo de aprobación sería desarrollo nuevo |
 | P-12 | Los códigos CL, CS, CO y CR del exporte no existen como columna en la base actual | Se usan solo como referencia. Si deben salir en el radicado, sería desarrollo nuevo |

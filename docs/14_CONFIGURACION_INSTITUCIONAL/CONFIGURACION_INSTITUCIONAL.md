@@ -45,7 +45,7 @@ Fuente: exporte `users_export` de la base anterior (10 registros, una sola JAL).
 |---|---|---|
 | Duplicados (mismo correo o mismo nombre) | 0 | — |
 | Listos para configurar: administrador (cuenta institucional existente), 3 ediles y 1 auxiliar con correo real | 5 | Incluidos en el archivo privado de configuración |
-| Ediles con correo de relleno (`correo@parcialN.com`) | 3 | Pendientes: falta el correo real (P-01) |
+| Ediles con correo de relleno (`correo@parcialN.com`) | 3 | Se agregan más adelante, con su correo real (P-01) |
 | Cuenta de prueba (nombre de dos letras) | 1 | No se crea (P-02) |
 | Cuenta del desarrollador con rol administrador | 1 | No se crea hasta que se decida (P-03) |
 | Cargos vacíos o con espacios sobrantes | 5 vacíos, 2 con espacios | Se recortan los espacios; los vacíos quedan vacíos (sale el cargo genérico del rol) |
@@ -64,7 +64,7 @@ Revisadas una por una (texto, variables, encabezados, pies, imágenes y márgene
 | Certificado Labor Social (CL) | `Carta Labor Social.docx` | fecha, universidad, nombre, tipodocumento, numerodocumento, lugardocumento, direccion, celular, correo, programa, numerohoras, lugarservicio, fechainicial, fechafinal, numeroperiodo | firma_img, nombre_encargado, cargo | Verificado |
 | Certificado de Residencia | `Certificado de Residencia.docx` | fecha, nombre, tipodeidentificacion, numerodocumento, lugardedocumento, dirección, tiemporesidencia, telefono, correo | firma_img, nombre_encargado, cargo | Verificado |
 | Certificado de Liderazgo | `Certificado Liderazgo.docx` | fecha, nombre, tipodocumento, numerodocumento, direccion, tiempo | firma_img, nombre_encargado, cargo | Verificado; el exporte lo marca inactivo |
-| Constancia de Residencia (CR) | Sin plantilla en el repositorio | cedula, nombre_completo, direccion, barrio, tiempo_residencia, motivo | — (documento generado por el sistema) | Falta la plantilla propia (P-05) |
+| Constancia de Residencia (CR) | Sin plantilla | — | — | **Desactivada** (ya no se usa; el trámite se hace con el Certificado de Residencia) |
 
 **Correcciones hechas en `Citaciones Sesiones.docx`** (solo estas, el resto del documento queda igual):
 
