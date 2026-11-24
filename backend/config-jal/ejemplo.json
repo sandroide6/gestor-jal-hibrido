@@ -1,0 +1,32 @@
+{
+  "_leeme": [
+    "Ejemplo con datos FICTICIOS. Copie este archivo a config-jal/<su-jal>.json (ignorado por Git),",
+    "complételo y pruébelo sin --aplicar: node scripts/configurar-jal.js --archivo config-jal/<su-jal>.json",
+    "Guía completa: docs/14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md"
+  ],
+  "jal_id": "00000000-0000-0000-0000-000000000001",
+  "jal": {
+    "nombre": "JAL Comuna 99 — Barrio de Ejemplo",
+    "codigo_dependencia": "JALC99",
+    "institucion": {
+      "nombre_corto": "JAL Comuna 99",
+      "ciudad": "Medellín",
+      "direccion": "Calle 00 # 00 - 00",
+      "telefono": "604 000 00 00",
+      "correo": "jal.ejemplo@example.org",
+      "sitio_web": "https://example.org"
+    }
+  },
+  "tipos_documento": [
+    { "id": "00000000-0000-0000-0000-000000000025", "nombre": "Certificado Labor Social", "activo": true, "plantilla": "Carta Labor Social.docx" },
+    { "id": "00000000-0000-0000-0000-000000000022", "activo": true },
+    { "id": "00000000-0000-0000-0000-000000000021", "activo": true },
+    { "id": "00000000-0000-0000-0000-000000000011", "activo": true },
+    { "id": "00000000-0000-0000-0000-000000000024", "activo": false, "nota": "Se desactiva, no se borra: los documentos ya emitidos se conservan." }
+  ],
+  "usuarios": [
+    { "nombre": "Persona Presidencia Ejemplo", "correo": "presidencia@example.org", "rol": "administrador", "cargo": "Presidente(a) de la JAL" },
+    { "nombre": "Persona Edil Uno", "correo": "edil.uno@example.org", "rol": "edil", "cargo": "Edil" },
+    { "nombre": "Persona Auxiliar Uno", "correo": "auxiliar.uno@example.org", "rol": "auxiliar", "cargo": "Auxiliar administrativo(a)" }
+  ]
+}

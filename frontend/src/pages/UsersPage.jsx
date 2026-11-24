@@ -13,12 +13,12 @@ import Spinner from '../components/ui/Spinner';
 import StatusBadge from '../components/ui/StatusBadge';
 import Icon from '../components/ui/Icon';
 
-const EMPTY_FORM = { name: '', email: '', password: '', role: 'auxiliar' };
+const EMPTY_FORM = { name: '', email: '', password: '', role: 'auxiliar', cargo_titulo: '' };
 
 function UserModal({ user, onClose, onSave }) {
   const isEdit = !!user;
   const [form, setForm] = useState(
-    isEdit ? { name: user.name, email: user.email, role: user.role } : EMPTY_FORM
+    isEdit ? { name: user.name, email: user.email, role: user.role, cargo_titulo: user.cargo_titulo || '' } : EMPTY_FORM
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -70,6 +70,13 @@ function UserModal({ user, onClose, onSave }) {
             {ROLES.map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
           </select>
         </div>
+        <div>
+          <label className="label" htmlFor="u-cargo">Cargo</label>
+          <p className="hint" id="u-cargo-hint">Opcional. Sale debajo de la firma, por ejemplo «Edil» o «Presidente(a) de la JAL».</p>
+          <input id="u-cargo" className="input" value={form.cargo_titulo} autoComplete="off" aria-describedby="u-cargo-hint"
+            onChange={e => setForm(f => ({ ...f, cargo_titulo: e.target.value }))}
+            maxLength={200} disabled={saving} />
+        </div>
 
         {error && <Notice tone="danger">{error}</Notice>}
 
@@ -84,7 +91,7 @@ function UserModal({ user, onClose, onSave }) {
     </Dialog>
   );
 }
-const userShape = PropTypes.shape({ id: PropTypes.string, name: PropTypes.string, email: PropTypes.string, role: PropTypes.string });
+const userShape = PropTypes.shape({ id: PropTypes.string, name: PropTypes.string, email: PropTypes.string, role: PropTypes.string, cargo_titulo: PropTypes.string });
 UserModal.propTypes = {
   user: userShape,
   onClose: PropTypes.func.isRequired,

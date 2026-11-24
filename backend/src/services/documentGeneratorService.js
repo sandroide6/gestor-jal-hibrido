@@ -114,7 +114,7 @@ async function generateDocxProgrammatic({ jalName, docTypeName, fields, data, si
     new Paragraph({
       children: [
         new TextRun({
-          text: `Medellín, ${today}`,
+          text: `${data.jal_ciudad || 'Medellín'}, ${today}`,
           size: 22,
           italics: true,
         }),
@@ -257,7 +257,7 @@ async function generatePdf({ jalName, docTypeName, fields, data, signaturePath, 
   page.drawText(jalName.toUpperCase(), {
     x: marginX, y: height - 38, size: 14, font: fontBold, color: rgb(1, 1, 1),
   });
-  page.drawText('JUNTA ADMINISTRADORA LOCAL — MEDELLÍN', {
+  page.drawText(`JUNTA ADMINISTRADORA LOCAL — ${(data.jal_ciudad || 'Medellín').toUpperCase()}`, {
     x: marginX, y: height - 58, size: 9, font: fontReg, color: rgb(0.8, 0.85, 0.95),
   });
 
@@ -318,7 +318,7 @@ async function generatePdf({ jalName, docTypeName, fields, data, signaturePath, 
   const today = new Date().toLocaleDateString('es-CO', {
     day: 'numeric', month: 'long', year: 'numeric',
   });
-  const dateText = `Medellín, ${today}`;
+  const dateText = `${data.jal_ciudad || 'Medellín'}, ${today}`;
   const dateW = fontReg.widthOfTextAtSize(dateText, 9);
   page.drawText(dateText, {
     x: width - marginX - dateW, y, size: 9, font: fontReg, color: gray,
@@ -363,7 +363,7 @@ async function generatePdf({ jalName, docTypeName, fields, data, signaturePath, 
 
   // Pie de página
   page.drawRectangle({ x: 0, y: 0, width, height: 28, color: blue });
-  page.drawText('Documento generado por el Sistema de Gestión JAL — Medellín', {
+  page.drawText(`Documento generado por el Sistema de Gestión JAL — ${data.jal_ciudad || 'Medellín'}`, {
     x: marginX, y: 10, size: 7, font: fontReg, color: rgb(0.8, 0.85, 0.95),
   });
 

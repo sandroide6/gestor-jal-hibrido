@@ -16,6 +16,7 @@ const documentNumberService = require('./documentNumberService');
 const audit = require('./auditService');
 const documentStorage = require('./documentStorageService');
 const logger = require('../config/logger');
+const { variablesInstitucionales } = require('../utils/institucion');
 
 const MAX_SIGNATURE_MB = parseInt(process.env.MAX_FILE_SIZE_MB || '10', 10);
 const ALLOWED_SIGNATURE_MIME = ['image/png', 'image/jpeg'];
@@ -154,6 +155,8 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
     ...Object.fromEntries((docType.fields || []).map((f) => [f.name, ''])),
     ...formFields,
     jal_name: jal.name,
+    // {jal_ciudad}, {jal_direccion}, {jal_telefono}, {jal_correo}, ... desde «Configuración»
+    ...variablesInstitucionales(jal),
     doc_type_name: docType.name,
     fecha_expedicion: new Date().toLocaleDateString('es-CO', {
       day: 'numeric', month: 'long', year: 'numeric',

@@ -22,7 +22,7 @@ async function listUsers(jalId, { page = 1, limit = 50 } = {}) {
   const offset = (page - 1) * limit;
   const { count, rows } = await User.findAndCountAll({
     where: { jal_id: jalId },
-    attributes: ['id', 'name', 'email', 'role', 'active', 'created_at'],
+    attributes: ['id', 'name', 'email', 'role', 'active', 'cargo_titulo', 'created_at'],
     order: [['name', 'ASC']],
     limit,
     offset,
@@ -52,10 +52,13 @@ async function findJalById(jalId) {
   return Jal.findByPk(jalId, { attributes: ['id', 'name'] });
 }
 
-async function createUser({ jalId, name, email, role, password }) {
+async function createUser({ jalId, name, email, role, password, cargo_titulo }) {
   const password_hash = await hashPassword(password);
   // La contraseña la eligió el administrador: el usuario debe cambiarla al entrar
-  return User.create({ id: uuidv4(), jal_id: jalId, name, email, role, password_hash, must_change_password: true });
+  return User.create({
+    id: uuidv4(), jal_id: jalId, name, email, role, password_hash, must_change_password: true,
+    cargo_titulo: cargo_titulo || null,
+  });
 }
 
 async function countActiveAdmins(jalId) {

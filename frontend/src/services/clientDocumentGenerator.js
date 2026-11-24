@@ -6,6 +6,10 @@ import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import PizZip from 'pizzip';
 import Docxtemplater from 'docxtemplater';
 
+// Ciudad del encabezado «Ciudad, fecha» de los documentos preparados sin conexión.
+// Cada JAL la fija al compilar (VITE_JAL_CIUDAD); sin ella se conserva Medellín.
+const CIUDAD = import.meta.env.VITE_JAL_CIUDAD || 'Medellín';
+
 // ── DOCX desde plantilla cacheada (modo offline con template) ─
 
 export async function generateDocxBlobFromTemplate({ templateBuffer, data }) {
@@ -91,7 +95,7 @@ export async function generateDocxBlob({ jalName, docTypeName, fields, data }) {
         new Paragraph({ text: '' }),
         new Paragraph({ text: '' }),
         new Paragraph({
-          children: [new TextRun({ text: `Medellín, ${today}`, size: 22, italics: true })],
+          children: [new TextRun({ text: `${CIUDAD}, ${today}`, size: 22, italics: true })],
           alignment: AlignmentType.RIGHT,
         }),
         new Paragraph({ text: '' }),
@@ -170,7 +174,7 @@ export async function generatePdfBlob({ jalName, docTypeName, fields, data, sign
   const today = new Date().toLocaleDateString('es-CO', {
     day: 'numeric', month: 'long', year: 'numeric',
   });
-  const dateText = `Medellín, ${today}`;
+  const dateText = `${CIUDAD}, ${today}`;
   const dateW = fontReg.widthOfTextAtSize(dateText, 9);
   page.drawText(dateText, {
     x: width - marginX - dateW, y, size: 9, font: fontReg, color: gray,
@@ -211,7 +215,7 @@ export async function generatePdfBlob({ jalName, docTypeName, fields, data, sign
 
   // Pie de página
   page.drawRectangle({ x: 0, y: 0, width, height: 28, color: blue });
-  page.drawText('Documento generado por el Sistema de Gestión JAL — Medellín', {
+  page.drawText(`Documento generado por el Sistema de Gestión JAL — ${CIUDAD}`, {
     x: marginX, y: 10, size: 7, font: fontReg, color: rgb(0.8, 0.85, 0.95),
   });
 

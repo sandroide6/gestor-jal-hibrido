@@ -54,3 +54,9 @@ supabase/.temp/
 # genéricas del sistema, tienen datos reales de personas, no deben vivir en git.
 /*.docx
 /evidencia_informe/
+
+# Configuración real de una JAL (usuarios con nombre y correo): privada, nunca en Git.
+# Solo se versiona el ejemplo con datos ficticios. Ver scripts/configurar-jal.js.
+backend/config-jal/*.json
+!backend/config-jal/ejemplo.json
+backend/respaldos-configuracion/

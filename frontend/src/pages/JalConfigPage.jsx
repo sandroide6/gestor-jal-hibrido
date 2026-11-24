@@ -9,6 +9,18 @@ import { SkeletonCard } from '../components/ui/Skeleton';
 import Notice from '../components/ui/Notice';
 import Spinner from '../components/ui/Spinner';
 
+// Datos institucionales: llenan las variables {jal_*} de las plantillas Word y el texto de
+// los documentos sin plantilla. Ver docs/14_CONFIGURACION_INSTITUCIONAL.
+const INSTITUCION_CAMPOS = [
+  { key: 'nombre_corto', label: 'Nombre corto', hint: 'Por ejemplo «JAL Comuna 12». Variable {jal_nombre_corto}.', type: 'text', max: 100 },
+  { key: 'ciudad',       label: 'Ciudad',       hint: 'Sale en «Ciudad, fecha». Si se deja vacía se usa Medellín. Variable {jal_ciudad}.', type: 'text', max: 100 },
+  { key: 'direccion',    label: 'Dirección de la sede', hint: 'Variable {jal_direccion}.', type: 'text', max: 200 },
+  { key: 'telefono',     label: 'Teléfono institucional', hint: 'Variable {jal_telefono}.', type: 'text', max: 100 },
+  { key: 'correo',       label: 'Correo institucional', hint: 'Las citaciones piden responder a este correo. Variable {jal_correo}.', type: 'email', max: 254 },
+  { key: 'sitio_web',    label: 'Sitio web', hint: 'Opcional. Debe empezar por https://. Variable {jal_sitio_web}.', type: 'url', max: 300 },
+];
+const INSTITUCION_VACIA = Object.fromEntries(INSTITUCION_CAMPOS.map(c => [c.key, '']));
+
 const FEATURE_LABELS = {
   backup:        'Backup automático',
   reports:       'Reportes',
@@ -28,7 +40,7 @@ export default function JalConfigPage() {
     setValue,
     control,
     formState: { errors, isSubmitting, isDirty },
-  } = useForm({ defaultValues: { name: '', logo_url: '', codigo_dependencia: '', features: {} } });
+  } = useForm({ defaultValues: { name: '', logo_url: '', codigo_dependencia: '', institucion: INSTITUCION_VACIA, features: {} } });
 
   const features  = useWatch({ control, name: 'features', defaultValue: {} });
   const logoUrl   = useWatch({ control, name: 'logo_url', defaultValue: '' });
@@ -39,15 +51,16 @@ export default function JalConfigPage() {
         name:               config.name || '',
         logo_url:           config.logo_url || '',
         codigo_dependencia: config.codigo_dependencia || '',
+        institucion:        { ...INSTITUCION_VACIA, ...(config.institucion || {}) },
         features:           { ...config.features },
       });
     }
   }, [config, reset]);
 
-  async function onSubmit({ name, logo_url, codigo_dependencia, features: feat }) {
+  async function onSubmit({ name, logo_url, codigo_dependencia, institucion, features: feat }) {
     try {
-      await updateJalConfig({ name, logo_url: logo_url || null, codigo_dependencia: codigo_dependencia || null, features: feat }, token);
-      reset({ name, logo_url, codigo_dependencia, features: feat });
+      await updateJalConfig({ name, logo_url: logo_url || null, codigo_dependencia: codigo_dependencia || null, institucion, features: feat }, token);
+      reset({ name, logo_url, codigo_dependencia, institucion, features: feat });
       toast.success('Configuración guardada.');
     } catch (err) {
       toast.error(err.message || 'Error al guardar la configuración');
@@ -121,6 +134,22 @@ export default function JalConfigPage() {
                 </div>
               )}
             </div>
+          </div>
+        </fieldset>
+
+        <fieldset className="card">
+          <legend className="sr-only">Datos de contacto</legend>
+          <h2 className="title-section mb-1" aria-hidden="true">Datos de contacto</h2>
+          <p className="mb-4 text-ink-muted">Se usan en los documentos. Solo datos institucionales, nunca personales.</p>
+          <div className="space-y-5">
+            {INSTITUCION_CAMPOS.map(c => (
+              <div key={c.key}>
+                <label className="label" htmlFor={`jal-inst-${c.key}`}>{c.label}</label>
+                <p className="hint" id={`jal-inst-${c.key}-hint`}>{c.hint}</p>
+                <input id={`jal-inst-${c.key}`} type={c.type} className="input" aria-describedby={`jal-inst-${c.key}-hint`}
+                  {...register(`institucion.${c.key}`, { maxLength: c.max })} />
+              </div>
+            ))}
           </div>
         </fieldset>
 
