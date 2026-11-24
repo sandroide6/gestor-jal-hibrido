@@ -112,8 +112,8 @@ describe('Generación con las plantillas oficiales (datos ficticios)', () => {
     ['Certificado de Residencia', '00000000-0000-0000-0000-000000000023', h.templateFields('1000000002')],
     ['Carta Labor Social', '00000000-0000-0000-0000-000000000025',
       { ...comunes, universidad: 'Universidad Ficticia', nombre: 'Estudiante Ficticio', lugardocumento: 'Medellín',
-        direccion: 'Calle 2', celular: '3000000000', correo: 'estudiante@example.org', programa: 'Programa',
-        numerohoras: '80', lugarservicio: 'Sede', fechainicial: '2026-08-01', fechafinal: '2026-11-01', numeroperiodo: '2026-2' }],
+        celular: '3000000000', correo: 'estudiante@example.org', programa: 'Programa',
+        numerohoras: '80', fechainicial: '2026-08-01', fechafinal: '2026-11-01', numeroperiodo: '2026-2' }],
   ];
 
   it.each(tipos)('%s: el auxiliar lo genera a nombre de un edil, con radicado de la JAL', async (_nombre, id, campos) => {

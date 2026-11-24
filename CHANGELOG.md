@@ -14,6 +14,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 - `VITE_JAL_CIUDAD` para los documentos preparados sin conexión
 - Documentación en `docs/14_CONFIGURACION_INSTITUCIONAL/` (configuración y pendientes)
 
+### Cambiado
+- Plantillas de Certificado de Residencia y Certificado Labor Social reemplazadas por la versión vigente de la JAL (convertidas a plantilla sin datos personales). La labor social ya no pide dirección ni lugar del servicio (migración 32, reversible)
+
 ### Corregido
 - Citación a Sesión: el bloque del destinatario mostraba el cargo de quien firma; ahora usa el campo nuevo «Cargo del citado» (migración 31, reversible). El marcador `XXXXX@XXXXXX` del correo institucional ahora es `{jal_correo}`
 - La ciudad «Medellín» ya no está fija en el código de los documentos sin plantilla (sigue siendo el valor por defecto)

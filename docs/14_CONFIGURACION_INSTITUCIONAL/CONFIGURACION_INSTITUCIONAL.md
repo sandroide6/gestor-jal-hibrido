@@ -61,8 +61,8 @@ Revisadas una por una (texto, variables, encabezados, pies, imágenes y márgene
 |---|---|---|---|---|
 | Comunicado Oficial (CO) | `Comunicado Oficial.docx` | fecha, destinatario, asunto, contenido | firma_img, nombre_encargado, cargo | Verificado |
 | Citación a Sesión (CS) | `Citaciones Sesiones.docx` | nombre_directivo, **cargo_citado**, nombre_entidad, direccion_entidad, tema, lugar, fecha, hora, nombre_comuna, motivo | firma_img, nombre_encargado, cargo, **jal_correo** | Verificado, con 2 correcciones (abajo) |
-| Certificado Labor Social (CL) | `Carta Labor Social.docx` | fecha, universidad, nombre, tipodocumento, numerodocumento, lugardocumento, direccion, celular, correo, programa, numerohoras, lugarservicio, fechainicial, fechafinal, numeroperiodo | firma_img, nombre_encargado, cargo | Verificado |
-| Certificado de Residencia | `Certificado de Residencia.docx` | fecha, nombre, tipodeidentificacion, numerodocumento, lugardedocumento, dirección, tiemporesidencia, telefono, correo | firma_img, nombre_encargado, cargo | Verificado |
+| Certificado Labor Social (CL) | `Carta Labor Social.docx` | fecha, universidad, nombre, tipodocumento, numerodocumento, lugardocumento, celular, correo, programa, numerohoras, fechainicial, fechafinal, numeroperiodo | firma_img, nombre_encargado, cargo | **Reemplazada** el 24-11-2026 (abajo) |
+| Certificado de Residencia | `Certificado de Residencia.docx` | fecha, nombre, tipodeidentificacion, numerodocumento, lugardedocumento, dirección, tiemporesidencia, telefono, correo | firma_img, nombre_encargado, cargo | **Reemplazada** el 24-11-2026 (abajo) |
 | Certificado de Liderazgo | `Certificado Liderazgo.docx` | fecha, nombre, tipodocumento, numerodocumento, direccion, tiempo | firma_img, nombre_encargado, cargo | Verificado; el exporte lo marca inactivo |
 | Constancia de Residencia (CR) | Sin plantilla | — | — | **Desactivada** (ya no se usa; el trámite se hace con el Certificado de Residencia) |
 
@@ -70,6 +70,23 @@ Revisadas una por una (texto, variables, encabezados, pies, imágenes y márgene
 
 1. En el bloque del destinatario la plantilla usaba `{cargo}`, que es el cargo de **quien firma**: la citación salía con «Edil» debajo del nombre del secretario citado. Ahora usa `{cargo_citado}`, un campo nuevo opcional «Cargo del citado». La migración `20260101000031` lo agrega al tipo existente (es reversible).
 2. Donde la plantilla pedía responder al «siguiente correo institucional» había un marcador `XXXXX@XXXXXX` resaltado en amarillo, que salía así en cada citación. Ahora usa `{jal_correo}`, el correo institucional de «Configuración». Se quitó solo el resaltado de ese marcador.
+
+**Plantillas reemplazadas el 24-11-2026 (Certificado de Residencia y Certificado Labor Social).** Albert entregó un documento ya emitido de cada tipo, en la versión que la JAL usa hoy. Se convirtieron en plantillas sin cambiar el diseño: se conservaron encabezados, escudos, márgenes, tipografía y textos fijos, y solo se cambió cada dato de la persona por su variable. Se quitaron todos los datos personales (nombre, documento, dirección, teléfono, correo, programa, fechas), la imagen de la firma manuscrita de quien firmó (ahora `{firma_img}`, la firma registrada de quien emite) y el enlace `mailto:` del correo del estudiante. Las versiones anteriores quedan en el historial de Git y en el respaldo privado de la configuración.
+
+| Dato del documento entregado | Variable | Campo del formulario |
+|---|---|---|
+| Fecha de expedición | `{fecha}` | Fecha (sale «24 de noviembre de 2026») |
+| Nombre de la persona | `{nombre}` | Nombre completo / Nombre del estudiante |
+| Tipo y número de documento, lugar de expedición | `{tipodeidentificacion}` o `{tipodocumento}`, `{numerodocumento}`, `{lugardedocumento}` o `{lugardocumento}` | Tipo de documento (lista), número, lugar |
+| Residencia: dirección, tiempo, teléfono, correo | `{dirección}`, `{tiemporesidencia}`, `{telefono}`, `{correo}` | Los mismos de antes |
+| Labor social: institución, celular, correo, programa, horas, fechas, periodo | `{universidad}` (sale dos veces), `{celular}`, `{correo}`, `{programa}`, `{numerohoras}`, `{fechainicial}`, `{fechafinal}`, `{numeroperiodo}` | Los mismos de antes |
+| Firma, nombre y cargo de quien firma | `{firma_img}`, `{nombre_encargado}`, `{cargo}` | Automáticos |
+
+Qué cambió respecto de las plantillas anteriores:
+
+- **Certificado de Residencia:** el encabezado ahora dice «ALCALDIA DE MEDELLÍN DISTRITO ESPECIAL…»; dice «El ciudadano… identificado» (antes «La ciudadana… identificada»); «Correo electrónico» (antes «Correo»); el texto de contacto ya no trae el celular, solo el 434 65 15; el pie con dirección, teléfono, correo y sitio web va en el cuerpo de la primera página y el documento ocupa dos páginas, igual que el entregado. El formulario no cambia.
+- **Certificado Labor Social:** el texto es el nuevo («… quien realizó {numerohoras} horas de labor social en la Junta Administradora Local desde … hasta … periodo …»), ya no imprime la dirección de residencia ni el lugar del servicio y ahora trae el pie institucional con escudos. La migración `20260101000032` quita esos dos campos del formulario (reversible). Los documentos ya emitidos conservan sus datos.
+- Las fechas salen en letras («1 de septiembre de 2026»), no como en el documento entregado («01/09/2026» o «noviembre 24 de 2026»): el aplicativo formatea igual todas las fechas.
 
 **Variables automáticas disponibles para cualquier plantilla** (no hay que crearlas como campos):
 
@@ -136,7 +153,9 @@ Siga el procedimiento de [Estrategia multi-JAL](../08_REPLICACION/ESTRATEGIA_MUL
 | `backend/config-jal/ejemplo.json` (nuevo) | Ejemplo con datos ficticios |
 | `backend/migrations/20260101000031-add-cargo-citado-to-citaciones.js` (nuevo) | Campo «Cargo del citado» en la citación |
 | `backend/plantillas/Citaciones Sesiones.docx` | `{cargo_citado}` y `{jal_correo}` (sección 4) |
-| `backend/seeders/20260101000002-doc-types.js` | Campo `cargo_citado` para instalaciones nuevas |
+| `backend/plantillas/Certificado de Residencia.docx`, `Carta Labor Social.docx` | Reemplazadas por la versión vigente de la JAL, sin datos personales (sección 4) |
+| `backend/migrations/20260101000032-labor-social-quitar-campos-sin-uso.js` (nuevo) | Quita del formulario de labor social la dirección y el lugar del servicio |
+| `backend/seeders/20260101000002-doc-types.js` | Campo `cargo_citado` y campos de labor social para instalaciones nuevas |
 | `backend/src/validations/jalConfig.js`, `controllers/jalConfigController.js` | Datos de contacto en la configuración |
 | `backend/src/validations/users.js`, `controllers/usersController.js`, `services/usersService.js` | El administrador asigna el cargo |
 | `backend/src/services/documentService.js`, `documentGeneratorService.js` | Variables `{jal_*}` y ciudad configurable |
