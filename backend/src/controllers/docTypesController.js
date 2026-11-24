@@ -11,6 +11,7 @@ function getPizZip() {
 }
 const docTypes = require('../services/docTypesService');
 const audit = require('../services/auditService');
+const { VARIABLES_AUTOMATICAS } = require('../utils/institucion');
 
 const TEMPLATES_ROOT = path.resolve(path.join(__dirname, '..', '..', 'plantillas'));
 
@@ -31,7 +32,8 @@ function extractDocxVariables(buffer) {
 }
 
 function validateTemplateVars(buffer, fieldNames) {
-  const systemVars = ['jal_name', 'doc_type_name', 'fecha_expedicion', 'beneficiary_name', 'beneficiary_id', 'numero_radicado', 'nombre_encargado', 'cargo', 'firma_img'];
+  // Variables que el sistema llena solo (incluye las institucionales {jal_*})
+  const systemVars = VARIABLES_AUTOMATICAS;
   // Igual que al generar: {Nombre} o {dirección} se llenan con el campo nombre / direccion
   const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const known = new Set([...fieldNames, ...systemVars].map(norm));

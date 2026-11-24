@@ -12,6 +12,7 @@ const create = Joi.object({
   email:    Joi.string().email().max(254).required(),
   password: Joi.string().min(8).max(128).required(),
   role:     Joi.string().valid(...ROLES).required(),
+  cargo_titulo: Joi.string().trim().max(200).allow('', null).optional(),
 });
 
 const update = Joi.object({
@@ -19,6 +20,9 @@ const update = Joi.object({
   email:  Joi.string().email().max(254).optional(),
   role:   Joi.string().valid(...ROLES).optional(),
   active: Joi.boolean().optional(),
+  // Cargo que sale debajo de la firma ({cargo}); el administrador lo deja listo al crear
+  // la cuenta para que el documento no salga con el cargo genérico del rol.
+  cargo_titulo: Joi.string().trim().max(200).allow('', null).optional(),
 }).min(1);
 
 const updateMe = Joi.object({

@@ -14,7 +14,7 @@ Para la persona con rol **administrador** en la JAL. Las tareas técnicas fuera 
 
 ## 2. Usuarios
 
-- **Crear:** Usuarios › **Nuevo usuario** › nombre, correo, rol y contraseña inicial. Entregue la contraseña por un canal privado y pida que la cambie.
+- **Crear:** Usuarios › **Nuevo usuario** › nombre, correo, rol, cargo (sale bajo la firma) y contraseña inicial. Entregue la contraseña por un canal privado y pida que la cambie.
 - **Roles:** auxiliar (crea), edil (crea, busca, revisa, reportes, auditoría), administrador (todo).
 - **Desactivar** cuando alguien deja la JAL: conserva su historial y cierra sus sesiones. **Borrar definitivamente** solo con una razón documentada; el sistema no lo permite si la persona tiene documentos registrados.
 - El correo no se puede repetir, ni siquiera en otra JAL de la misma instalación.
@@ -22,13 +22,14 @@ Para la persona con rol **administrador** en la JAL. Las tareas técnicas fuera 
 ## 3. Tipos de documento
 
 1. Prepare la plantilla en Word. Donde va un dato, escriba la variable entre llaves, por ejemplo `{nombre}`, `{cedula}`, `{fecha}`. Para la firma use la variable `{firma_img}` (el sistema la convierte en imagen) (tome una como modelo).
+   Además de los campos del formulario, el sistema llena solo `{numero_radicado}`, `{nombre_encargado}`, `{cargo}` y los datos de contacto de la JAL (`{jal_ciudad}`, `{jal_direccion}`, `{jal_telefono}`, `{jal_correo}`, `{jal_sitio_web}`, `{jal_nombre_corto}`). Lista completa: [Configuración institucional](../14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md).
 2. Tipos de documento › nuevo: nombre, tipo de trámite (**entrada**, **salida** o **interno**, que define ENT/SAL/INT en el radicado) y campos (texto, área de texto, fecha, hora, número, lista, casilla, lista de chequeo, duración, período).
 3. Suba la plantilla y guarde. Cree un documento de prueba con datos ficticios y revise el PDF antes de usarlo con el público.
 4. Para retirar un tipo, desactívelo; los documentos emitidos se conservan.
 
 ## 4. Configuración de la JAL
 
-Nombre, logo, código de dependencia y funciones opcionales. Cambiar el código de dependencia afecta solo los radicados futuros.
+Nombre, logo, código de dependencia, **datos de contacto** (ciudad, dirección, teléfono, correo institucional y sitio web, que usan las plantillas) y funciones opcionales. Cambiar el código de dependencia afecta solo los radicados futuros. Para configurar todo de una vez (y replicar en otra JAL) existe `backend/scripts/configurar-jal.js`: ver [Configuración institucional](../14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md).
 
 ## 5. Auditoría
 

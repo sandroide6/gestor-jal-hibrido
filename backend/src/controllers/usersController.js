@@ -39,7 +39,7 @@ async function create(req, res, next) {
       metadata: { role: req.body.role, email: '***' },
     });
 
-    res.status(201).json({ id: user.id, name: user.name, email: user.email, role: user.role, active: user.active });
+    res.status(201).json({ id: user.id, name: user.name, email: user.email, role: user.role, active: user.active, cargo_titulo: user.cargo_titulo });
   } catch (err) { next(err); }
 }
 
@@ -53,8 +53,9 @@ async function update(req, res, next) {
     }
 
     const updates = {};
-    const { name, email, role, active } = req.body;
+    const { name, email, role, active, cargo_titulo } = req.body;
     if (name  !== undefined) updates.name  = name;
+    if (cargo_titulo !== undefined) updates.cargo_titulo = cargo_titulo || null;
     if (email !== undefined) updates.email = email;
     if (role  !== undefined) updates.role  = role;
 
@@ -92,7 +93,7 @@ async function update(req, res, next) {
       metadata: { changes: Object.keys(updates) },
     });
 
-    res.json({ id: user.id, name: user.name, email: user.email, role: user.role, active: user.active });
+    res.json({ id: user.id, name: user.name, email: user.email, role: user.role, active: user.active, cargo_titulo: user.cargo_titulo });
   } catch (err) { next(err); }
 }
 

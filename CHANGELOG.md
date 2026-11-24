@@ -5,6 +5,19 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Sin publicar] — Configuración institucional
+
+### Agregado
+- Datos de contacto de la JAL en «Configuración» (`jals.config.institucion`): nombre corto, ciudad, dirección, teléfono, correo institucional y sitio web, disponibles en las plantillas como `{jal_*}`
+- El administrador asigna el cargo de cada usuario (sale bajo la firma)
+- `backend/scripts/configurar-jal.js`: configura datos de la JAL, tipos y usuarios desde un JSON privado, con revisión previa, respaldo, transacción única y contraseñas temporales en archivo privado. Ejemplo en `backend/config-jal/ejemplo.json`
+- `VITE_JAL_CIUDAD` para los documentos preparados sin conexión
+- Documentación en `docs/14_CONFIGURACION_INSTITUCIONAL/` (configuración y pendientes)
+
+### Corregido
+- Citación a Sesión: el bloque del destinatario mostraba el cargo de quien firma; ahora usa el campo nuevo «Cargo del citado» (migración 31, reversible). El marcador `XXXXX@XXXXXX` del correo institucional ahora es `{jal_correo}`
+- La ciudad «Medellín» ya no está fija en el código de los documentos sin plantilla (sigue siendo el valor por defecto)
+
 ## [Sin publicar] — Simplificación
 
 ### Eliminado

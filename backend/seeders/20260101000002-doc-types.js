@@ -89,6 +89,7 @@ const DOC_TYPES = [
     template_path: 'plantillas/Citaciones Sesiones.docx',
     fields: [
       { name: 'nombre_directivo',   label: 'Nombre del citado',          type: 'text',     required: true },
+      { name: 'cargo_citado',       label: 'Cargo del citado',           type: 'text',     required: false },
       { name: 'nombre_entidad',     label: 'Entidad',                    type: 'text',     required: true },
       { name: 'direccion_entidad',  label: 'Dirección de la entidad',    type: 'text',     required: true },
       { name: 'tema',               label: 'Tema/Asunto',                type: 'text',     required: true },
