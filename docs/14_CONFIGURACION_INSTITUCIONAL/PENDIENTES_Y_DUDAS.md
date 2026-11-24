@@ -36,10 +36,10 @@ Pendiente para cada persona nueva: entregarle su contraseña temporal por un can
 | P-06 | Ninguna plantilla imprime el radicado | Para que salga en la hoja hay que agregar `{numero_radicado}` al Word. No se hizo porque cambia el formato oficial. ¿Se agrega? |
 | P-11 | «Revisión y aprobación»: el aplicativo solo tiene «marcar como revisado» (edil o administrador). No hay un estado de aprobado ni un flujo de varios pasos | Confirmar si basta. Un flujo de aprobación sería desarrollo nuevo |
 | P-12 | Los códigos CL, CS, CO y CR del exporte no existen como columna en la base actual | Se usan solo como referencia. Si deben salir en el radicado, sería desarrollo nuevo |
-| P-13 | Encabezados distintos: «Carta Labor Social» dice «MUNICIPIO DE MEDELLÍN»; las demás «DISTRITO ESPECIAL DE CIENCIA, TECNOLOGÍA E INNOVACIÓN» | No se cambió. ¿Se unifica? |
-| P-14 | Celulares distintos en el texto de cada plantilla (uno por plantilla) además del teléfono fijo | No se cambió. ¿Son celulares personales de ediles? Si sí, conviene un número institucional |
-| P-15 | El Certificado de Residencia dice siempre «La ciudadana… identificada… de la interesada» y «para uso exclusivo de postulación a educación Superior» | No se cambió el texto. Sale igual para hombres y para cualquier propósito. ¿Se vuelve variable? |
-| P-16 | «Carta Labor Social»: falta un espacio en «email{correo}»; la citación conserva el resaltado amarillo en lugar, fecha, hora y motivo y tiene una segunda página casi vacía | Detalles del Word original, no se cambiaron |
+| P-13 | Encabezados distintos: «Certificado Labor Social» dice «MUNICIPIO DE MEDELLÍN»; las demás «DISTRITO ESPECIAL…» (el Certificado de Residencia, «ALCALDIA DE MEDELLÍN DISTRITO ESPECIAL…») | Sigue así en las plantillas vigentes que entregó Albert el 24-11-2026. ¿Se unifica? |
+| P-14 | El Certificado Labor Social trae en el texto el celular 300 141 5554 además del teléfono fijo | No se cambió. ¿Es un celular personal? Si sí, conviene un número institucional. (La plantilla nueva de residencia ya no trae celular) |
+| P-15 | La plantilla vigente del Certificado de Residencia (24-11-2026) dice siempre «El ciudadano… identificado», pero «a petición de la interesada», y «para uso exclusivo de postulación a educación Superior» | Se dejó como en el documento entregado. Sale igual para hombres y mujeres y para cualquier propósito. ¿Se vuelve variable? |
+| P-16 | La citación conserva el resaltado amarillo en lugar, fecha, hora y motivo y tiene una segunda página casi vacía | Detalles del Word original, no se cambiaron. (El «email{correo}» sin espacio de la carta anterior desapareció con la plantilla nueva) |
 | P-17 | Renombrar «Carta Labor Social» a «Certificado Labor Social» como en el exporte | Incluido en el archivo de configuración (solo cambia el nombre visible) |
 
 ## Pendientes de verificación (no se pudieron probar aquí)

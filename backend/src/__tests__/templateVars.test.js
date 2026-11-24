@@ -9,7 +9,7 @@ const tpl = (name) => fs.readFileSync(path.join(__dirname, '../../plantillas', n
 describe('validateTemplateVars() con las plantillas reales ({variable})', () => {
   it('avisa cuando la plantilla usa variables sin campo definido', () => {
     const [warning] = validateTemplateVars(tpl('Certificado de Residencia.docx'), ['fecha']);
-    expect(warning).toMatch(/Nombre/);
+    expect(warning).toMatch(/\bnombre\b/);
     expect(warning).toMatch(/tipodeidentificacion/);
     expect(warning).not.toMatch(/firma_img|nombre_encargado|cargo\b/);
   });
