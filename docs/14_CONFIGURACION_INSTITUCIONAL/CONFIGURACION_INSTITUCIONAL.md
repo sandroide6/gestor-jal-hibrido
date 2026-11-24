@@ -39,7 +39,7 @@ Reglas que se mantienen: nunca queda la JAL sin administrador activo; al cambiar
 
 ## 3. Usuarios
 
-Fuente: exporte `users_export` de la base anterior (10 registros, una sola JAL). La base de producción actual tiene 3 cuentas (1 administrador, 1 edil y 1 auxiliar, las dos últimas con correos de prueba).
+Fuente: exporte `users_export` de la base anterior (10 registros, una sola JAL). Antes de configurar, producción tenía 3 cuentas (1 administrador y 2 de prueba). **Aplicado en producción el 24-11-2026** con autorización y respaldo previo: quedan activos 1 administrador, 3 ediles y 1 auxiliar; las 2 cuentas de prueba quedaron desactivadas.
 
 | Resultado del análisis | Cantidad | Qué se hizo |
 |---|---|---|

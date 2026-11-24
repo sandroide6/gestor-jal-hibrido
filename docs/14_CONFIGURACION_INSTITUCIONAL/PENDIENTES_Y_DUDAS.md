@@ -6,11 +6,13 @@ Documento único de dudas y pendientes de la configuración del 24-11-2026 ([det
 
 ## Bloquean la puesta en producción de la configuración
 
+Pendiente para cada persona nueva: entregarle su contraseña temporal por un canal privado y que registre su firma al entrar (V-03).
+
 | ID | Pendiente | Por qué importa | Decide |
 |---|---|---|---|
-| P-00 | **Autorizar** que se aplique el archivo de configuración en la base de producción (con respaldo previo) | Hoy producción tiene 3 cuentas (dos con correos de prueba) y los nombres y estados de los tipos no coinciden con el exporte. Es un cambio en datos reales | A |
+| P-00 | ~~Autorizar la configuración en producción~~ **Hecho el 24-11-2026** con autorización de Albert: respaldo previo, 4 cuentas nuevas (3 ediles y 1 auxiliar) con contraseña temporal, cargo del administrador, «Certificado Labor Social» renombrado y 4 tipos desactivados. Registro `jal.config.script` en la auditoría | — |
 | P-01 | Correo real de 3 ediles que en el exporte tienen `correo@parcialN.com` | Con un correo de relleno no se puede recuperar la contraseña ni identificar a la persona. Quedan fuera hasta tenerlo | A |
-| P-04 | Las 2 cuentas de prueba que hoy están activas en producción (un edil y un auxiliar con correo `@correo.com`; el auxiliar emitió 4 documentos) | ¿Se desactivan? Desactivar no borra sus documentos. El script no las toca | A |
+| P-04 | ~~Cuentas de prueba activas en producción~~ **Hecho**: las 2 cuentas `@correo.com` quedaron desactivadas (sus documentos se conservan) | — |
 | P-05 | **Plantilla .docx de «Constancia de Residencia» (CR)** | El exporte dice que tiene plantilla propia, pero no vino. En producción se genera sin plantilla (formato tabla) | A: subirla al hilo |
 | P-07 | Confirmar los datos de contacto institucionales: dirección Carrera 94 N° 47B – 30, teléfono 604 434 65 15, correo medellinjalc12@gmail.com, sitio en wixsite | Se tomaron del pie de las plantillas oficiales. El correo es al que las citaciones piden responder | A |
 | P-08 | **Código de dependencia** de la JAL | No viene en los exportes. Hoy los radicados salen `2026-JAL-SAL-…`. Cambiarlo no reinicia el consecutivo | A |
