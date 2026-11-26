@@ -9,6 +9,8 @@ export default function TwoFactorSection({ token, onFlash }) {
   const [qrCode, setQrCode]   = useState('');
   const [secret, setSecret]   = useState('');
   const [code, setCode]       = useState('');
+  // Activar o quitar la verificación pide la contraseña (auditoría 2026-11-26, M-5)
+  const [password, setPassword] = useState('');
   const [enabled, setEnabled] = useState(null); // null = desconocido
   const [loading, setLoading] = useState(false);
 
@@ -18,12 +20,14 @@ export default function TwoFactorSection({ token, onFlash }) {
       .catch(() => {});
   }, [token]);
 
-  async function handleSetup() {
+  async function handleSetup(e) {
+    e?.preventDefault();
     setLoading(true);
     try {
-      const data = await api.post('/auth/2fa/setup', {}, { token });
+      const data = await api.post('/auth/2fa/setup', { current_password: password }, { token });
       setQrCode(data.qrCode);
       setSecret(data.manualCode);
+      setPassword('');
       setStep('setup');
     } catch (err) {
       onFlash('err', err.message);
@@ -48,10 +52,11 @@ export default function TwoFactorSection({ token, onFlash }) {
     e.preventDefault();
     setLoading(true);
     try {
-      await api.post('/auth/2fa/disable', { token: code }, { token });
+      await api.post('/auth/2fa/disable', { token: code, current_password: password }, { token });
       setEnabled(false);
       setStep('idle');
       setCode('');
+      setPassword('');
       onFlash('ok', '2FA desactivado.');
     } catch (err) {
       onFlash('err', err.message);
@@ -59,7 +64,7 @@ export default function TwoFactorSection({ token, onFlash }) {
   }
 
   const cancel = (
-    <button type="button" onClick={() => { setStep('idle'); setCode(''); }} className="btn-ghost">
+    <button type="button" onClick={() => { setStep('idle'); setCode(''); setPassword(''); }} className="btn-ghost">
       Cancelar
     </button>
   );
@@ -77,10 +82,26 @@ export default function TwoFactorSection({ token, onFlash }) {
       </p>
 
       {step === 'idle' && !enabled && (
-        <button type="button" onClick={handleSetup} disabled={loading} className="btn-primary" aria-busy={loading || undefined}>
-          {loading && <Spinner />}
-          {loading ? 'Preparando…' : 'Activar verificación en dos pasos'}
+        <button type="button" onClick={() => setStep('password')} className="btn-primary">
+          Activar verificación en dos pasos
         </button>
+      )}
+
+      {step === 'password' && (
+        <form onSubmit={handleSetup} className="space-y-3">
+          <div>
+            <label htmlFor="clave-2fa" className="label">Escribe tu contraseña para continuar</label>
+            <input id="clave-2fa" type="password" autoComplete="current-password" className="input max-w-sm"
+              value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="submit" disabled={loading || !password} className="btn-primary" aria-busy={loading || undefined}>
+              {loading && <Spinner />}
+              {loading ? 'Preparando…' : 'Continuar'}
+            </button>
+            {cancel}
+          </div>
+        </form>
       )}
 
       {step === 'idle' && enabled && (
@@ -123,20 +144,27 @@ export default function TwoFactorSection({ token, onFlash }) {
 
       {step === 'disable' && (
         <div>
-          <label htmlFor="codigo-desactivar" className="font-semibold">Para desactivarla, escribe el código que muestra la app</label>
-          <form onSubmit={handleDisable} className="mt-2 flex flex-wrap items-center gap-2">
+          <form onSubmit={handleDisable} className="space-y-3">
+            <div>
+              <label htmlFor="clave-desactivar" className="label">Tu contraseña</label>
+              <input id="clave-desactivar" type="password" autoComplete="current-password" className="input max-w-sm"
+                value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
+            </div>
+            <label htmlFor="codigo-desactivar" className="font-semibold">Y el código que muestra la app</label>
+            <div className="flex flex-wrap items-center gap-2">
             <input
               id="codigo-desactivar" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6}
               className="input w-40 text-center font-mono text-lg tracking-[0.3em]"
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              autoFocus required
+              required
             />
-            <button type="submit" disabled={loading || code.length !== 6} className="btn-danger" aria-busy={loading || undefined}>
+            <button type="submit" disabled={loading || code.length !== 6 || !password} className="btn-danger" aria-busy={loading || undefined}>
               {loading && <Spinner />}
               {loading ? 'Verificando…' : 'Desactivar'}
             </button>
             {cancel}
+            </div>
           </form>
         </div>
       )}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import AppLayout from '../components/ui/AppLayout';
 import { useAuthStore } from '../stores/authStore';
 import { getProfile, updateProfile, uploadFirma, deleteFirma } from '../services/profileService';
@@ -28,8 +28,13 @@ export default function ProfilePage() {
     register,
     handleSubmit,
     reset,
+    control,
     formState: { errors, isSubmitting, isDirty },
-  } = useForm({ defaultValues: { name: '', email: '', cargo_titulo: '' } });
+  } = useForm({ defaultValues: { name: '', email: '', cargo_titulo: '', current_password: '' } });
+  // Cambiar el correo cambia también con qué cuenta de Google se puede entrar: el
+  // servidor pide la contraseña actual para hacerlo (auditoría 2026-11-26, A-1).
+  const emailValue = useWatch({ control, name: 'email', defaultValue: '' });
+  const emailChanging = !!profile && String(emailValue || '').trim().toLowerCase() !== String(profile.email || '').toLowerCase();
 
   const loadFirma = useCallback(async () => {
     try {
@@ -44,7 +49,7 @@ export default function ProfilePage() {
     getProfile(token)
       .then((p) => {
         setProfile(p);
-        reset({ name: p.name, email: p.email, cargo_titulo: p.cargo_titulo || '' });
+        reset({ name: p.name, email: p.email, cargo_titulo: p.cargo_titulo || '', current_password: '' });
         if (p.has_firma) loadFirma();
       })
       .catch(() => setMsg({ type: 'err', text: 'No se pudo cargar el perfil' }))
@@ -60,9 +65,11 @@ export default function ProfilePage() {
 
   async function onSave(values) {
     try {
-      const updated = await updateProfile(values, token);
+      const { current_password: currentPassword, ...rest } = values;
+      const data = emailChanging ? { ...rest, current_password: currentPassword } : rest;
+      const updated = await updateProfile(data, token);
       setProfile((p) => ({ ...p, ...updated }));
-      reset({ name: updated.name, email: updated.email, cargo_titulo: updated.cargo_titulo || '' });
+      reset({ name: updated.name, email: updated.email, cargo_titulo: updated.cargo_titulo || '', current_password: '' });
       flash('ok', 'Perfil actualizado correctamente');
     } catch (err) {
       flash('err', err.message || 'Error al guardar');
@@ -169,6 +176,18 @@ export default function ProfilePage() {
                 })} />
               {errors.email && <p id="perfil-correo-error" className="field-error">{errors.email.message}</p>}
             </div>
+
+            {emailChanging && (
+              <div>
+                <label className="label" htmlFor="perfil-clave-actual">Contraseña actual</label>
+                <p className="hint" id="perfil-clave-actual-hint">Para cambiar el correo escribe tu contraseña. Al guardar se cierran tus sesiones en otros equipos.</p>
+                <input id="perfil-clave-actual" type="password" autoComplete="current-password" className="input"
+                  aria-invalid={errors.current_password ? 'true' : undefined}
+                  aria-describedby={errors.current_password ? 'perfil-clave-actual-hint perfil-clave-actual-error' : 'perfil-clave-actual-hint'}
+                  {...register('current_password', { validate: (v) => !emailChanging || !!v || 'Escribe tu contraseña actual para cambiar el correo.' })} />
+                {errors.current_password && <p id="perfil-clave-actual-error" className="field-error">{errors.current_password.message}</p>}
+              </div>
+            )}
 
             <div>
               <label className="label" htmlFor="perfil-cargo">Cargo en los documentos</label>

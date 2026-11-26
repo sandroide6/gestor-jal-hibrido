@@ -105,7 +105,7 @@ const GUIDES = [
     img: 'nuevo-usuario.webp',
     steps: [
       'Entra a «Usuarios» y toca «Nuevo usuario».',
-      'Escribe nombre, correo y una contraseña temporal de al menos 8 caracteres.',
+      'Escribe nombre, correo y una contraseña temporal de al menos 10 caracteres. Sirve 72 horas; si se vence, edita a la persona y ponle una nueva.',
       'Elige el rol: Auxiliar (hace documentos), Edil (los hace y los revisa) o Administrador (todo).',
       'Toca «Crear usuario» y entrégale el correo y la contraseña en persona. Pídele que la cambie al entrar.',
     ],

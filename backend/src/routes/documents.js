@@ -11,6 +11,7 @@ const documentsSchemas = require('../validations/documents');
 const { uuidParam } = require('../validations/common');
 const rateLimit = require('express-rate-limit');
 const E = require('../config/errorCodes');
+const { documentQuota } = require('../middleware/documentQuota');
 
 // Consulta de datos de identidad por cédula (auditoría 2026-11-05, P3-4): límite propio
 // por usuario para que no sirva para recorrer el padrón. El formulario la llama una vez
@@ -152,7 +153,7 @@ router.use(authenticate);
 router.get('/my', validate(documentsSchemas.ownList, 'query'), documentController.list);
 // Datos de identidad de alguien ya atendido, para no volver a escribirlos
 router.get('/person', personLookupLimiter, validate(documentsSchemas.personLookup, 'query'), documentController.findPerson);
-router.post('/', upload.single('firma'), validate(documentsSchemas.create), documentController.create);
+router.post('/', documentQuota(), upload.single('firma'), validate(documentsSchemas.create), documentController.create);
 
 // ── Edil / Admin ──────────────────────────────────────────
 // Panel con filtros (todos los documentos de la JAL)

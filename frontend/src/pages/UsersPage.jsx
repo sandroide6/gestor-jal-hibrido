@@ -18,7 +18,7 @@ const EMPTY_FORM = { name: '', email: '', password: '', role: 'auxiliar', cargo_
 function UserModal({ user, onClose, onSave }) {
   const isEdit = !!user;
   const [form, setForm] = useState(
-    isEdit ? { name: user.name, email: user.email, role: user.role, cargo_titulo: user.cargo_titulo || '' } : EMPTY_FORM
+    isEdit ? { name: user.name, email: user.email, role: user.role, cargo_titulo: user.cargo_titulo || '', password: '' } : EMPTY_FORM
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -28,7 +28,9 @@ function UserModal({ user, onClose, onSave }) {
     setError('');
     setSaving(true);
     try {
-      await onSave(form);
+      // Al editar, la contraseña solo viaja si se escribió una nueva temporal
+      const { password, ...rest } = form;
+      await onSave(isEdit && !password ? rest : form);
       onClose();
     } catch (err) {
       setError(err.message || 'Error al guardar');
@@ -53,15 +55,17 @@ function UserModal({ user, onClose, onSave }) {
             onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
             required disabled={saving} />
         </div>
-        {!isEdit && (
-          <div>
-            <label className="label" htmlFor="u-clave">Contraseña temporal</label>
-            <p className="hint" id="u-clave-hint">Mínimo 8 caracteres. Entrégala a la persona para que la cambie al entrar.</p>
-            <input id="u-clave" className="input" type="password" value={form.password} autoComplete="new-password" aria-describedby="u-clave-hint"
-              onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
-              required minLength={8} disabled={saving} />
-          </div>
-        )}
+        <div>
+          <label className="label" htmlFor="u-clave">{isEdit ? 'Nueva contraseña temporal (opcional)' : 'Contraseña temporal'}</label>
+          <p className="hint" id="u-clave-hint">
+            {isEdit
+              ? 'Solo si la persona olvidó la suya o se le venció. Mínimo 10 caracteres; deberá cambiarla al entrar y sirve 72 horas.'
+              : 'Mínimo 10 caracteres. Entrégala a la persona para que la cambie al entrar; sirve 72 horas.'}
+          </p>
+          <input id="u-clave" className="input" type="password" value={form.password} autoComplete="new-password" aria-describedby="u-clave-hint"
+            onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
+            required={!isEdit} minLength={10} disabled={saving} />
+        </div>
         <div>
           <label className="label" htmlFor="u-rol">Rol</label>
           <select id="u-rol" className="input" value={form.role}

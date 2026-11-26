@@ -118,6 +118,7 @@ function imprimirPlan(plan, revision) {
 async function aplicar(models, config, estado, plan, carpeta) {
   const { sequelize, Jal, DocType, User, AuditLog } = models;
   const { hashPassword } = require('../src/services/authService');
+  const { tempPasswordExpiry } = require('../src/services/usersService');
   fs.mkdirSync(carpeta, { recursive: true, mode: 0o700 });
   const sello = new Date().toISOString().replace(/[:.]/g, '-');
 
@@ -144,6 +145,7 @@ async function aplicar(models, config, estado, plan, carpeta) {
         await User.create({
           id: uuidv4(), jal_id: config.jal_id, ...u.datos,
           password_hash: await hashPassword(clave), must_change_password: true,
+          temp_password_expires_at: tempPasswordExpiry(),
         }, { transaction: t });
         credenciales.push(`${u.datos.name}\t${u.datos.email}\t${u.datos.role}\t${clave}`);
       } else {

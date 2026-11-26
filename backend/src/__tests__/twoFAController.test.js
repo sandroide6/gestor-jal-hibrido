@@ -8,6 +8,8 @@ const app     = require('../app');
 const models  = require('../models');
 const { mockActiveSessionUser } = require('./helpers/activeUser');
 const totpService  = require('../services/totpService');
+const authService  = require('../services/authService');
+const { mockRefreshTokens } = require('./helpers/refreshTokens');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
 
@@ -40,6 +42,7 @@ function nextIp() {
   return `10.10.10.${ipCounter}`;
 }
 
+beforeEach(() => { mockRefreshTokens(); });
 afterEach(() => vi.restoreAllMocks());
 
 // ── POST /2fa/setup ─────────────────────────────────────────
@@ -55,7 +58,9 @@ describe('POST /v1/auth/2fa/setup', () => {
     mockWithTotpScope(null);
     const res = await request(app)
       .post('/v1/auth/2fa/setup')
-      .set('Authorization', `Bearer ${auxiliarToken()}`);
+      .set('Authorization', `Bearer ${auxiliarToken()}`)
+      .set('X-Forwarded-For', nextIp())
+      .send({ current_password: 'Clave-Correcta-1' });
     expect(res.status).toBe(404);
   });
 
@@ -64,25 +69,43 @@ describe('POST /v1/auth/2fa/setup', () => {
     mockWithTotpScope({ id: 'aux-1', email: 'aux@test.com', totp_enabled: true });
     const res = await request(app)
       .post('/v1/auth/2fa/setup')
-      .set('Authorization', `Bearer ${auxiliarToken()}`);
+      .set('Authorization', `Bearer ${auxiliarToken()}`)
+      .set('X-Forwarded-For', nextIp())
+      .send({ current_password: 'Clave-Correcta-1' });
+    expect(res.status).toBe(400);
+  });
+
+  it('sin la contraseña responde 400 (M-5)', async () => {
+    mockOfflineDb();
+    const res = await request(app)
+      .post('/v1/auth/2fa/setup')
+      .set('Authorization', `Bearer ${auxiliarToken()}`)
+      .set('X-Forwarded-For', nextIp())
+      .send({});
     expect(res.status).toBe(400);
   });
 
   it('200 y devuelve secreto y QR', async () => {
     mockOfflineDb();
     const update = vi.fn().mockResolvedValue(undefined);
-    mockWithTotpScope({ id: 'aux-1', email: 'aux@test.com', totp_enabled: false, update });
+    mockWithTotpScope({ id: 'aux-1', email: 'aux@test.com', totp_enabled: false, update, password_hash: 'h' });
+    vi.spyOn(authService, 'comparePassword').mockResolvedValue(true);
     vi.spyOn(totpService, 'generateSecret').mockReturnValue({ base32: 'SECRET123', otpauth_url: 'otpauth://...' });
     vi.spyOn(totpService, 'generateQRDataURL').mockResolvedValue('data:image/png;base64,xyz');
 
     const res = await request(app)
       .post('/v1/auth/2fa/setup')
-      .set('Authorization', `Bearer ${auxiliarToken()}`);
+      .set('Authorization', `Bearer ${auxiliarToken()}`)
+      .set('X-Forwarded-For', nextIp())
+      .send({ current_password: 'Clave-Correcta-1' });
 
     expect(res.status).toBe(200);
     expect(res.body.secret).toBe('SECRET123');
     expect(res.body.qrCode).toBe('data:image/png;base64,xyz');
-    expect(update).toHaveBeenCalledWith({ totp_secret: 'SECRET123' });
+    // El secreto se guarda cifrado, nunca tal cual (M-5)
+    const guardado = update.mock.calls[0][0].totp_secret;
+    expect(guardado).toMatch(/^enc:/);
+    expect(totpService.openSecret(guardado)).toBe('SECRET123');
   });
 });
 
@@ -140,7 +163,7 @@ describe('POST /v1/auth/2fa/enable', () => {
   it('401 si el código es incorrecto', async () => {
     mockOfflineDb();
     mockWithTotpScope({ id: 'aux-1', totp_enabled: false, totp_secret: 'SECRET123' });
-    vi.spyOn(totpService, 'verifyToken').mockReturnValue(false);
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: false });
 
     const res = await request(app)
       .post('/v1/auth/2fa/enable')
@@ -154,7 +177,7 @@ describe('POST /v1/auth/2fa/enable', () => {
     mockOfflineDb();
     const update = vi.fn().mockResolvedValue(undefined);
     mockWithTotpScope({ id: 'aux-1', totp_enabled: false, totp_secret: 'SECRET123', update });
-    vi.spyOn(totpService, 'verifyToken').mockReturnValue(true);
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: true, step: 1000 });
     vi.spyOn(models.AuditLog, 'create').mockResolvedValue({});
 
     const res = await request(app)
@@ -164,7 +187,7 @@ describe('POST /v1/auth/2fa/enable', () => {
       .send({ token: '123456' });
 
     expect(res.status).toBe(200);
-    expect(update).toHaveBeenCalledWith({ totp_enabled: true });
+    expect(update).toHaveBeenCalledWith({ totp_enabled: true, totp_last_step: 1000 });
     expect(models.AuditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'auth.2fa.enabled', result: 'success' })
     );
@@ -173,7 +196,7 @@ describe('POST /v1/auth/2fa/enable', () => {
   it('429 al superar el límite de intentos (rate-limit compartido con /validate y /disable)', async () => {
     mockOfflineDb();
     mockWithTotpScope({ id: 'aux-1', totp_enabled: false, totp_secret: 'SECRET123' });
-    vi.spyOn(totpService, 'verifyToken').mockReturnValue(false);
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: false });
     const ip = nextIp();
 
     let lastRes;
@@ -220,32 +243,60 @@ describe('POST /v1/auth/2fa/disable', () => {
 
   it('401 si el código es incorrecto', async () => {
     mockOfflineDb();
-    mockWithTotpScope({ id: 'aux-1', totp_enabled: true, totp_secret: 'SECRET123' });
-    vi.spyOn(totpService, 'verifyToken').mockReturnValue(false);
+    mockWithTotpScope({ id: 'aux-1', totp_enabled: true, totp_secret: 'SECRET123', password_hash: 'h' });
+    vi.spyOn(authService, 'comparePassword').mockResolvedValue(true);
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: false });
 
     const res = await request(app)
       .post('/v1/auth/2fa/disable')
       .set('Authorization', `Bearer ${auxiliarToken()}`)
       .set('X-Forwarded-For', nextIp())
-      .send({ token: '000000' });
+      .send({ token: '000000', current_password: 'Clave-Correcta-1' });
     expect(res.status).toBe(401);
   });
 
   it('200 y desactiva 2FA cuando el código es correcto', async () => {
     mockOfflineDb();
     const update = vi.fn().mockResolvedValue(undefined);
-    mockWithTotpScope({ id: 'aux-1', totp_enabled: true, totp_secret: 'SECRET123', update });
-    vi.spyOn(totpService, 'verifyToken').mockReturnValue(true);
+    mockWithTotpScope({ id: 'aux-1', totp_enabled: true, totp_secret: 'SECRET123', update, password_hash: 'h' });
+    vi.spyOn(authService, 'comparePassword').mockResolvedValue(true);
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: true, step: 1000 });
     vi.spyOn(models.AuditLog, 'create').mockResolvedValue({});
 
     const res = await request(app)
       .post('/v1/auth/2fa/disable')
       .set('Authorization', `Bearer ${auxiliarToken()}`)
       .set('X-Forwarded-For', nextIp())
-      .send({ token: '123456' });
+      .send({ token: '123456', current_password: 'Clave-Correcta-1' });
 
     expect(res.status).toBe(200);
-    expect(update).toHaveBeenCalledWith({ totp_enabled: false, totp_secret: null });
+    expect(update).toHaveBeenCalledWith({ totp_enabled: false, totp_secret: null, totp_last_step: null });
+  });
+
+  it('sin la contraseña no se puede desactivar (M-5)', async () => {
+    mockOfflineDb();
+    mockWithTotpScope({ id: 'aux-1', totp_enabled: true, totp_secret: 'SECRET123' });
+    const res = await request(app)
+      .post('/v1/auth/2fa/disable')
+      .set('Authorization', `Bearer ${auxiliarToken()}`)
+      .set('X-Forwarded-For', nextIp())
+      .send({ token: '123456' });
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('PASSWORD_REQUIRED');
+  });
+
+  it('con la contraseña equivocada responde 401 y no desactiva (M-5)', async () => {
+    mockOfflineDb();
+    const update = vi.fn();
+    mockWithTotpScope({ id: 'aux-1', totp_enabled: true, totp_secret: 'SECRET123', update, password_hash: 'h' });
+    vi.spyOn(authService, 'comparePassword').mockResolvedValue(false);
+    const res = await request(app)
+      .post('/v1/auth/2fa/disable')
+      .set('Authorization', `Bearer ${auxiliarToken()}`)
+      .set('X-Forwarded-For', nextIp())
+      .send({ token: '123456', current_password: 'otra' });
+    expect(res.status).toBe(401);
+    expect(update).not.toHaveBeenCalled();
   });
 });
 
@@ -289,8 +340,8 @@ describe('POST /v1/auth/2fa/validate', () => {
 
   it('401 si el código TOTP es incorrecto', async () => {
     const tempToken = jwt.sign({ sub: 'aux-1', type: '2fa_pending' }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '5m' });
-    mockWithTotpScope({ id: 'aux-1', active: true, totp_secret: 'SECRET123' });
-    vi.spyOn(totpService, 'verifyToken').mockReturnValue(false);
+    mockWithTotpScope({ id: 'aux-1', active: true, totp_secret: 'SECRET123', update: vi.fn().mockResolvedValue(undefined) });
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: false });
     vi.spyOn(models.AuditLog, 'create').mockResolvedValue({});
 
     const res = await request(app)
@@ -303,10 +354,10 @@ describe('POST /v1/auth/2fa/validate', () => {
   it('200 y emite access token cuando el código es correcto', async () => {
     const tempToken = jwt.sign({ sub: 'aux-1', type: '2fa_pending' }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '5m' });
     mockWithTotpScope({
-      id: 'aux-1', active: true, totp_secret: 'SECRET123',
+      id: 'aux-1', active: true, totp_secret: 'SECRET123', update: vi.fn().mockResolvedValue(undefined),
       jal_id: 'jal-1', role: 'auxiliar', name: 'Auxiliar Test', email: 'aux@test.com',
     });
-    vi.spyOn(totpService, 'verifyToken').mockReturnValue(true);
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: true, step: 1000 });
     vi.spyOn(models.AuditLog, 'create').mockResolvedValue({});
 
     const res = await request(app)
@@ -327,7 +378,41 @@ describe('POST /v1/auth/2fa/validate', () => {
     expect(cookies.some((c) => c.startsWith('csrf_token='))).toBe(true);
     // Regresión del bug de path corregido en esta sesión: antes decía '/auth/refresh'
     // (sin el prefijo /v1 real) y la cookie nunca llegaba a la ruta de refresh.
-    const refreshCookie = cookies.find((c) => c.startsWith('refresh_token='));
-    expect(refreshCookie).toMatch(/Path=\/v1\/auth\/refresh/i);
+    // Desde M-4 el path es /v1/auth (llega a refresh y a logout); la del path viejo se borra.
+    const refreshCookie = cookies.find((c) => c.startsWith('refresh_token=') && /Path=\/v1\/auth;/i.test(`${c};`));
+    expect(refreshCookie).toBeDefined();
+  });
+
+  it('un código ya usado no sirve otra vez y cuenta como fallo (M-5)', async () => {
+    const tempToken = jwt.sign({ sub: 'aux-1', type: '2fa_pending' }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '5m' });
+    const update = vi.fn().mockResolvedValue(undefined);
+    mockWithTotpScope({ id: 'aux-1', active: true, totp_secret: 'SECRET123', totp_last_step: 1000, failed_attempts: 0, update });
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: false, reused: true });
+    vi.spyOn(models.AuditLog, 'create').mockResolvedValue({});
+    const res = await request(app)
+      .post('/v1/auth/2fa/validate')
+      .set('X-Forwarded-For', nextIp())
+      .send({ tempToken, token: '123456' });
+    expect(res.status).toBe(401);
+    expect(update).toHaveBeenCalledWith({ failed_attempts: 1 });
+  });
+
+  it('al llegar al máximo de códigos fallidos bloquea la cuenta (M-5)', async () => {
+    const tempToken = jwt.sign({ sub: 'aux-1', type: '2fa_pending' }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '5m' });
+    const update = vi.fn().mockResolvedValue(undefined);
+    mockWithTotpScope({ id: 'aux-1', active: true, totp_secret: 'SECRET123', failed_attempts: authService.MAX_2FA_FAILED_ATTEMPTS - 1, update });
+    vi.spyOn(totpService, 'verifyFresh').mockReturnValue({ ok: false });
+    vi.spyOn(models.AuditLog, 'create').mockResolvedValue({});
+    await request(app).post('/v1/auth/2fa/validate').set('X-Forwarded-For', nextIp()).send({ tempToken, token: '123456' });
+    expect(update.mock.calls[0][0].locked_until).toBeInstanceOf(Date);
+  });
+
+  it('con la cuenta bloqueada responde 423 sin mirar el código (M-5)', async () => {
+    const tempToken = jwt.sign({ sub: 'aux-1', type: '2fa_pending' }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '5m' });
+    mockWithTotpScope({ id: 'aux-1', active: true, totp_secret: 'SECRET123', locked_until: new Date(Date.now() + 60000) });
+    const spy = vi.spyOn(totpService, 'verifyFresh');
+    const res = await request(app).post('/v1/auth/2fa/validate').set('X-Forwarded-For', nextIp()).send({ tempToken, token: '123456' });
+    expect(res.status).toBe(423);
+    expect(spy).not.toHaveBeenCalled();
   });
 });

@@ -121,6 +121,21 @@ async function backup(req, res, next) {
 }
 
 // Schema en src/validations/admin.js — validate middleware aplicado en routes/admin.js
+// Auditoría 2026-11-26 (B-3): el registro guarda las cédulas consultadas. El edil ve el
+// registro para supervisar, pero sin las cédulas completas ni la IP; el administrador sí
+// las ve (las necesita para responder a un reclamo de habeas data).
+const CAMPOS_PERSONALES = ['beneficiary_id', 'cedula', 'documento'];
+function enmascarar(valor) {
+  const t = String(valor ?? '');
+  return t.length <= 3 ? '***' : `${'*'.repeat(t.length - 3)}${t.slice(-3)}`;
+}
+function metadataPara(rol, metadata) {
+  if (rol === 'administrador' || !metadata || typeof metadata !== 'object') return metadata;
+  const copia = { ...metadata };
+  for (const k of CAMPOS_PERSONALES) if (copia[k] !== undefined && copia[k] !== null) copia[k] = enmascarar(copia[k]);
+  return copia;
+}
+
 async function auditLogs(req, res, next) {
   try {
     // req.query ya validado por validate(adminSchemas.auditQuery, 'query') en la ruta
@@ -180,8 +195,8 @@ async function auditLogs(req, res, next) {
         action: r.action,
         resource: r.resource,
         result: r.result,
-        ip: r.ip,
-        metadata: r.metadata,
+        ip: req.user.role === 'administrador' ? r.ip : null,
+        metadata: metadataPara(req.user.role, r.metadata),
         user: r.user ? { name: r.user.name, email: r.user.email, role: r.user.role } : null,
       })),
     });

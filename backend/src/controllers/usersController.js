@@ -3,6 +3,8 @@ const { getIp } = require('../utils/request');
 const fs = require('fs');
 const users = require('../services/usersService');
 const audit = require('../services/auditService');
+const authService = require('../services/authService');
+const { setAuthCookies } = require('../utils/authCookies');
 // Schemas en src/validations/users.js — validate middleware aplicado en routes/users.js
 
 // ── Handlers ──────────────────────────────────────────────
@@ -53,10 +55,15 @@ async function update(req, res, next) {
     }
 
     const updates = {};
-    const { name, email, role, active, cargo_titulo } = req.body;
+    const { name, role, active, cargo_titulo } = req.body;
+    const email = req.body.email !== undefined ? users.normalizeEmail(req.body.email) : undefined;
     if (name  !== undefined) updates.name  = name;
     if (cargo_titulo !== undefined) updates.cargo_titulo = cargo_titulo || null;
-    if (email !== undefined) updates.email = email;
+    if (email !== undefined && email !== String(user.email).toLowerCase()) {
+      const taken = await users.findUserByEmail(email);
+      if (taken && taken.id !== user.id) return res.status(409).json({ error: true, message: 'Ya existe un usuario con ese correo electrónico' });
+      updates.email = email;
+    }
     if (role  !== undefined) updates.role  = role;
 
     if (active === false && user.active === true) {
@@ -69,8 +76,17 @@ async function update(req, res, next) {
     // El rol y el correo viajan dentro del access token (8 h). Sin revocar, un usuario
     // degradado seguía con los permisos anteriores hasta que el token expiraba
     // (auditoría 2026-11-05, P1-1). Al revocar, su próxima petición pide iniciar sesión.
+    if (req.body.password !== undefined) {
+      updates.password_hash = await authService.hashPassword(req.body.password);
+      updates.must_change_password = true;
+      updates.temp_password_expires_at = users.tempPasswordExpiry();
+      updates.failed_attempts = 0;
+      updates.locked_until = null;
+      updates.tokens_invalid_before = new Date();
+    }
+
     const roleChanged  = role  !== undefined && role  !== user.role;
-    const emailChanged = email !== undefined && email !== user.email;
+    const emailChanged = updates.email !== undefined;
     if (roleChanged || emailChanged) {
       updates.tokens_invalid_before = new Date();
     }
@@ -90,7 +106,7 @@ async function update(req, res, next) {
       resource: `users/${user.id}`,
       result: 'success',
       ip: getIp(req),
-      metadata: { changes: Object.keys(updates) },
+      metadata: { changes: Object.keys(updates).filter((k) => k !== 'password_hash').concat(updates.password_hash ? ['password_temporal'] : []) },
     });
 
     res.json({ id: user.id, name: user.name, email: user.email, role: user.role, active: user.active, cargo_titulo: user.cargo_titulo });
@@ -134,6 +150,7 @@ async function me(req, res, next) {
       role: user.role,
       cargo_titulo: user.cargo_titulo,
       has_firma: !!(user.signature_data || (user.signature_path && fs.existsSync(user.signature_path))),
+      totp_enabled: !!user.totp_enabled,
       jal: jal ? { id: jal.id, name: jal.name } : null,
       created_at: user.created_at,
     });
@@ -145,20 +162,45 @@ async function updateMe(req, res, next) {
     const user = await users.findUserByPk(req.user.sub);
     if (!user) return res.status(404).json({ error: true, message: 'Usuario no encontrado' });
 
-    if (req.body.email && req.body.email !== user.email) {
-      const exists = await users.findUserByEmail(req.body.email);
-      if (exists) return res.status(409).json({ error: true, message: 'Ese correo ya está en uso' });
+    const { current_password: currentPassword, ...changes } = req.body;
+    if (changes.email !== undefined) changes.email = users.normalizeEmail(changes.email);
+    const emailChanged = !!changes.email && changes.email !== String(user.email).toLowerCase();
+    if (!emailChanged) delete changes.email;
+
+    // Auditoría 2026-11-26 (A-1): el correo decide también con qué cuenta de Google se
+    // entra. Sin pedir la contraseña, quien encontrara una sesión abierta ponía su propio
+    // Gmail y conservaba el acceso aunque el dueño cambiara la contraseña.
+    if (emailChanged) {
+      if (!currentPassword) {
+        return res.status(400).json({ error: true, code: 'PASSWORD_REQUIRED', message: 'Escribe tu contraseña actual para cambiar el correo.' });
+      }
+      const withPwd = await users.findUserWithPassword(user.id);
+      if (!withPwd || !(await authService.comparePassword(currentPassword, withPwd.password_hash))) {
+        return res.status(401).json({ error: true, message: 'Contraseña actual incorrecta' });
+      }
+      const exists = await users.findUserByEmail(changes.email);
+      if (exists && exists.id !== user.id) return res.status(409).json({ error: true, message: 'Ese correo ya está en uso' });
+      changes.tokens_invalid_before = new Date(); // cierra las sesiones de los demás equipos
     }
 
-    await users.updateUser(user, req.body);
+    if (Object.keys(changes).length) await users.updateUser(user, changes);
+
+    if (emailChanged) {
+      // Esta sesión sigue: se reemiten sus tokens, como al cambiar la contraseña
+      setAuthCookies(req, res, {
+        accessToken: authService.issueAccessToken({ sub: user.id, jal_id: user.jal_id, role: user.role, name: user.name }),
+        refreshToken: await authService.issueRefreshToken({ sub: user.id }),
+        rememberMe: true,
+      });
+    }
 
     await audit.log({
       userId: req.user.sub,
-      action: 'user.update_profile',
+      action: emailChanged ? 'user.change_email' : 'user.update_profile',
       resource: `users/${user.id}`,
       result: 'success',
       ip: getIp(req),
-      metadata: { changes: Object.keys(req.body) },
+      metadata: { changes: Object.keys(changes).filter((k) => k !== 'tokens_invalid_before') },
     });
 
     res.json({ id: user.id, name: user.name, email: user.email, cargo_titulo: user.cargo_titulo });

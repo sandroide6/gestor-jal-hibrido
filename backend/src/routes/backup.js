@@ -31,14 +31,22 @@ const STATE_TYPE    = 'drive_oauth_state';
 function signOAuthState(jalId, userId, origin) {
   const allowed = (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim());
   const safeOrigin = allowed.includes(origin) ? origin : null;
-  return jwt.sign({ type: STATE_TYPE, jal_id: jalId, sub: userId, origin: safeOrigin }, STATE_SECRET, {
+  return jwt.sign({ type: STATE_TYPE, jal_id: jalId, sub: userId, origin: safeOrigin, jti: crypto.randomUUID() }, STATE_SECRET, {
     algorithm: 'HS256', expiresIn: '10m',
   });
 }
 
+// De un solo uso de verdad (auditoría 2026-11-26, B-8): un state ya usado no vale otra
+// vez aunque no haya vencido. En memoria basta: el servicio corre en una sola instancia
+// y el state dura 10 minutos.
+const usedStates = new Map(); // jti → vence (ms)
 function verifyOAuthState(state) {
   const payload = jwt.verify(state, STATE_SECRET, { algorithms: ['HS256'] });
-  if (payload.type !== STATE_TYPE) throw new Error('state inválido');
+  if (payload.type !== STATE_TYPE || !payload.jti) throw new Error('state inválido');
+  const now = Date.now();
+  for (const [k, exp] of usedStates) if (exp < now) usedStates.delete(k);
+  if (usedStates.has(payload.jti)) throw new Error('state ya usado');
+  usedStates.set(payload.jti, (payload.exp || 0) * 1000 || now + 600000);
   return payload;
 }
 

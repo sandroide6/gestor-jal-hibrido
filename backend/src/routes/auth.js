@@ -93,7 +93,7 @@ router.post('/login',           loginLimiter, validate(authSchemas.login), authC
  *               credential:  { type: string, description: ID token que entrega el botón de Google }
  *               remember_me: { type: boolean }
  *     responses:
- *       200: { description: Sesión iniciada (cookies) o { requires2fa, tempToken } }
+ *       200: { description: "Sesión iniciada (cookies) o { requires2fa, tempToken }" }
  *       400: { description: Validación fallida }
  *       401: { description: Comprobante inválido, vencido o correo sin verificar }
  *       403: { description: El correo no tiene cuenta en el Gestor o la cuenta está desactivada }
@@ -158,7 +158,7 @@ router.patch('/change-password',authenticate, validate(authSchemas.changePasswor
 
 // 2FA
 router.post('/2fa/validate', totpLimiter, validate(twoFASchemas.validate2fa), twoFAController.validate);
-router.post('/2fa/setup',    authenticate, twoFAController.setup);
+router.post('/2fa/setup',    authenticate, totpLimiter, validate(twoFASchemas.setup), twoFAController.setup);
 // totpLimiter también aquí: sin él, un atacante con un access token robado podía
 // probar hasta 100 códigos TOTP/min (límite global) contra /enable o /disable, sin
 // bloqueo de cuenta por intentos fallidos (a diferencia del login).

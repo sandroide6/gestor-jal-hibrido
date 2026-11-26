@@ -125,3 +125,23 @@ export async function getCachedUserData(key) {
   const db = await getDB();
   return db.get('user_cache', key);
 }
+
+// ── Limpieza al cerrar sesión (auditoría 2026-11-26, M-6) ─────
+// En los equipos compartidos de la JAL, lo que queda en el navegador lo puede leer quien
+// entre después: firmas, perfil, plantillas y el historial local con nombres y cédulas.
+// Lo que sigue pendiente de sincronizar NO se borra (se perdería un trámite); solo eso.
+export async function clearPrivateCache() {
+  const db = await getDB();
+  const pending = await db.getAll('sync_queue');
+  const keep = new Set(pending.map((item) => item.payload?.localId).filter(Boolean));
+  await db.clear('user_cache');
+  await db.clear('templates');
+  const tx = db.transaction('documents', 'readwrite');
+  let cursor = await tx.store.openCursor();
+  while (cursor) {
+    if (!keep.has(cursor.value.id)) await cursor.delete();
+    cursor = await cursor.continue();
+  }
+  await tx.done;
+  return { pendientes: keep.size };
+}

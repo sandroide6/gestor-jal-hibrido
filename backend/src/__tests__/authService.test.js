@@ -8,6 +8,7 @@ const jwt     = require('jsonwebtoken');
 const models  = require('../models');
 const authService = require('../services/authService');
 const E = require('../config/errorCodes');
+const { mockRefreshTokens } = require('./helpers/refreshTokens');
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -37,6 +38,7 @@ beforeEach(() => {
   vi.spyOn(models.User,     'findByPk');
   vi.spyOn(models.AuditLog, 'create').mockResolvedValue(undefined);
   vi.spyOn(bcrypt,          'compare');
+  mockRefreshTokens();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -73,9 +75,10 @@ describe('login() — PT-20', () => {
     expect(bcrypt.compare).toHaveBeenCalledOnce();
   });
 
-  it('lanza 423 cuando la cuenta está bloqueada', async () => {
+  it('lanza 423 cuando la cuenta está bloqueada y la contraseña es correcta', async () => {
     const lockedUntil = new Date(Date.now() + 10 * 60 * 1000); // 10 min en el futuro
     mockScopedModel.findOne.mockResolvedValue(makeUser({ locked_until: lockedUntil }));
+    bcrypt.compare.mockResolvedValue(true);
 
     await expect(authService.login(BASE)).rejects.toMatchObject({
       status: 423,
@@ -84,22 +87,47 @@ describe('login() — PT-20', () => {
     });
   });
 
+  // Auditoría 2026-11-26 (B-2): con la contraseña equivocada no se revela el bloqueo
+  it('con la cuenta bloqueada y la contraseña equivocada responde el 401 de siempre', async () => {
+    const lockedUntil = new Date(Date.now() + 10 * 60 * 1000);
+    const user = makeUser({ locked_until: lockedUntil });
+    mockScopedModel.findOne.mockResolvedValue(user);
+    bcrypt.compare.mockResolvedValue(false);
+    await expect(authService.login(BASE)).rejects.toMatchObject({ status: 401, code: E.AUTH_INVALID_CREDENTIALS });
+    expect(user.update).not.toHaveBeenCalled();
+  });
+
   it('no lanza 423 si locked_until ya pasó (bloqueo expirado)', async () => {
     const pastDate = new Date(Date.now() - 1000);
-    const user = makeUser({ locked_until: pastDate, active: false }); // inactive para cortar antes de bcrypt
+    const user = makeUser({ locked_until: pastDate, active: false }); // inactiva: corta en el chequeo de activa
     mockScopedModel.findOne.mockResolvedValue(user);
+    bcrypt.compare.mockResolvedValue(true);
 
     // Debe pasar el check de bloqueo y fallar en active
     await expect(authService.login(BASE)).rejects.toMatchObject({ status: 403 });
   });
 
-  it('lanza 403 cuando la cuenta está desactivada', async () => {
+  it('lanza 403 cuando la cuenta está desactivada (con la contraseña correcta)', async () => {
     mockScopedModel.findOne.mockResolvedValue(makeUser({ active: false }));
+    bcrypt.compare.mockResolvedValue(true);
 
     await expect(authService.login(BASE)).rejects.toMatchObject({
       status: 403,
       code: E.FORBIDDEN,
     });
+  });
+
+  it('cuenta desactivada con la contraseña equivocada: 401, no revela que existe', async () => {
+    mockScopedModel.findOne.mockResolvedValue(makeUser({ active: false }));
+    bcrypt.compare.mockResolvedValue(false);
+    await expect(authService.login(BASE)).rejects.toMatchObject({ status: 401 });
+  });
+
+  // Auditoría 2026-11-26 (M-1)
+  it('rechaza la contraseña temporal vencida', async () => {
+    mockScopedModel.findOne.mockResolvedValue(makeUser({ must_change_password: true, temp_password_expires_at: new Date(Date.now() - 1000) }));
+    bcrypt.compare.mockResolvedValue(true);
+    await expect(authService.login(BASE)).rejects.toMatchObject({ status: 401, code: E.AUTH_TEMP_PASSWORD_EXPIRED });
   });
 
   it('incrementa failed_attempts en contraseña incorrecta', async () => {
@@ -215,7 +243,7 @@ describe('refresh() — PT-20', () => {
   });
 
   it('lanza 401 si el usuario no existe', async () => {
-    const token = makeRefreshToken('ghost-user');
+    const token = await makeRefreshToken('ghost-user');
     models.User.findByPk.mockResolvedValue(null);
 
     await expect(authService.refresh({ refreshToken: token, ip: '127.0.0.1' }))
@@ -223,7 +251,7 @@ describe('refresh() — PT-20', () => {
   });
 
   it('lanza 401 si el usuario está desactivado', async () => {
-    const token = makeRefreshToken();
+    const token = await makeRefreshToken();
     models.User.findByPk.mockResolvedValue({ id: 'user-1', active: false });
 
     await expect(authService.refresh({ refreshToken: token, ip: '127.0.0.1' }))
@@ -231,7 +259,7 @@ describe('refresh() — PT-20', () => {
   });
 
   it('rota el refresh token y emite nuevo access token', async () => {
-    const token = makeRefreshToken();
+    const token = await makeRefreshToken();
     // Avanzar 1 s para que el nuevo refresh token tenga diferente iat
     vi.useFakeTimers();
     vi.advanceTimersByTime(1000);
@@ -260,7 +288,7 @@ describe('refresh() — PT-20', () => {
   // indefinidamente aunque el usuario cambiara su contraseña o cerrara todas las
   // sesiones (authenticate.js sí hacía esta comprobación para access tokens, refresh() no).
   it('lanza 401 si el refresh token fue emitido antes de tokens_invalid_before (sesión revocada)', async () => {
-    const token = makeRefreshToken();
+    const token = await makeRefreshToken();
 
     models.User.findByPk.mockResolvedValue({
       id: 'user-1', jal_id: 'jal-1', role: 'auxiliar', name: 'Ana', active: true,
@@ -273,7 +301,7 @@ describe('refresh() — PT-20', () => {
   });
 
   it('permite el refresh si el token fue emitido después de tokens_invalid_before', async () => {
-    const token = makeRefreshToken();
+    const token = await makeRefreshToken();
 
     models.User.findByPk.mockResolvedValue({
       id: 'user-1', jal_id: 'jal-1', role: 'auxiliar', name: 'Ana', active: true,
@@ -322,8 +350,8 @@ describe('JWT helpers — PT-20', () => {
     expect(decoded.type).toBeUndefined();
   });
 
-  it('issueRefreshToken produce un token con type: refresh', () => {
-    const token = authService.issueRefreshToken({ sub: 'u-2' });
+  it('issueRefreshToken produce un token con type: refresh', async () => {
+    const token = await authService.issueRefreshToken({ sub: 'u-2' });
     const decoded = authService.verifyToken(token);
 
     expect(decoded.sub).toBe('u-2');

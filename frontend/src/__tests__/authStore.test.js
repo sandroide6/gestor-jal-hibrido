@@ -6,13 +6,14 @@
 // guarda. Solo se persiste `user` (datos no sensibles) para la UI offline.
 vi.mock('../db/index', () => ({
   getDB: vi.fn(),
+  clearPrivateCache: vi.fn(),
 }));
 
 vi.mock('../services/api', () => ({
   api: { post: vi.fn() },
 }));
 
-import { getDB } from '../db/index';
+import { getDB, clearPrivateCache } from '../db/index';
 import { api } from '../services/api';
 import { useAuthStore, loadPersistedAuth } from '../stores/authStore';
 
@@ -120,6 +121,8 @@ describe('authStore — logout', () => {
 
     expect(api.post).toHaveBeenCalledWith('/auth/logout', {});
     expect(dbMock.delete).toHaveBeenCalledWith('config', 'jal-auth');
+    // Auditoría 2026-11-26 (M-6): firmas, plantillas e historial local no quedan en el equipo
+    expect(clearPrivateCache).toHaveBeenCalled();
     const state = useAuthStore.getState();
     expect(state.user).toBeNull();
     expect(state.isAuthenticated).toBe(false);

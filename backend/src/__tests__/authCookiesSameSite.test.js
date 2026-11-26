@@ -7,7 +7,7 @@ const { setAuthCookies } = require('../utils/authCookies');
 
 function fakeRes() {
   const cookies = {};
-  return { cookies, cookie: (name, _v, opts) => { cookies[name] = opts; } };
+  return { cookies, cookie: (name, _v, opts) => { cookies[name] = opts; }, clearCookie: () => {} };
 }
 const httpsReq = { secure: true, headers: {} };
 

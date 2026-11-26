@@ -30,8 +30,8 @@ export default function ChangePasswordModal({ onClose, forced = false, onChanged
       setError('La nueva contraseña y su confirmación no coinciden');
       return;
     }
-    if (form.newPassword.length < 8) {
-      setError('La nueva contraseña debe tener al menos 8 caracteres');
+    if (form.newPassword.length < 10) {
+      setError('La nueva contraseña debe tener al menos 10 caracteres');
       return;
     }
     setSaving(true);
@@ -73,11 +73,11 @@ export default function ChangePasswordModal({ onClose, forced = false, onChanged
         </div>
         <div>
           <label className="label" htmlFor="pwd-nueva">Nueva contraseña</label>
-          <p className="hint" id="pwd-nueva-hint">Mínimo 8 caracteres.</p>
+          <p className="hint" id="pwd-nueva-hint">Mínimo 10 caracteres.</p>
           <input id="pwd-nueva" type="password" autoComplete="new-password" className="input"
             aria-describedby="pwd-nueva-hint"
             value={form.newPassword} onChange={e => setField('newPassword', e.target.value)}
-            required minLength={8} disabled={saving || !!success} />
+            required minLength={10} disabled={saving || !!success} />
         </div>
         <div>
           <label className="label" htmlFor="pwd-confirmar">Escríbela otra vez</label>

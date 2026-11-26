@@ -34,6 +34,8 @@ const app = express();
 // y todos compartirían el contador de rate limit. Ajustable sin redeploy de código.
 app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 1);
 app.use(requestId);
+// Solo lo que llega por el proxy de Cloudflare Pages (auditoría 2026-11-26, A-2)
+app.use(require('./middleware/requireProxy'));
 app.use(metricsMiddleware);
 
 const isDev = process.env.NODE_ENV !== 'production';
@@ -137,15 +139,20 @@ app.use(rateLimit({
   message: { error: true, message: 'Demasiadas solicitudes, intente de nuevo en un minuto.' },
 }));
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
+// 1 MB basta para un lote de sincronización de 100 documentos; los archivos (firma,
+// plantillas) llegan por multipart, no por aquí (auditoría 2026-11-26, M-8).
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(sanitize);
 
 if (process.env.NODE_ENV !== 'test') {
   morgan.token('req-id', (req) => req.id);
+  // Sin la consulta (?cedula=…, ?beneficiary=…): son datos personales y no deben quedar
+  // en los registros de Render (auditoría 2026-11-26, M-2).
+  morgan.token('path', (req) => (req.originalUrl || req.url || '').split('?')[0]);
   const morganFmt = process.env.NODE_ENV === 'production'
-    ? ':req-id :remote-addr :method :url :status :res[content-length] - :response-time ms'
-    : ':req-id :method :url :status :response-time ms';
+    ? ':req-id :remote-addr :method :path :status :res[content-length] - :response-time ms'
+    : ':req-id :method :path :status :response-time ms';
   app.use(morgan(morganFmt));
 }
 
@@ -157,8 +164,11 @@ fs.mkdirSync(storagePath, { recursive: true });
 // métricas solo se sirven fuera de producción.
 app.get('/metrics', async (req, res) => {
   const token = process.env.METRICS_TOKEN;
+  // Comparación de tiempo constante (auditoría 2026-11-26, B-10)
+  const given = Buffer.from(String(req.headers.authorization || ''));
+  const wanted = Buffer.from(`Bearer ${token || ''}`);
   const allowed = token
-    ? req.headers.authorization === `Bearer ${token}`
+    ? given.length === wanted.length && require('crypto').timingSafeEqual(given, wanted)
     : process.env.NODE_ENV !== 'production';
   if (!allowed) return res.status(404).json({ error: true, message: 'Ruta no encontrada' });
   res.set('Content-Type', register.contentType);

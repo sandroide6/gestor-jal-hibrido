@@ -17,10 +17,13 @@ const DB_UNAVAILABLE_ERRORS = new Set([
   'SequelizeAccessDeniedError',
 ]);
 
+// Ruta sin la consulta: ?cedula= y ?beneficiary= llevan datos personales (auditoría 2026-11-26, M-2)
+const pathOnly = (req) => String(req.originalUrl || '').split('?')[0];
+
 function errorHandler(err, req, res, next) {
   if (DB_UNAVAILABLE_ERRORS.has(err.name)) {
-    logger.error('Base de datos no disponible', { requestId: req.id, name: err.name, error: err.message, method: req.method, url: req.originalUrl });
-    sendAlert('db_unavailable', { summary: 'la base de datos no responde (503)', path: req.originalUrl, requestId: req.id }).catch(() => {});
+    logger.error('Base de datos no disponible', { requestId: req.id, name: err.name, error: err.message, method: req.method, url: pathOnly(req) });
+    sendAlert('db_unavailable', { summary: 'la base de datos no responde (503)', path: pathOnly(req), requestId: req.id }).catch(() => {});
     res.set('Retry-After', '30');
     return res.status(503).json({
       error: true,
@@ -42,11 +45,11 @@ function errorHandler(err, req, res, next) {
   const requestId = req.id;
 
   if (status >= 500) {
-    sendAlert(`5xx:${err.name || 'Error'}`, { summary: `error interno ${status} (${err.name || 'Error'})`, path: req.originalUrl, requestId }).catch(() => {});
-    errorTracking.captureError(err, { requestId, method: req.method, path: req.originalUrl, status });
-    logger.error('Unhandled error', { requestId, status, message: err.message, method: req.method, url: req.originalUrl, stack: err.stack });
+    sendAlert(`5xx:${err.name || 'Error'}`, { summary: `error interno ${status} (${err.name || 'Error'})`, path: pathOnly(req), requestId }).catch(() => {});
+    errorTracking.captureError(err, { requestId, method: req.method, path: pathOnly(req), status });
+    logger.error('Unhandled error', { requestId, status, message: err.message, method: req.method, url: pathOnly(req), stack: err.stack });
   } else {
-    logger.warn('Client error', { requestId, status, message, method: req.method, url: req.originalUrl });
+    logger.warn('Client error', { requestId, status, message, method: req.method, url: pathOnly(req) });
   }
 
   res.status(status).json({
