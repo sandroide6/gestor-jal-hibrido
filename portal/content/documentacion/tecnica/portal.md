@@ -40,6 +40,20 @@ preguntas:
 
 `estado` es uno de `verificado`, `implementado`, `configuracion` o `pendiente`. `preguntas` alimenta el buscador. Para una captura se usa `![texto](captura:nombre "pie")` y para enlazar al aplicativo `[texto](app:)`.
 
+## Tráiler de la portada
+
+El inicio del portal muestra el tráiler del aplicativo (45 s) con el reproductor del navegador: no arranca solo, no descarga el video hasta que alguien pulsa reproducir (`preload="none"`) y mientras tanto solo muestra una imagen de portada. Los archivos están en `portal/static/video/`: `trailer-gestor-jal.mp4` (copia para web, 1280 × 720 a 30 fps, unos 2,3 MB) y `trailer-gestor-jal.webp` (la portada).
+
+Para cambiarlo por una versión nueva, reemplaza esos dos archivos con el mismo nombre. La copia para web se saca del video original así:
+
+```sh
+ffmpeg -i original.mp4 -vf "scale=1280:720:flags=lanczos,fps=30" -c:v libx264 -preset slow -crf 26 \
+  -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 96k -ac 1 trailer-gestor-jal.mp4
+ffmpeg -ss 8 -i original.mp4 -frames:v 1 -vf scale=1280:720 -c:v libwebp -quality 78 trailer-gestor-jal.webp
+```
+
+Una prueba falla si el video pasa de 5 MB, para que nunca se suba el original pesado al repositorio.
+
 ## Compilar y revisar
 
 ```sh

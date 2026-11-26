@@ -5,6 +5,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Sin publicar] — Tráiler en el portal
+
+### Agregado
+- Sección «Míralo funcionando» en el inicio del portal con el tráiler de 45 s: reproductor nativo sin autoplay, `preload="none"` y portada WebP de 37 KB; el video (copia web de 2,3 MB) se sirve desde el mismo sitio, sin servicios externos ni cambios en la CSP
+
 ## [Sin publicar] — Ingreso con Google
 
 ### Agregado

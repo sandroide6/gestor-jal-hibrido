@@ -347,6 +347,21 @@ function paginaInicio(funcs, paginas) {
   </div>
 </section>
 
+<section class="contenedor seccion trailer" aria-labelledby="trailer-t">
+  <div class="trailer-intro aparece">
+    <p class="rotulo">Tráiler · 45 segundos</p>
+    <h2 id="trailer-t" class="titulo-seccion">Míralo funcionando</h2>
+    <p class="entradilla">Un recorrido corto por el aplicativo: entrar, elegir el documento, escribir la cédula, revisar y obtener el radicado. Después, quien revisa lo marca desde su cuenta y los reportes muestran lo que se ha hecho.</p>
+    <p class="nota-trailer">Las personas, cédulas y documentos del video son de prueba.</p>
+  </div>
+  <div class="trailer-video aparece">
+    <video controls playsinline preload="none" width="1280" height="720" poster="/video/trailer-gestor-jal.webp" aria-label="Tráiler del Gestor JAL, 45 segundos, con voz en off">
+      <source src="/video/trailer-gestor-jal.mp4" type="video/mp4">
+      <p>Tu navegador no puede reproducir el video. <a href="/video/trailer-gestor-jal.mp4">Descárgalo aquí (MP4, 2,3 MB)</a>.</p>
+    </video>
+  </div>
+</section>
+
 <section class="banda banda-busqueda" aria-labelledby="ayuda-t">
   <div class="contenedor estrecho">
     <h2 id="ayuda-t">¿Qué necesitas hacer?</h2>
@@ -570,7 +585,7 @@ function revisarEnlaces(archivos) {
   const ids = {};
   for (const [url, html] of Object.entries(archivos)) ids[url] = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
   for (const [url, html] of Object.entries(archivos)) {
-    for (const [, href] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    for (const [, href] of html.matchAll(/(?:href|src|poster)="([^"]+)"/g)) {
       if (/^(https?:|mailto:|data:)/.test(href) || href.startsWith('?')) continue;
       const [ruta, ancla] = href.split('#');
       const destino = ruta === '' ? url : ruta.split('?')[0];
@@ -607,7 +622,7 @@ function revisarSensibles(archivos) {
 // ---------- principal ----------
 // Prefijo para publicar en una subcarpeta (dentro de la app: PORTAL_BASE=/portal).
 const BASE = (process.env.PORTAL_BASE || '').replace(/\/+$/, '');
-const conBase = (html) => (BASE ? html.replace(/(\s(?:href|src|action)=")\/(?!\/)/g, `$1${BASE}/`) : html);
+const conBase = (html) => (BASE ? html.replace(/(\s(?:href|src|action|poster)=")\/(?!\/)/g, `$1${BASE}/`) : html);
 
 function escribir(url, html) {
   html = conBase(html);
