@@ -25,6 +25,10 @@ El estado actual, la auditoría integral del 17-11-2026, la preparación para pr
 
 Usuarios, roles y permisos, plantillas y sus variables, datos de contacto parametrizables, el script `configurar-jal.js` y cómo replicar en otra JAL: [`14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md`](../14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md). Cómo se arma el número de radicado y cómo configurarlo en otra comuna: [`RADICADOS.md`](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md). Dudas y pendientes, en un solo lugar: [`PENDIENTES_Y_DUDAS.md`](../14_CONFIGURACION_INSTITUCIONAL/PENDIENTES_Y_DUDAS.md).
 
+## Distribución e implementación institucional (26-11-2026)
+
+Plan maestro para llevar el Gestor JAL a otras JAL de Medellín y de Colombia: diagnóstico, modelo de distribución por nodos, infraestructura gratuita y su capacidad, protocolo de incorporación, manuales, formatos, licenciamiento, transferencia y decisiones pendientes: [`15_DISTRIBUCION/`](../15_DISTRIBUCION/README.md). Empiece por el [plan maestro](../15_DISTRIBUCION/01_PLAN_MAESTRO_DE_DISTRIBUCION.md).
+
 ## Por dónde empezar
 
 | Si usted es… | Lea primero |
