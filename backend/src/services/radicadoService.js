@@ -1,6 +1,7 @@
 'use strict';
 const { Document, Jal } = require('../models');
 const { TIPO_TRAMITE_ABBR } = require('../config/constants');
+const { anioLocal } = require('../utils/zonaHoraria');
 
 const DEFAULT_CODIGO_DEPENDENCIA = 'JAL';
 
@@ -18,7 +19,9 @@ function sanitizeCodigo(codigo) {
  * el consecutivo reclamado y no queden huecos en la numeración.
  */
 async function assignNumeroRadicado({ jalId, tipoTramite, transaction }) {
-  const year = new Date().getFullYear();
+  // Año de Colombia (o de JAL_ZONA_HORARIA), no del servidor: el consecutivo se reinicia
+  // el 1 de enero en hora local.
+  const year = anioLocal();
 
   const jal = await Jal.findByPk(jalId, { transaction });
   const codigoDependencia = sanitizeCodigo(jal?.config?.codigo_dependencia);
@@ -42,4 +45,4 @@ async function assignNumeroRadicado({ jalId, tipoTramite, transaction }) {
   return `${year}-${codigoDependencia}-${abbr}-${String(consecutivo).padStart(6, '0')}`;
 }
 
-module.exports = { assignNumeroRadicado };
+module.exports = { assignNumeroRadicado, sanitizeCodigo, DEFAULT_CODIGO_DEPENDENCIA };

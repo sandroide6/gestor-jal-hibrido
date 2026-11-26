@@ -1,5 +1,6 @@
 'use strict';
 const { getIp } = require('../utils/request');
+const { Op } = require('sequelize');
 const { Jal } = require('../models');
 const audit = require('../services/auditService');
 const { INSTITUCION_KEYS, institucionDe } = require('../utils/institucion');
@@ -33,6 +34,17 @@ async function getConfig(req, res, next) {
   } catch (err) { next(err); }
 }
 
+async function codigoEnUso(codigo, jalId) {
+  const otra = await Jal.findOne({
+    where: {
+      id: { [Op.ne]: jalId },
+      [Op.and]: Jal.sequelize.where(Jal.sequelize.fn('UPPER', Jal.sequelize.literal("config->>'codigo_dependencia'")), codigo),
+    },
+    attributes: ['id'],
+  });
+  return !!otra;
+}
+
 async function updateConfig(req, res, next) {
   try {
     // req.body ya validado por validate(jalConfigSchemas.update) en la ruta
@@ -47,7 +59,15 @@ async function updateConfig(req, res, next) {
     if (value.features) updates.features = { ...(jal.features || {}), ...value.features };
     if ('codigo_dependencia' in value || value.institucion) {
       updates.config = { ...(jal.config || {}) };
-      if ('codigo_dependencia' in value) updates.config.codigo_dependencia = value.codigo_dependencia || null;
+      if ('codigo_dependencia' in value) {
+        // Se guarda como sale en el radicado (mayúsculas). Dos JAL en la misma base no
+        // pueden compartir código: sus radicados serían indistinguibles.
+        const codigo = value.codigo_dependencia ? String(value.codigo_dependencia).toUpperCase() : null;
+        if (codigo && await codigoEnUso(codigo, jal.id)) {
+          return res.status(409).json({ error: true, message: `El código ${codigo} ya lo usa otra JAL. Use uno propio, por ejemplo JALC más el número de la comuna.` });
+        }
+        updates.config.codigo_dependencia = codigo;
+      }
       if (value.institucion) {
         updates.config.institucion = { ...(jal.config?.institucion || {}) };
         for (const k of INSTITUCION_KEYS) {

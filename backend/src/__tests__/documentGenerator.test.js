@@ -218,7 +218,7 @@ describe('generateDocxFromTemplate con firma', () => {
     );
     const out = await generateDocxFromTemplate({
       templateData: tpl.toString('base64'),
-      data: { fecha: '26 de octubre de 2026', destinatario: 'A', asunto: 'B', contenido: 'C', nombre_encargado: 'Edil', cargo: 'Edil(a)' },
+      data: { fecha: '26 de octubre de 2026', destinatario: 'A', asunto: 'B', contenido: 'C', numero_radicado: '2026-JALC12-SAL-000001', nombre_encargado: 'Edil', cargo: 'Edil(a)' },
       signatureBuffer: png,
     });
     const zip = new PizZip(out);

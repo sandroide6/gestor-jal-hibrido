@@ -66,7 +66,7 @@ const limpio = (v) => (v === undefined ? undefined : (v === null ? null : String
  *            usuarios: [{ id, jal_id, name, email, role, active, cargo_titulo }] }
  * usuariosOtrasJal: correos (en minúscula) que ya existen en otra JAL.
  */
-function planificar(config, estado, { plantillasDisponibles = [], usuariosOtrasJal = [] } = {}) {
+function planificar(config, estado, { plantillasDisponibles = [], usuariosOtrasJal = [], codigosOtrasJal = [] } = {}) {
   const plan = { jal: null, tipos: [], usuarios: [], advertencias: [], errores: [] };
 
   // ── JAL ──
@@ -92,7 +92,16 @@ function planificar(config, estado, { plantillasDisponibles = [], usuariosOtrasJ
       cfg.institucion = inst;
     }
     if (cfgCambio) cambios.config = cfg;
+    if (cfg.codigo_dependencia) cfg.codigo_dependencia = String(cfg.codigo_dependencia).toUpperCase();
+    if (cfg.codigo_dependencia && codigosOtrasJal.map((c) => String(c).toUpperCase()).includes(cfg.codigo_dependencia)) {
+      plan.errores.push(`El código de dependencia ${cfg.codigo_dependencia} ya lo usa otra JAL de esta base: los radicados se confundirían.`);
+    }
     if (Object.keys(cambios).length) plan.jal = cambios;
+  }
+
+  const codigoFinal = (plan.jal?.config?.codigo_dependencia ?? estado.jal.config?.codigo_dependencia) || null;
+  if (!codigoFinal) {
+    plan.advertencias.push('La JAL no tiene código de dependencia propio: los radicados saldrán con «JAL» (AÑO-JAL-SAL-000001). Para replicar en otra comuna, use uno propio, por ejemplo JALC12.');
   }
 
   // ── Tipos de documento ──

@@ -1,5 +1,6 @@
 'use strict';
 const { Document } = require('../models');
+const { anioLocal } = require('../utils/zonaHoraria');
 
 /**
  * Asigna el `document_number` legacy (formato NNNN-AÑO, correlativo por jal_id+año).
@@ -11,7 +12,7 @@ const { Document } = require('../models');
  * Debe llamarse dentro de la misma transacción que crea el Document.
  */
 async function assignDocumentNumber({ jalId, transaction }) {
-  const year = new Date().getFullYear();
+  const year = anioLocal();
 
   // Advisory lock scoped to this JAL + year — prevents duplicate numbers under concurrency
   await Document.sequelize.query(

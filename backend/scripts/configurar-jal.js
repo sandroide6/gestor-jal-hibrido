@@ -189,9 +189,11 @@ async function main() {
     });
     const plantillasDisponibles = fs.existsSync(TEMPLATES_ROOT)
       ? fs.readdirSync(TEMPLATES_ROOT).filter((f) => f.endsWith('.docx')) : [];
+    const otrasJal = await models.Jal.findAll({ where: { id: { [Op.ne]: config.jal_id } }, attributes: ['config'] });
     const plan = cj.planificar(config, estado, {
       plantillasDisponibles,
       usuariosOtrasJal: otros.map((u) => u.email.toLowerCase()),
+      codigosOtrasJal: otrasJal.map((j) => j.config?.codigo_dependencia).filter(Boolean),
     });
 
     // La revisión de plantillas se hace sobre el estado como quedaría tras aplicar

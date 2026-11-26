@@ -56,6 +56,17 @@ describe('assignNumeroRadicado()', () => {
     expect(result).toBe('2031-ABC-SAL-000001');
   });
 
+  it('usa el año de Colombia: el 31 de diciembre a las 11 p. m. no salta al año siguiente', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2027-01-01T04:00:00Z')); // 31-12-2026, 11:00 p. m. en Bogotá
+    models.Jal.findByPk.mockResolvedValue({ id: 'jal-1', config: { codigo_dependencia: 'JALC12' } });
+    mockCounterRow(7);
+
+    const result = await assignNumeroRadicado({ jalId: 'jal-1', tipoTramite: 'salida', transaction: FAKE_TRANSACTION });
+
+    expect(result).toBe('2026-JALC12-SAL-000007');
+  });
+
   it('rellena el consecutivo con ceros a la izquierda hasta 6 dígitos', async () => {
     models.Jal.findByPk.mockResolvedValue({ id: 'jal-1', config: { codigo_dependencia: 'ABC' } });
     mockCounterRow(1);

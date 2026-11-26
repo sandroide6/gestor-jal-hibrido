@@ -160,6 +160,7 @@ describe('PATCH /v1/admin/jal-config — solo administrador', () => {
     const jal = makeJalInstance({ config: { otraClave: 'valor-previo' } });
     vi.spyOn(models.Jal, 'findByPk').mockResolvedValue(jal);
     vi.spyOn(audit, 'log').mockResolvedValue(undefined);
+    vi.spyOn(models.Jal, 'findOne').mockResolvedValue(null); // ninguna otra JAL usa el código
 
     const res = await request(app)
       .patch('/v1/admin/jal-config')
@@ -171,6 +172,22 @@ describe('PATCH /v1/admin/jal-config — solo administrador', () => {
       expect.objectContaining({ config: { otraClave: 'valor-previo', codigo_dependencia: 'DEP999' } })
     );
     expect(res.body.codigo_dependencia).toBe('DEP999');
+  });
+
+  it('409 si otra JAL ya usa ese código de dependencia', async () => {
+    mockOfflineDb();
+    const jal = makeJalInstance({ config: {} });
+    vi.spyOn(models.Jal, 'findByPk').mockResolvedValue(jal);
+    vi.spyOn(models.Jal, 'findOne').mockResolvedValue({ id: 'otra-jal' });
+
+    const res = await request(app)
+      .patch('/v1/admin/jal-config')
+      .set('Authorization', `Bearer ${adminToken()}`)
+      .send({ codigo_dependencia: 'jalc12' });
+
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/JALC12 ya lo usa otra JAL/);
+    expect(jal.update).not.toHaveBeenCalled();
   });
 
   it('200 y permite limpiar codigo_dependencia enviando cadena vacía', async () => {
