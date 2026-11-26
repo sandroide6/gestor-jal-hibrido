@@ -26,4 +26,14 @@ function fechaEnLetras(fecha = new Date()) {
   return fecha.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: zonaHoraria() });
 }
 
-module.exports = { ZONA_POR_DEFECTO, zonaHoraria, anioLocal, fechaEnLetras };
+// «26/11/2026» y «10:32 a. m.» en la zona de la JAL: constancia de fecha y hora del
+// radicado (Acuerdo AGN 001 de 2024, art. 4.2.3 y 4.2.7)
+function fechaHoraLocal(fecha = new Date()) {
+  const timeZone = zonaHoraria();
+  return {
+    fecha: fecha.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone }),
+    hora: fecha.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone }),
+  };
+}
+
+module.exports = { ZONA_POR_DEFECTO, zonaHoraria, anioLocal, fechaEnLetras, fechaHoraLocal };

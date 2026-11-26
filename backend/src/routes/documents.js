@@ -189,7 +189,16 @@ router.patch(
   documentController.markReviewed
 );
 
-// Eliminar documento (solo administrador)
+// Anular documento (solo administrador). El radicado queda en el libro como anulado.
+router.post(
+  '/:id/anular',
+  authorize('administrador'),
+  validate(uuidParam, 'params'),
+  validate(documentsSchemas.annul),
+  documentController.annul
+);
+
+// Antes borraba; ahora responde 410 e indica que se use «Anular».
 router.delete(
   '/:id',
   authorize('administrador'),

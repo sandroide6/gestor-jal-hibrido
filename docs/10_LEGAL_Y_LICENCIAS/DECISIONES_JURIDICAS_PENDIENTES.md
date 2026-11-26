@@ -15,3 +15,15 @@ Cada decisión bloquea algo concreto. Las opciones son orientativas; la decisió
 | DJ-09 | Valor de la firma escaneada en los documentos emitidos | Mantener; firma electrónica; firma digital certificada | Validez de los documentos | JAL y jurídica | Tipo de actos que emite la JAL |
 | DJ-10 | Titular de las cuentas de servicio | Cuentas institucionales del Distrito, de la JAL o de la I.U. | Transferencia técnica | Subsecretaría | Políticas de TI del Distrito |
 | DJ-11 | Si el sistema está sujeto a la Ley 1712 y la Resolución 1519 y con qué nivel | Sí / No / nivel | Alcance de la meta de accesibilidad | Jurídica | DJ-05 |
+
+## Preguntas para el Archivo del Distrito
+
+| # | Pregunta | Bloquea |
+|---|---|---|
+| D-1 | ¿Qué tabla de retención documental aplica a los documentos de la JAL y en qué serie va cada tipo? | Plazos de conservación y eliminación |
+| D-2 | ¿La JAL puede numerar con su propio consecutivo (`AÑO-JALC<n>-SAL-NNNNNN`) o debe usar el radicado de la ventanilla única del Distrito (Acuerdo AGN 001 de 2024, art. 4.2.2 y 4.2.3)? | Formato y origen del radicado |
+| D-3 | ¿El Gestor JAL debe integrarse al sistema de gestión documental del Distrito? | Integración y copia de los documentos |
+| D-4 | ¿Quién firma el acta de anulación de un radicado en la JAL (art. 4.2.3, parágrafo 4) y con qué formato? | Procedimiento de anulación |
+
+Detalle en [Cómo funciona el radicado](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md#7-qué-pide-la-norma-y-cómo-cumple-el-gestor).
+

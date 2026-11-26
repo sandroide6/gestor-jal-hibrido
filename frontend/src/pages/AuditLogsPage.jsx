@@ -28,6 +28,8 @@ const ACTION_LABELS = {
   'document.create':          'Documento creado',
   'document.review':          'Documento revisado',
   'document.delete':          'Documento eliminado',
+  'document.annul':           'Radicado anulado',
+  'report.export_libro_radicacion': 'Libro de radicación descargado',
   'document.sync_create':     'Documento creado desde dispositivo',
   // Tipos de documento
   'doc_type.create':          'Tipo de documento creado',

@@ -53,6 +53,9 @@ Document.belongsTo(User, { foreignKey: 'reviewed_by', as: 'reviewer' });
 // Edil a cuyo nombre se generó el documento
 Document.belongsTo(User, { foreignKey: 'edil_id', as: 'edil' });
 
+// Administrador que anuló el radicado (Acuerdo AGN 001 de 2024, art. 4.2.3)
+Document.belongsTo(User, { foreignKey: 'anulado_por', as: 'anuladoPor' });
+
 // Tipo de documento → Documentos (snapshot: doc_type_id puede ser null)
 DocType.hasMany(Document, { foreignKey: 'doc_type_id', as: 'documents' });
 Document.belongsTo(DocType, { foreignKey: 'doc_type_id', as: 'docType' });

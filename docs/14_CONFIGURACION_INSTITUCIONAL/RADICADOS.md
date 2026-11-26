@@ -2,7 +2,7 @@
 
 Cada documento que emite el Gestor JAL recibe un **número de radicado** único dentro de su JAL. Sale impreso en el documento, en el nombre del archivo (Drive, Storage y equipo local) y en el registro de documentos, donde se puede buscar.
 
-Revisado y ajustado el 26-11-2026 para que el mismo esquema sirva a cualquier comuna sin tocar el código.
+Revisado y ajustado el 26-11-2026 para que el mismo esquema sirva a cualquier comuna sin tocar el código, y contrastado ese mismo día con el **Acuerdo AGN 001 de 2024** (Acuerdo Único de la Función Archivística), que es la norma vigente para radicar comunicaciones oficiales. La comparación punto por punto está en la sección 7.
 
 ## 1. Formato
 
@@ -31,7 +31,7 @@ Revisado y ajustado el 26-11-2026 para que el mismo esquema sirva a cualquier co
 - **Único dentro de la JAL** (índice `idx_documents_jal_numero_radicado_unique` sobre `jal_id` + `numero_radicado`, migración 33). Antes era único en toda la base y una segunda JAL con el código por defecto no podía emitir su primer documento (MJ-02, cerrado).
 - **Dos JAL de la misma base no pueden usar el mismo código.** «Configuración JAL» lo rechaza con un mensaje claro y el script de configuración lo marca como error.
 - **Cambiar el código no reinicia el consecutivo.** Si la JAL va en `000057` y cambia de código, el siguiente sale con el código nuevo y `000058`. Los documentos ya emitidos conservan su radicado.
-- **Un documento borrado no libera su número.** El consecutivo no retrocede.
+- **Un documento emitido no se borra, se anula.** El administrador escribe el motivo (mínimo 10 caracteres); el documento sigue en el registro y en el libro de radicación marcado «Anulado», con quién, cuándo y por qué. Su número no se reutiliza, así que el consecutivo no queda con huecos. Es lo que pide el Acuerdo 001 de 2024, art. 4.2.3, parágrafo 4. Si hay que volver a expedirlo, se emite uno nuevo con el número siguiente.
 - **Sin conexión:** el documento se prepara en el equipo pero el radicado lo asigna el servidor al sincronizar. Si el mismo documento se reenvía, el servidor devuelve el que ya tenía, no uno nuevo.
 
 ## 3. Dónde aparece
@@ -42,6 +42,8 @@ Revisado y ajustado el 26-11-2026 para que el mismo esquema sirva a cualquier co
 | Plantillas nuevas | Escribir `{numero_radicado}` donde deba salir. El aplicativo la llena solo; no hay que crearla como campo |
 | Nombre del archivo | Copias en Drive, Storage y equipo local: `<radicado>.docx` y `.pdf` |
 | Aplicativo | Pantalla de resultado al emitir, registro de documentos y búsqueda por radicado |
+| Libro de radicación | «Reportes» → «Libro de radicación» (Excel por año): todos los radicados en orden con fecha, hora, tipo, destinatario, quién lo emitió y firmó, estado, anulación con motivo y huella del PDF. Una segunda hoja confirma por serie que no hay números faltantes ni repetidos |
+| Fecha y hora | Se guardan al radicar (hora de Colombia) y salen en el libro. Una plantilla que quiera imprimir la hora puede usar `{fecha_hora_radicado}` (p. ej. `Radicado No. {numero_radicado} del {fecha_hora_radicado}`); hoy ninguna lo hace |
 
 El script `configurar-jal.js` avisa qué plantillas no imprimen `{numero_radicado}`.
 
@@ -61,7 +63,7 @@ Se hizo una vez en la Comuna 12, el 25-11-2026, para borrar los documentos de pr
 3. Poner `last_value = 0` en `radicado_counters` para esa JAL.
 4. Registrar el cambio en `audit_logs`.
 
-Con documentos reales emitidos **no se reinicia**: rompería la secuencia oficial.
+Con documentos reales emitidos **no se reinicia**: rompería la secuencia oficial. Un documento real equivocado se **anula** desde el registro.
 
 ## 6. Archivos
 
@@ -71,6 +73,28 @@ Con documentos reales emitidos **no se reinicia**: rompería la secuencia oficia
 | `backend/src/utils/zonaHoraria.js` | Año y fecha en hora de Colombia (`JAL_ZONA_HORARIA`) |
 | `backend/src/services/documentService.js` | Reclama el radicado dentro de la transacción del documento |
 | `backend/src/controllers/jalConfigController.js` | Guarda el código y evita que dos JAL usen el mismo |
+| `backend/src/services/documentService.js` (`annulDocument`) y `backend/migrations/20260101000034-anulacion-de-radicados.js` | Anulación con motivo |
+| `backend/src/utils/libroRadicacion.js` y `reportsController.exportLibroRadicacion` | Libro de radicación y control del consecutivo |
+| `backend/tests/integration/anulacion-y-libro.integration.test.js`, `src/__tests__/libroRadicacion.test.js` | Anulación, libro y detección de huecos |
 | `backend/migrations/20260101000024-…`, `…000033-radicado-unico-por-jal.js` | Columna, contador e índice único por JAL |
 | `backend/tests/integration/radicado-multijal.integration.test.js` | Dos JAL en la misma base: códigos, consecutivos y unicidad |
 | `backend/src/__tests__/radicadoService.test.js`, `zonaHoraria.test.js` | Formato, relleno con ceros y cambio de año |
+
+## 7. Qué pide la norma y cómo cumple el Gestor
+
+Norma vigente: **Acuerdo AGN 001 de 2024**, Título 4, Capítulo 2 (art. 4.2.2 a 4.2.7). Derogó el Acuerdo 060 de 2001, que decía casi lo mismo. Marco: Ley 594 de 2000 (Ley General de Archivos) y Decreto 1080 de 2015.
+
+| Lo que pide | Artículo | Cómo lo hace el Gestor |
+|---|---|---|
+| Número único, en estricto orden consecutivo | 4.2.3, 4.2.7 | Contador atómico por JAL, año y serie, dentro de la transacción del documento |
+| Reiniciar el 1 de enero desde el número 1 | 4.2.3 | Sí, en hora de Colombia |
+| No reservar números ni tener repetidos, enmendados, corregidos o tachados | 4.2.3 | No hay forma de pedir un número sin emitir; índice único; el número no se edita |
+| Constancia de fecha y hora de envío | 4.2.2 par. 3, 4.2.3, 4.2.7 | Se guardan al radicar y salen en el libro; variable `{fecha_hora_radicado}` disponible |
+| Anulación con acta, justificación y firma del responsable del archivo | 4.2.3 par. 4 | Anulación con motivo, usuario, fecha y hora, en el libro y en Auditoría. **El acta firmada es aparte** (ver abajo) |
+| Reportes del sistema y control de las comunicaciones | 4.2.3, 4.2.5 | Libro de radicación con control del consecutivo |
+| Radicación centralizada en la ventanilla única | 4.2.2 | Cada JAL radica en su propio aplicativo. **Por confirmar** con el Archivo del Distrito (D-2) |
+| Solo se radican documentos firmados por quien está autorizado | 4.1.3 | Solo emiten usuarios activos; la firma es la del edil o del usuario configurado |
+
+**Lo que el software no reemplaza:** el acta de anulación firmada (el libro da los datos para elaborarla), la tabla de retención documental (D-1) y la decisión de si la JAL usa su propio consecutivo o el de la ventanilla única del Distrito (D-2, D-3). Ver [Decisiones jurídicas pendientes](../10_LEGAL_Y_LICENCIAS/DECISIONES_JURIDICAS_PENDIENTES.md).
+
+**Estructura del número:** la norma no fija prefijos ni formato. `AÑO-JALC<n>-SERIE-NNNNNN` cumple con lo que sí pide (único, consecutivo, anual) y además dice de qué JAL es. Si el Distrito exige su formato, solo cambia la forma de armar el número en `radicadoService.js`.

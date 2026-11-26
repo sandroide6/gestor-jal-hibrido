@@ -17,7 +17,7 @@ const audit = require('./auditService');
 const documentStorage = require('./documentStorageService');
 const logger = require('../config/logger');
 const { variablesInstitucionales } = require('../utils/institucion');
-const { fechaEnLetras } = require('../utils/zonaHoraria');
+const { fechaEnLetras, fechaHoraLocal } = require('../utils/zonaHoraria');
 
 const MAX_SIGNATURE_MB = parseInt(process.env.MAX_FILE_SIZE_MB || '10', 10);
 const ALLOWED_SIGNATURE_MIME = ['image/png', 'image/jpeg'];
@@ -191,6 +191,10 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
       transaction: t,
     });
     templateData.numero_radicado = numeroRadicado;
+    // Disponible para plantillas que quieran imprimir la hora del radicado
+    // (p. ej. «Radicado No. {numero_radicado} del {fecha_hora_radicado}»).
+    const { fecha, hora } = fechaHoraLocal();
+    templateData.fecha_hora_radicado = `${fecha} ${hora}`;
 
     prepared = await getDocumentGeneratorService().generateDocx({
       jalId,
@@ -359,7 +363,10 @@ async function listDocumentsForEdil(jalId, filters) {
   const offset = (page - 1) * limit;
   const { count, rows } = await Document.findAndCountAll({
     where,
-    include: [{ model: User, as: 'author', attributes: ['id', 'name', 'email'] }],
+    include: [
+      { model: User, as: 'author', attributes: ['id', 'name', 'email'] },
+      { model: User, as: 'anuladoPor', attributes: ['id', 'name'], required: false },
+    ],
     order: [['created_at', 'DESC']],
     limit,
     offset,
@@ -377,35 +384,39 @@ async function markDocumentReviewed(doc, reviewedBy) {
 
 async function countPendingReview(jalId) {
   return Document.count({
-    where: { jal_id: jalId, reviewed: false, sync_status: 'synced' },
+    where: { jal_id: jalId, reviewed: false, sync_status: 'synced', anulado_at: null },
   });
 }
 
-async function deleteDocument(id, jalId, deletedBy, ip) {
-  const doc = await Document.findOne({ where: { id, jal_id: jalId } });
-  if (!doc) throw Object.assign(new Error('Documento no encontrado'), { status: 404 });
+const MOTIVO_MIN = 10;
 
-  // Eliminar archivos físicos (sin lanzar error si ya no existen)
-  const fs = require('fs');
-  for (const filePath of [doc.file_path_docx, doc.file_path_pdf]) {
-    if (filePath) { try { fs.unlinkSync(filePath); } catch { /* ya no estaba en disco (la copia en BD es la fuente) */ } }
+// Anular un documento emitido (Acuerdo AGN 001 de 2024, art. 4.2.3, parágrafo 4).
+// No se borra nada: el documento sigue en el registro y en el libro de radicación, marcado
+// como anulado, con quién lo hizo, cuándo y por qué. Su número no se reutiliza, así que el
+// consecutivo no queda con huecos. Las copias en Drive, Storage y el equipo se conservan.
+async function annulDocument(id, jalId, { userId, motivo, ip }) {
+  const texto = String(motivo || '').trim();
+  if (texto.length < MOTIVO_MIN) {
+    throw Object.assign(new Error(`Escriba el motivo de la anulación (mínimo ${MOTIVO_MIN} caracteres).`), { status: 422 });
+  }
+  const doc = await Document.findOne({ where: { id, jal_id: jalId }, attributes: { exclude: ['file_docx', 'file_pdf'] } });
+  if (!doc) throw Object.assign(new Error('Documento no encontrado'), { status: 404 });
+  if (doc.anulado_at) {
+    throw Object.assign(new Error(`El radicado ${doc.numero_radicado} ya estaba anulado.`), { status: 409 });
   }
 
-  // Las copias en Drive, Storage y el equipo local NO se borran: un borrado accidental
-  // no debe propagarse a los respaldos. El registro queda con borrado lógico.
-  await doc.destroy(); // soft-delete via paranoid
+  await doc.update({ anulado_at: new Date(), anulado_por: userId, motivo_anulacion: texto });
 
   await audit.log({
-    userId: deletedBy,
-    action: 'document.delete',
+    userId,
+    action: 'document.annul',
     resource: `documents/${id}`,
     result: 'success',
     ip,
     metadata: {
-      document_number: doc.document_number,
+      numero_radicado: doc.numero_radicado,
       doc_type_name: doc.doc_type_name,
-      beneficiary_name: doc.beneficiary_name,
-      beneficiary_id: doc.beneficiary_id,
+      motivo: texto,
     },
   });
 
@@ -421,5 +432,5 @@ module.exports = {
   findPersonByDocumentId,
   markDocumentReviewed,
   countPendingReview,
-  deleteDocument,
+  annulDocument,
 };

@@ -101,6 +101,11 @@ module.exports = (sequelize) =>
         type: DataTypes.UUID,
         allowNull: true,
       },
+      // Anulación (Acuerdo AGN 001 de 2024, art. 4.2.3): el documento no se borra, queda
+      // en el registro marcado como anulado y su radicado no se reutiliza. Migración 34.
+      anulado_at: { type: DataTypes.DATE, allowNull: true },
+      anulado_por: { type: DataTypes.UUID, allowNull: true },
+      motivo_anulacion: { type: DataTypes.TEXT, allowNull: true },
     },
     {
       tableName: 'documents',

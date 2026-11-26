@@ -21,4 +21,11 @@ router.get('/documents',
   reportsController.exportDocuments,
 );
 
+// Libro de radicación del año, con el control del consecutivo
+router.get('/libro-radicacion',
+  authorize('administrador', 'edil'),
+  validate(reportsSchemas.libroRadicacion, 'query'),
+  reportsController.exportLibroRadicacion,
+);
+
 module.exports = router;

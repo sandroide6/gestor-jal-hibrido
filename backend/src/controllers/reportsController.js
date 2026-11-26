@@ -9,6 +9,15 @@ function getExcelJS() {
 const { Op } = require('sequelize');
 const { Document, User } = require('../models');
 const audit = require('../services/auditService');
+const { armarLibro } = require('../utils/libroRadicacion');
+const { anioLocal, fechaHoraLocal } = require('../utils/zonaHoraria');
+
+function estiloEncabezado(row) {
+  row.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+  row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A5F' } };
+  row.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+  row.height = 22;
+}
 
 
 function buildWhere(query, jalId) {
@@ -54,6 +63,7 @@ async function exportDocuments(req, res, next) {
 
     ws.columns = [
       { header: 'ID',                 key: 'id',              width: 38 },
+      { header: 'Radicado',           key: 'numero_radicado', width: 26 },
       { header: 'Fecha creación',     key: 'created_at',      width: 20 },
       { header: 'Tipo de documento',  key: 'doc_type_name',   width: 30 },
       { header: 'Beneficiario',       key: 'beneficiary_name',width: 30 },
@@ -64,6 +74,7 @@ async function exportDocuments(req, res, next) {
       { header: 'Revisado',           key: 'reviewed',        width: 10 },
       { header: 'Fecha revisión',     key: 'reviewed_at',     width: 20 },
       { header: 'Revisado por',       key: 'reviewed_by',     width: 30 },
+      { header: 'Estado del radicado', key: 'estado',         width: 18 },
     ];
 
     // Estilo de encabezado
@@ -78,6 +89,7 @@ async function exportDocuments(req, res, next) {
     docs.forEach(doc => {
       ws.addRow({
         id:               doc.id,
+        numero_radicado:  doc.numero_radicado,
         created_at:       doc.created_at ? new Date(doc.created_at).toLocaleString('es-CO') : '',
         doc_type_name:    doc.doc_type_name,
         beneficiary_name: doc.beneficiary_name,
@@ -88,6 +100,7 @@ async function exportDocuments(req, res, next) {
         reviewed:         doc.reviewed ? 'Sí' : 'No',
         reviewed_at:      doc.reviewed_at ? new Date(doc.reviewed_at).toLocaleString('es-CO') : '',
         reviewed_by:      doc.reviewer?.name || '',
+        estado:           doc.anulado_at ? 'Anulado' : 'Vigente',
       });
     });
 
@@ -101,7 +114,7 @@ async function exportDocuments(req, res, next) {
       row.alignment = { vertical: 'middle' };
     });
 
-    ws.autoFilter = { from: 'A1', to: 'K1' };
+    ws.autoFilter = { from: 'A1', to: 'M1' };
 
     // ── Hoja de resumen ──────────────────────────────────────
     const wsSummary = wb.addWorksheet('Resumen');
@@ -202,4 +215,91 @@ async function getStats(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { exportDocuments, getStats };
+// Libro de radicación del año (Acuerdo AGN 001 de 2024, art. 4.2.3 y 4.2.5): todos los
+// radicados en orden, con fecha y hora, estado y anulaciones, y el control del consecutivo.
+async function exportLibroRadicacion(req, res, next) {
+  try {
+    const jalId = req.user.jal_id;
+    const anio = req.query.anio || anioLocal();
+    const docs = await Document.findAll({
+      where: { jal_id: jalId, numero_radicado: { [Op.like]: `${anio}-%` } },
+      include: [
+        { model: User, as: 'author',     attributes: ['name'], required: false, paranoid: false },
+        { model: User, as: 'edil',       attributes: ['name'], required: false, paranoid: false },
+        { model: User, as: 'anuladoPor', attributes: ['name'], required: false, paranoid: false },
+      ],
+      attributes: { exclude: ['file_docx', 'file_pdf', 'metadata'] },
+      paranoid: false, // los eliminados antes de existir la anulación también cuentan
+    });
+    const contadores = await Document.sequelize.query(
+      'SELECT tipo_tramite, last_value FROM radicado_counters WHERE jal_id = :jalId AND year = :anio',
+      { replacements: { jalId, anio }, type: Document.sequelize.QueryTypes.SELECT }
+    );
+    const { filas, control } = armarLibro(docs, contadores);
+
+    const ExcelJS = getExcelJS();
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Gestor JAL';
+    wb.created = new Date();
+
+    const ws = wb.addWorksheet(`Libro ${anio}`);
+    ws.columns = [
+      { header: 'Radicado',          key: 'numero_radicado',  width: 26 },
+      { header: 'Serie',             key: 'serie',            width: 10 },
+      { header: 'Fecha',             key: 'fecha',            width: 12 },
+      { header: 'Hora',              key: 'hora',             width: 12 },
+      { header: 'Tipo de documento', key: 'doc_type_name',    width: 30 },
+      { header: 'Destinatario',      key: 'destinatario',     width: 30 },
+      { header: 'Emitido por',       key: 'emitido_por',      width: 26 },
+      { header: 'Firmado por',       key: 'firmado_por',      width: 26 },
+      { header: 'Estado',            key: 'estado',           width: 11 },
+      { header: 'Anulado el',        key: 'anulado_el',       width: 20 },
+      { header: 'Anulado por',       key: 'anulado_por',      width: 24 },
+      { header: 'Motivo de la anulación', key: 'motivo_anulacion', width: 40 },
+      { header: 'Huella del PDF (SHA-256)', key: 'pdf_sha256', width: 66 },
+    ];
+    estiloEncabezado(ws.getRow(1));
+    filas.forEach((f) => {
+      const row = ws.addRow(f);
+      if (f.estado !== 'Vigente') row.font = { color: { argb: 'FF9B1C1C' } };
+    });
+    ws.views = [{ state: 'frozen', ySplit: 1 }];
+    ws.autoFilter = { from: 'A1', to: 'M1' };
+
+    const wc = wb.addWorksheet('Control del consecutivo');
+    wc.columns = [
+      { header: 'Serie',        key: 'serie',       width: 10 },
+      { header: 'Primero',      key: 'primero',     width: 10 },
+      { header: 'Último',       key: 'ultimo',      width: 10 },
+      { header: 'Registrados',  key: 'registrados', width: 12 },
+      { header: 'Vigentes',     key: 'vigentes',    width: 10 },
+      { header: 'Anulados',     key: 'anulados',    width: 10 },
+      { header: 'Eliminados',   key: 'eliminados',  width: 11 },
+      { header: 'Números faltantes', key: 'faltantes', width: 30 },
+      { header: 'Números repetidos', key: 'repetidos', width: 20 },
+      { header: 'Resultado',    key: 'resultado',   width: 34 },
+    ];
+    estiloEncabezado(wc.getRow(1));
+    control.forEach((c) => wc.addRow({ ...c, resultado: c.completo ? 'Consecutivo completo' : 'Revisar: hay faltantes o repetidos' }));
+    wc.addRow({});
+    const { fecha, hora } = fechaHoraLocal();
+    wc.addRow({ serie: `Generado el ${fecha} a las ${hora} por ${req.user.name || 'el administrador'}.` });
+    wc.addRow({ serie: 'Cada anulación debe constar además en un acta firmada por el responsable del archivo (Acuerdo AGN 001 de 2024, art. 4.2.3, parágrafo 4).' });
+
+    await audit.log({
+      userId: req.user.sub,
+      action: 'report.export_libro_radicacion',
+      resource: 'reports/libro-radicacion',
+      result: 'success',
+      ip: getIp(req),
+      metadata: { anio, registros: filas.length },
+    });
+
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="libro_radicacion_${anio}.xlsx"`);
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) { next(err); }
+}
+
+module.exports = { exportDocuments, getStats, exportLibroRadicacion };

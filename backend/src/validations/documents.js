@@ -34,4 +34,12 @@ const personLookup = Joi.object({
   cedula: Joi.string().trim().pattern(/^[A-Za-z0-9.-]{3,20}$/).required(),
 });
 
-module.exports = { create, ownList, edilList, personLookup };
+const annul = Joi.object({
+  motivo: Joi.string().trim().min(10).max(1000).required().messages({
+    'string.min': 'Escriba el motivo de la anulación (mínimo 10 caracteres).',
+    'any.required': 'Escriba el motivo de la anulación.',
+    'string.empty': 'Escriba el motivo de la anulación.',
+  }),
+});
+
+module.exports = { create, ownList, edilList, personLookup, annul };
