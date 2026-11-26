@@ -22,7 +22,7 @@ Para verlo en local: `cd dist && python3 -m http.server 8765`.
 | `portal.config.json` | Nombre, entidad, dirección del aplicativo y texto de soporte |
 | `build.mjs` | Generador: Markdown → HTML, índice de búsqueda, validaciones |
 | `lib/` | Lector de metadatos y buscador (el mismo código corre en Node y en el navegador) |
-| `static/` | CSS, JS, iconos, capturas (`img/capturas/`) y cabeceras `_headers` |
+| `static/` | CSS, JS, iconos, capturas (`img/capturas/`), el tráiler (`video/`) y cabeceras `_headers` |
 | `scripts/preparar_capturas.py` | Convierte las capturas de prueba del rediseño a WebP |
 | `test/` | Pruebas con `node:test` |
 

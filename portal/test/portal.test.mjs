@@ -83,3 +83,16 @@ test('contraste AA de los colores de marca', () => {
     assert.ok(contraste(texto, fondo) >= 4.5, `${texto} sobre ${fondo}: ${contraste(texto, fondo).toFixed(2)}`);
   }
 });
+
+test('portada: el tráiler carga liviano (sin autoplay, preload none, póster) y pesa poco', () => {
+  const html = readFileSync(join(dist, 'index.html'), 'utf8');
+  const video = html.match(/<video[^>]*>/)?.[0];
+  assert.ok(video, 'la portada debe tener el tráiler');
+  assert.match(video, /preload="none"/);
+  assert.match(video, /poster="[^"]+\.webp"/);
+  assert.match(video, /\splaysinline\b/);
+  assert.doesNotMatch(video, /autoplay/);
+  const mp4 = statSync(join(dist, 'video/trailer-gestor-jal.mp4')).size;
+  assert.ok(mp4 < 5 * 1024 * 1024, `el video pesa ${Math.round(mp4 / 1024)} KB; usa una copia comprimida para web`);
+  assert.ok(statSync(join(dist, 'video/trailer-gestor-jal.webp')).size < 150 * 1024, 'el póster debe ser liviano');
+});
