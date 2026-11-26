@@ -93,7 +93,7 @@ router.post('/login',           loginLimiter, validate(authSchemas.login), authC
  *               credential:  { type: string, description: ID token que entrega el botón de Google }
  *               remember_me: { type: boolean }
  *     responses:
- *       200: { description: Sesión iniciada (cookies) o { requires2fa, tempToken } }
+ *       200: { description: "Sesión iniciada (cookies) o { requires2fa, tempToken }" }
  *       400: { description: Validación fallida }
  *       401: { description: Comprobante inválido, vencido o correo sin verificar }
  *       403: { description: El correo no tiene cuenta en el Gestor o la cuenta está desactivada }

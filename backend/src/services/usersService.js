@@ -38,6 +38,12 @@ function normalizeEmail(email) {
   return typeof email === 'string' ? email.trim().toLowerCase() : email;
 }
 
+// Una contraseña temporal sirve 72 horas (TEMP_PASSWORD_HOURS): auditoría 2026-11-26, M-1
+function tempPasswordExpiry(now = Date.now()) {
+  const hours = parseInt(process.env.TEMP_PASSWORD_HOURS || '72', 10) || 72;
+  return new Date(now + hours * 60 * 60 * 1000);
+}
+
 async function findUserByEmail(email) {
   return User.findOne({
     where: Sequelize.where(Sequelize.fn('lower', Sequelize.col('email')), normalizeEmail(email)),
@@ -71,6 +77,7 @@ async function createUser({ jalId, name, email, role, password, cargo_titulo }) 
   // La contraseña la eligió el administrador: el usuario debe cambiarla al entrar
   return User.create({
     id: uuidv4(), jal_id: jalId, name, email: normalizeEmail(email), role, password_hash, must_change_password: true,
+    temp_password_expires_at: tempPasswordExpiry(),
     cargo_titulo: cargo_titulo || null,
   });
 }
@@ -105,6 +112,7 @@ async function hardDeleteUser(user) {
 
 module.exports = {
   normalizeEmail,
+  tempPasswordExpiry,
   listEdiles,
   listAdmins,
   listUsers,

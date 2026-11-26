@@ -60,6 +60,32 @@ function isUniqueClientIdViolation(err) {
  * vez de crear otro con otro radicado. Lo usan la ruta en línea (reintentos) y la
  * sincronización sin conexión, que desde la auditoría 2026-11-05 pasa por aquí.
  */
+// Auditoría 2026-11-26 (M-8): el formulario solo puede traer los campos del tipo de
+// documento, con valores simples y de tamaño razonable. Antes entraba cualquier clave y
+// valor (hasta 10 MB), que se pasaba a la plantilla y quedaba guardado en `metadata`.
+const MAX_TEXT = { textarea: 5000 };
+const MAX_TEXT_DEFAULT = 1000;
+
+function cleanFormFields(fields, formFields) {
+  const out = {};
+  for (const f of fields || []) {
+    if (!Object.prototype.hasOwnProperty.call(formFields, f.name)) continue;
+    const v = formFields[f.name];
+    if (v === null || v === undefined) continue;
+    const bad = (why) => Object.assign(new Error(`El campo «${f.label || f.name}» ${why}.`), { status: 400, code: E.VALIDATION });
+    if (Array.isArray(v)) {
+      if (v.length > 100 || v.some((x) => typeof x !== 'string' || x.length > 500)) throw bad('no es válido');
+      out[f.name] = v;
+      continue;
+    }
+    if (!['string', 'number', 'boolean'].includes(typeof v)) throw bad('no es válido');
+    const max = Math.max(Number(f.maxLength) || 0, MAX_TEXT[f.type] || MAX_TEXT_DEFAULT);
+    if (typeof v === 'string' && v.length > max) throw bad(`supera ${max} caracteres`);
+    out[f.name] = v;
+  }
+  return out;
+}
+
 async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName, beneficiaryId, formFields, uploadedSignature, ip, edilId, clientLocalId = null }) {
   const previous = await findByClientLocalId({ jalId, userId, clientLocalId });
   if (previous) {
@@ -72,6 +98,8 @@ async function createDocument({ jalId, userId, role, docTypeId, beneficiaryName,
   if (!docType) {
     throw Object.assign(new Error('Tipo de documento no encontrado o inactivo'), { status: 404, code: 'DOC_TYPE_NOT_FOUND' });
   }
+
+  formFields = cleanFormFields(docType.fields, formFields || {});
 
   const missingFields = (docType.fields || [])
     .filter((f) => f.required && !formFields[f.name] && formFields[f.name] !== 0)
@@ -425,6 +453,7 @@ async function annulDocument(id, jalId, { userId, motivo, ip }) {
 
 module.exports = {
   createDocument,
+  cleanFormFields,
   findDocumentInJal,
   findDocumentWithAuthor,
   listOwnDocuments,

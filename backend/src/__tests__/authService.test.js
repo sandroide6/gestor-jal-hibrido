@@ -73,9 +73,10 @@ describe('login() — PT-20', () => {
     expect(bcrypt.compare).toHaveBeenCalledOnce();
   });
 
-  it('lanza 423 cuando la cuenta está bloqueada', async () => {
+  it('lanza 423 cuando la cuenta está bloqueada y la contraseña es correcta', async () => {
     const lockedUntil = new Date(Date.now() + 10 * 60 * 1000); // 10 min en el futuro
     mockScopedModel.findOne.mockResolvedValue(makeUser({ locked_until: lockedUntil }));
+    bcrypt.compare.mockResolvedValue(true);
 
     await expect(authService.login(BASE)).rejects.toMatchObject({
       status: 423,
@@ -84,22 +85,47 @@ describe('login() — PT-20', () => {
     });
   });
 
+  // Auditoría 2026-11-26 (B-2): con la contraseña equivocada no se revela el bloqueo
+  it('con la cuenta bloqueada y la contraseña equivocada responde el 401 de siempre', async () => {
+    const lockedUntil = new Date(Date.now() + 10 * 60 * 1000);
+    const user = makeUser({ locked_until: lockedUntil });
+    mockScopedModel.findOne.mockResolvedValue(user);
+    bcrypt.compare.mockResolvedValue(false);
+    await expect(authService.login(BASE)).rejects.toMatchObject({ status: 401, code: E.AUTH_INVALID_CREDENTIALS });
+    expect(user.update).not.toHaveBeenCalled();
+  });
+
   it('no lanza 423 si locked_until ya pasó (bloqueo expirado)', async () => {
     const pastDate = new Date(Date.now() - 1000);
-    const user = makeUser({ locked_until: pastDate, active: false }); // inactive para cortar antes de bcrypt
+    const user = makeUser({ locked_until: pastDate, active: false }); // inactiva: corta en el chequeo de activa
     mockScopedModel.findOne.mockResolvedValue(user);
+    bcrypt.compare.mockResolvedValue(true);
 
     // Debe pasar el check de bloqueo y fallar en active
     await expect(authService.login(BASE)).rejects.toMatchObject({ status: 403 });
   });
 
-  it('lanza 403 cuando la cuenta está desactivada', async () => {
+  it('lanza 403 cuando la cuenta está desactivada (con la contraseña correcta)', async () => {
     mockScopedModel.findOne.mockResolvedValue(makeUser({ active: false }));
+    bcrypt.compare.mockResolvedValue(true);
 
     await expect(authService.login(BASE)).rejects.toMatchObject({
       status: 403,
       code: E.FORBIDDEN,
     });
+  });
+
+  it('cuenta desactivada con la contraseña equivocada: 401, no revela que existe', async () => {
+    mockScopedModel.findOne.mockResolvedValue(makeUser({ active: false }));
+    bcrypt.compare.mockResolvedValue(false);
+    await expect(authService.login(BASE)).rejects.toMatchObject({ status: 401 });
+  });
+
+  // Auditoría 2026-11-26 (M-1)
+  it('rechaza la contraseña temporal vencida', async () => {
+    mockScopedModel.findOne.mockResolvedValue(makeUser({ must_change_password: true, temp_password_expires_at: new Date(Date.now() - 1000) }));
+    bcrypt.compare.mockResolvedValue(true);
+    await expect(authService.login(BASE)).rejects.toMatchObject({ status: 401, code: E.AUTH_TEMP_PASSWORD_EXPIRED });
   });
 
   it('incrementa failed_attempts en contraseña incorrecta', async () => {

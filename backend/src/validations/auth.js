@@ -1,5 +1,6 @@
 'use strict';
 const Joi = require('joi');
+const { newPassword } = require('./common');
 
 const login = Joi.object({
   email:       Joi.string().email().max(254).required(),
@@ -19,7 +20,7 @@ const refresh = Joi.object({
 
 const changePassword = Joi.object({
   currentPassword: Joi.string().min(1).max(128).required(),
-  newPassword:     Joi.string().min(8).max(128).required(),
+  newPassword:     newPassword().required(),
 });
 
 module.exports = { login, google, refresh, changePassword };

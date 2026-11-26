@@ -76,6 +76,11 @@ module.exports = (sequelize) =>
         allowNull: false,
         defaultValue: false,
       },
+      // Vencimiento de la contraseña temporal (auditoría 2026-11-26, M-1)
+      temp_password_expires_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
       consent_accepted_at: {
         type: DataTypes.DATE,
         allowNull: true,

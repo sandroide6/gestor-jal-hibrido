@@ -88,23 +88,28 @@ async function login({ email, password, ip }) {
     throw Object.assign(new Error('Credenciales incorrectas'), { status: 401, code: E.AUTH_INVALID_CREDENTIALS });
   }
 
-  // Verificar bloqueo de cuenta
-  if (user.locked_until && new Date() < new Date(user.locked_until)) {
-    const remainingMs = new Date(user.locked_until) - new Date();
-    const remainingMin = Math.ceil(remainingMs / 60000);
+  const valid = await comparePassword(password, user.password_hash);
+
+  // Auditoría 2026-11-26 (B-2): «bloqueada» y «desactivada» solo se le dicen a quien
+  // escribió la contraseña correcta. Antes se respondían antes de comprobarla y le
+  // confirmaban a cualquiera que ese correo tenía cuenta.
+  const locked = user.locked_until && new Date() < new Date(user.locked_until);
+  if (locked) {
+    if (!valid) {
+      throw Object.assign(new Error('Credenciales incorrectas'), { status: 401, code: E.AUTH_INVALID_CREDENTIALS });
+    }
+    const remainingMin = Math.ceil((new Date(user.locked_until) - new Date()) / 60000);
     throw Object.assign(
       new Error(`Cuenta bloqueada. Intente de nuevo en ${remainingMin} minuto(s).`),
       { status: 423, code: E.AUTH_ACCOUNT_LOCKED }
     );
   }
 
-  if (!user.active) {
+  if (valid && !user.active) {
     throw Object.assign(new Error('Cuenta desactivada. Contacte al administrador.'), {
       status: 403, code: E.FORBIDDEN,
     });
   }
-
-  const valid = await comparePassword(password, user.password_hash);
 
   if (!valid) {
     const newAttempts = (user.failed_attempts || 0) + 1;
@@ -124,6 +129,16 @@ async function login({ email, password, ip }) {
       metadata: { reason: 'wrong_password', attempt: newAttempts },
     });
     throw Object.assign(new Error('Credenciales incorrectas'), { status: 401, code: E.AUTH_INVALID_CREDENTIALS });
+  }
+
+  // Contraseña temporal vencida (auditoría 2026-11-26, M-1). Se comprueba después de la
+  // contraseña para no revelar nada de la cuenta a quien no la conoce.
+  if (user.must_change_password && user.temp_password_expires_at && new Date() > new Date(user.temp_password_expires_at)) {
+    await AuditLog.create({ user_id: user.id, action: 'auth.login', result: 'failure', ip, metadata: { reason: 'temp_password_expired' } });
+    throw Object.assign(
+      new Error('Tu contraseña temporal venció. Pide al administrador una nueva.'),
+      { status: 401, code: E.AUTH_TEMP_PASSWORD_EXPIRED },
+    );
   }
 
   // Login exitoso: resetear contador

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { getDB } from '../db/index';
+import { getDB, clearPrivateCache } from '../db/index';
 import { api } from '../services/api';
 
 const AUTH_KEY = 'jal-auth';
@@ -83,6 +83,8 @@ export const useAuthStore = create((set, get) => ({
     }
     // Que el botón de Google no vuelva a entrar solo con la misma cuenta tras salir.
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch { /* sin Google cargado */ }
+    // Firmas, perfil, plantillas e historial local no quedan para el siguiente usuario
+    try { await clearPrivateCache(); } catch { /* IndexedDB no disponible */ }
     await clearAuth();
     set({ user: null, isAuthenticated: false });
   },

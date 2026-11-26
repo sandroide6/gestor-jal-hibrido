@@ -76,6 +76,15 @@ async function update(req, res, next) {
     // El rol y el correo viajan dentro del access token (8 h). Sin revocar, un usuario
     // degradado seguía con los permisos anteriores hasta que el token expiraba
     // (auditoría 2026-11-05, P1-1). Al revocar, su próxima petición pide iniciar sesión.
+    if (req.body.password !== undefined) {
+      updates.password_hash = await authService.hashPassword(req.body.password);
+      updates.must_change_password = true;
+      updates.temp_password_expires_at = users.tempPasswordExpiry();
+      updates.failed_attempts = 0;
+      updates.locked_until = null;
+      updates.tokens_invalid_before = new Date();
+    }
+
     const roleChanged  = role  !== undefined && role  !== user.role;
     const emailChanged = updates.email !== undefined;
     if (roleChanged || emailChanged) {
@@ -97,7 +106,7 @@ async function update(req, res, next) {
       resource: `users/${user.id}`,
       result: 'success',
       ip: getIp(req),
-      metadata: { changes: Object.keys(updates) },
+      metadata: { changes: Object.keys(updates).filter((k) => k !== 'password_hash').concat(updates.password_hash ? ['password_temporal'] : []) },
     });
 
     res.json({ id: user.id, name: user.name, email: user.email, role: user.role, active: user.active, cargo_titulo: user.cargo_titulo });

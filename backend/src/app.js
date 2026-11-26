@@ -139,15 +139,20 @@ app.use(rateLimit({
   message: { error: true, message: 'Demasiadas solicitudes, intente de nuevo en un minuto.' },
 }));
 
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
+// 1 MB basta para un lote de sincronización de 100 documentos; los archivos (firma,
+// plantillas) llegan por multipart, no por aquí (auditoría 2026-11-26, M-8).
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(sanitize);
 
 if (process.env.NODE_ENV !== 'test') {
   morgan.token('req-id', (req) => req.id);
+  // Sin la consulta (?cedula=…, ?beneficiary=…): son datos personales y no deben quedar
+  // en los registros de Render (auditoría 2026-11-26, M-2).
+  morgan.token('path', (req) => (req.originalUrl || req.url || '').split('?')[0]);
   const morganFmt = process.env.NODE_ENV === 'production'
-    ? ':req-id :remote-addr :method :url :status :res[content-length] - :response-time ms'
-    : ':req-id :method :url :status :response-time ms';
+    ? ':req-id :remote-addr :method :path :status :res[content-length] - :response-time ms'
+    : ':req-id :method :path :status :response-time ms';
   app.use(morgan(morganFmt));
 }
 
