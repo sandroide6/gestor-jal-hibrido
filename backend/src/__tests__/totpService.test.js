@@ -64,3 +64,24 @@ describe('verifyToken()', () => {
   });
 
 });
+
+describe('M-5: secreto cifrado y código de un solo uso', () => {
+  it('sealSecret cifra y openSecret recupera; un secreto viejo en claro se sigue leyendo', () => {
+    const sellado = totpService.sealSecret('JBSWY3DPEHPK3PXP');
+    expect(sellado.startsWith('enc:')).toBe(true);
+    expect(sellado).not.toContain('JBSWY3DPEHPK3PXP');
+    expect(totpService.openSecret(sellado)).toBe('JBSWY3DPEHPK3PXP');
+    expect(totpService.openSecret('JBSWY3DPEHPK3PXP')).toBe('JBSWY3DPEHPK3PXP');
+  });
+
+  it('verifyFresh acepta un código válido la primera vez y lo rechaza la segunda', () => {
+    const secret = speakeasy.generateSecret({ length: 20 });
+    const sellado = totpService.sealSecret(secret.base32);
+    const token = speakeasy.totp({ secret: secret.base32, encoding: 'base32' });
+    const primero = totpService.verifyFresh(sellado, token, null);
+    expect(primero.ok).toBe(true);
+    const segundo = totpService.verifyFresh(sellado, token, String(primero.step));
+    expect(segundo.ok).toBe(false);
+    expect(segundo.reused).toBe(true);
+  });
+});

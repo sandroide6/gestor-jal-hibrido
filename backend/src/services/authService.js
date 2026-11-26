@@ -17,6 +17,8 @@ const REFRESH_EXPIRY = '30d';
 // falta al menos 3 orígenes distintos en 15 minutos.
 const MAX_FAILED_ATTEMPTS = 30;
 const LOCK_DURATION_MS = 15 * 60 * 1000; // 15 minutos
+// Códigos de dos pasos fallidos seguidos antes de bloquear la cuenta (auditoría 2026-11-26, M-5)
+const MAX_2FA_FAILED_ATTEMPTS = 10;
 
 // En producción, las claves RS256 vienen de variables de entorno.
 // En desarrollo sin clave configurada se usa HS256 como fallback seguro.
@@ -314,4 +316,4 @@ function issueRefreshToken(payload) {
   return issueToken({ ...payload, type: 'refresh' }, REFRESH_EXPIRY);
 }
 
-module.exports = { MAX_FAILED_ATTEMPTS, login, loginWithGoogle, refresh, verifyToken, hashPassword, comparePassword, issueAccessToken, issueRefreshToken };
+module.exports = { MAX_FAILED_ATTEMPTS, MAX_2FA_FAILED_ATTEMPTS, LOCK_DURATION_MS, login, loginWithGoogle, refresh, verifyToken, hashPassword, comparePassword, issueAccessToken, issueRefreshToken };

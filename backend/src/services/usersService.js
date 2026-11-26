@@ -64,7 +64,7 @@ async function findUserWithPassword(userId) {
 
 async function getUserProfile(userId) {
   return User.findByPk(userId, {
-    attributes: ['id', 'name', 'email', 'role', 'cargo_titulo', 'signature_path', 'signature_data', 'created_at'],
+    attributes: ['id', 'name', 'email', 'role', 'cargo_titulo', 'signature_path', 'signature_data', 'totp_enabled', 'created_at'],
   });
 }
 

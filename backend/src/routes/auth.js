@@ -158,7 +158,7 @@ router.patch('/change-password',authenticate, validate(authSchemas.changePasswor
 
 // 2FA
 router.post('/2fa/validate', totpLimiter, validate(twoFASchemas.validate2fa), twoFAController.validate);
-router.post('/2fa/setup',    authenticate, twoFAController.setup);
+router.post('/2fa/setup',    authenticate, totpLimiter, validate(twoFASchemas.setup), twoFAController.setup);
 // totpLimiter también aquí: sin él, un atacante con un access token robado podía
 // probar hasta 100 códigos TOTP/min (límite global) contra /enable o /disable, sin
 // bloqueo de cuenta por intentos fallidos (a diferencia del login).

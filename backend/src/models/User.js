@@ -62,8 +62,14 @@ module.exports = (sequelize) =>
         type: DataTypes.TEXT,
         allowNull: true,
       },
+      // Cifrado con ENCRYPTION_KEY, prefijo «enc:» (auditoría 2026-11-26, M-5)
       totp_secret: {
-        type: DataTypes.STRING(64),
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
+      // Último paso de 30 s aceptado: un código de dos pasos sirve una sola vez
+      totp_last_step: {
+        type: DataTypes.BIGINT,
         allowNull: true,
       },
       totp_enabled: {
@@ -92,7 +98,7 @@ module.exports = (sequelize) =>
       paranoid: true,
       deletedAt: 'deleted_at',
       defaultScope: {
-        attributes: { exclude: ['password_hash', 'totp_secret'] },
+        attributes: { exclude: ['password_hash', 'totp_secret', 'totp_last_step'] },
       },
       scopes: {
         withPassword: { attributes: {} },

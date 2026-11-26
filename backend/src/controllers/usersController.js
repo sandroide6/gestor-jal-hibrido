@@ -150,6 +150,7 @@ async function me(req, res, next) {
       role: user.role,
       cargo_titulo: user.cargo_titulo,
       has_firma: !!(user.signature_data || (user.signature_path && fs.existsSync(user.signature_path))),
+      totp_enabled: !!user.totp_enabled,
       jal: jal ? { id: jal.id, name: jal.name } : null,
       created_at: user.created_at,
     });
