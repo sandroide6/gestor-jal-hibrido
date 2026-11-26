@@ -23,7 +23,7 @@ La documentación es **amplia y en general honesta**: marca lo no verificado, se
 | Información desactualizada (DES) | 12 | 10 | AD-19 (changelog y etiquetas), AD-24 (tutoriales) |
 | Funciones documentadas que ya no existen (INE) | 2 | 2 | — |
 | Funciones existentes sin documentar (SIN) | 2 | 2 | — |
-| Contradicciones (CON) | 3 | 1 | AD-20 (nombre del autor), AD-22 (PR #58) |
+| Contradicciones (CON) | 3 | 2 | AD-20 (nombre del autor) |
 | Afirmaciones sin evidencia o inexactas (EVI) | 3 | 3 | — |
 | Configuraciones no explicadas (CFG) | 2 (7 variables) | 2 | — |
 | Enlaces rotos (ENL) | 1 | 1 | — |
@@ -59,7 +59,7 @@ Tipo: **DES** desactualizado · **INE** función documentada que no existe · **
 | AD-19 | `CHANGELOG.md` | DES | No registra las correcciones de seguridad de la PR #56; 5 secciones «Sin publicar»; ninguna etiqueta en Git | No se cambia aquí: se cierra al etiquetar `v2.2.0` (N1-02) | **Pendiente** |
 | AD-20 | `README.md` / PR #46 | CON | Autor «Santiago Echeverri» en el README, «Santiago Andrés Echeverri» en la PR #46 y «Santiago Andrés Echeverri Montoya» como nombre completo | Recomendación de unificar al publicar la licencia | **Pendiente (decisión del autor)** |
 | AD-21 | Carpeta jurídica, `LEEME-PRIMERO.md` (21-11) | EVI | Dice que la licencia MIT «quedó hecha»; no está en `main` | Corregido el 26-11-2026 en la carpeta del proyecto: ahora dice que la licencia está preparada y sin publicar, y usa el nombre completo del autor | **Corregido** |
-| AD-22 | PR #58, `13_TRANSFERENCIA_TECNOLOGICA.md` paso 9 | CON | Usa «versión visible en `/v1/health`» como evidencia; desde la PR #56 (B-10) la salud ya no muestra la versión, a propósito | Señalado aquí; corregir en la PR #58 antes de fusionarla (usar el commit en Render o la etiqueta) | **Pendiente** (otra PR) |
+| AD-22 | PR #58, `13_TRANSFERENCIA_TECNOLOGICA.md` paso 9 | CON | Usa «versión visible en `/v1/health`» como evidencia; desde la PR #56 (B-10) la salud ya no muestra la versión, a propósito | Corregido en la PR #58 (commit `2dff19e`), también en los manuales de instalación y mantenimiento y en F-01 | **Corregido** |
 | AD-23 | Material de divulgación y propuesta ejecutiva | CON | Riesgo de presentar el proyecto como «Open Source» o gratuito garantizado | Fórmulas recomendadas en el [resumen ejecutivo](11_RESUMEN_EJECUTIVO_INSTITUCIONAL.md) | Corregido en este paquete |
 | AD-24 | `docs/05_TUTORIALES/` y portal | DES | Videos sin voz ni subtítulos; parte de las capturas muestra la interfaz anterior | Mejora N2-02 | **Pendiente** |
 | AD-25 | Documentos pedidos que no existían | FAL | Alcance y limitaciones; gratuidad; licenciamiento abierto; matriz de completitud; responsabilidades; comparación de madurez; hoja de ruta por niveles; informe final; índice por lector | Creados en esta carpeta | Corregido |

@@ -34,6 +34,7 @@ Cada propuesta sale de una limitación concreta del [documento de alcance y limi
 | N2-02 | Tutoriales sin voz ni subtítulos | Regrabar con la interfaz actual, voz y `.vtt` | Accesibilidad y capacitación | Media | 8–12 h | — | 0 | Media | 12 videos con subtítulos en el portal | §2.2 |
 | N2-03 | Modo sin conexión sin probar en un navegador real; accesibilidad sin prueba manual con lector de pantalla | Pruebas manuales P-20 y P-11 | Confirmar lo que hoy solo prueban las pruebas automáticas | Baja | 3–4 h | — | 0 | Media | Acta de prueba con resultados | §2.2 |
 | N2-05 | La política de datos se exige solo en la pantalla | Exigirla en el servidor (P-19) | Cumplimiento verificable | Baja | 1–2 h | Usuarios antiguos sin aceptación: se les pide al entrar | 0 | Media | La API responde 403 sin aceptación; prueba automática | E-07 |
+| M-13 | Con muchas JAL instaladas no se ve de un vistazo cuáles responden | Tarea programada o página que consulte `/v1/health` de cada instalación | Coordinación de varias instalaciones | Baja | 3–6 h | — | 0 | Alta antes de la 3.ª instalación | Lista con el estado de todas las instalaciones | PR #58 |
 | N2-04 | Restauración probada solo de forma automática | Ensayo manual trimestral por el responsable técnico | Confianza en la recuperación | Baja | 1–2 h cada 3 meses | — | 0 | Media | Acta del ensayo | §5 |
 
 ## Nivel 3 — Evolución avanzada, manteniendo costo monetario cero
@@ -42,9 +43,7 @@ Requieren más desarrollo o personas, no dinero.
 
 | ID | Área | Propuesta | Beneficio | Complejidad | Esfuerzo | Dependencias | Riesgos | Prioridad | Criterio de aceptación |
 |---|---|---|---|---|---|---|---|---|---|
-| M-01, M-02 | Administración institucional | Configuración inicial de la JAL por comando o pantalla; nombre y logo leídos de la base | Instalar una JAL nueva sin programar | Media | 10–18 h | — | Errores de configuración | Alta al llevarlo a otra JAL | Crear una JAL de prueba sin SQL |
-| M-03 | Seguridad | Aislamiento por JAL impuesto por la base (RLS) o prueba obligatoria en CI | Defensa en profundidad | Media-alta | 8–16 h | M-01 | Consultas más lentas | Baja (cada JAL tiene su propia base) | Prueba de aislamiento en la CI |
-| M-04 | Recuperación | Restaurar una sola JAL desde su zip | Recuperación selectiva | Media | 8–12 h | — | Choques de identificadores | Media | Restauración de una JAL en base vacía |
+| M-01 a M-04 | Varias JAL en una misma base | Alta de JAL, nombre en tiempo de ejecución, aislamiento por la base y restauración de una sola JAL | Solo servirían si se agruparan JAL en una instalación | — | 26–46 h | — | — | **No necesarias** con una instalación por JAL | — |
 | M-05, M-06 | Configuración | Código territorial y módulos por JAL | Orden y flexibilidad | Baja | 5–8 h | — | — | Baja | Un módulo oculto para una JAL |
 | N3-01 | Observabilidad | Tablero simple de uso (documentos por día, tiempos de PDF, tamaño de base) a partir del registro y del resumen del respaldo | Medir la capacidad real en lugar de estimarla | Media | 8–12 h | — | Exponer datos: solo cifras agregadas | Media | Tablero con las 5 mediciones del plan maestro |
 | N3-02 | Gestión documental | Búsqueda por texto completo dentro de los documentos | Encontrar documentos por su contenido | Media | 10–20 h | Crecimiento de la base | Más espacio en la base | Baja | Búsqueda de una frase devuelve el documento |

@@ -35,7 +35,7 @@
 | 2.11 | Activar el reporte privado de vulnerabilidades | C | 🔒 pendiente de validación | Albert | *Settings › Code security* |
 | 2.12 | Canal de avisos de fallas | O | ❌ (omitido a propósito) | Albert | Aviso de prueba |
 | 2.13 | Exigir la aceptación de la política en el servidor (P-19) | O | ❌ | Técnico | Prueba automática |
-| 2.14 | Mejoras M-08 a M-12 | O | ❌ | Técnico | Criterios de la hoja de ruta |
+| 2.14 | Mejoras M-08 a M-13 (M-12 antes de la 2.ª instalación, M-13 antes de la 3.ª) | O | ❌ | Técnico | Criterios de la hoja de ruta |
 
 ## 3. Cuentas, accesos y secretos
 
@@ -53,7 +53,7 @@
 |---|---|---|---|---|
 | 4.1 | Paquete documental completo e índice maestro | C | ✅ (este paquete) | — |
 | 4.2 | Versiones institucionales en PDF | C | ✅ | — |
-| 4.3 | Corregir el `LEEME-PRIMERO.md` del paquete jurídico (AD-21) y el paso 9 de la PR #58 (AD-22); alinear la PR #58 con una instalación por JAL | C | ⏳ AD-21 corregido; AD-22 y la alineación, en la PR #58 | Autor |
+| 4.3 | Corregir el `LEEME-PRIMERO.md` del paquete jurídico (AD-21) y el paso 9 de la PR #58 (AD-22); alinear la PR #58 con una instalación por JAL | C | ✅ (PR #58, commit `2dff19e`) | Autor |
 | 4.4 | Capacitación del administrador y del responsable técnico, con listas de asistencia | C | ❌ | Operador, autor |
 | 4.5 | Responsable técnico hizo solo un despliegue y una restauración de prueba | C | ❌ | Responsable técnico |
 | 4.6 | Tutoriales con voz y subtítulos | O | ❌ | — |

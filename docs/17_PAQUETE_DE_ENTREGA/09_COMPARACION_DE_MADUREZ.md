@@ -27,7 +27,7 @@
 ## Qué haría falta para el máximo potencial
 
 1. **Decisiones institucionales** (no técnicas): titularidad y licencia, responsable del tratamiento, entidad operadora, horas asignadas.
-2. **≈ 40 a 70 horas** de desarrollo para las mejoras M-01 a M-12 (estimación del plan maestro) y otras 50 a 100 horas para el resto del nivel 3 (estimación).
+2. **≈ 40 a 70 horas** de desarrollo para las mejoras M-07 a M-13 (≈ 12 a 21 h; M-01 a M-04 ya no hacen falta) y otras 50 a 100 horas para el resto del nivel 3 (estimación).
 3. **Presupuesto opcional** solo si se busca el nivel institucional avanzado.
 
 La versión actual no es una versión incompleta de la avanzada: es una solución terminada para su propósito (una JAL, costo cero, operación sencilla). Las otras dos columnas describen hacia dónde puede crecer si alguien decide invertir tiempo o dinero.

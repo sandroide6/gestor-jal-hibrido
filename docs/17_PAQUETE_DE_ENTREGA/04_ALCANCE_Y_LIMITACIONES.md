@@ -44,7 +44,7 @@ Hoy está en uso en la **JAL Comuna 12 – La América, de Medellín** (`https:/
 | Copia en un equipo de la JAL (agente de respaldo) | El programa existe; falta instalarlo con su credencial en un equipo de la sede | `scripts/windows/`; M-07 de `PROJECT_STATUS.md` |
 | Zip de «Hacer una copia ahora» | Sirve para exportar; **no** hay función para restaurar desde ese zip | P-17 |
 | Tutoriales en video | 12 videos sin voz ni subtítulos; parte de las imágenes muestra la interfaz anterior | `docs/05_TUTORIALES/INVENTARIO_Y_CAPACITACION.md` |
-| Varias JAL en una misma instalación | El código separa los datos por JAL, pero no hay pantalla ni comando para **crear** una JAL nueva y el nombre en pantalla se fija al compilar | MJ-01, M-01, M-02 en `docs/15_DISTRIBUCION/09_SISTEMA_DE_CONFIGURACION_Y_VERSIONES.md` (PR #58) |
+| Varias JAL en una misma instalación | No aplica al modelo elegido: cada JAL tiene su propia instalación. El código separa los datos por JAL, pero no hay pantalla para crear otra JAL dentro de la misma base | M-01 a M-04, marcadas como no necesarias en `docs/15_DISTRIBUCION/09_SISTEMA_DE_CONFIGURACION_Y_VERSIONES.md` (PR #58) |
 
 ### 2.3 Fuera del alcance de esta versión
 
@@ -97,9 +97,9 @@ No son errores: nunca formaron parte del encargo. Están en la [hoja de ruta](08
 | ID | Descripción | Causa | Impacto | Gravedad | Solución temporal | Posible solución | Costo | Resp. | Evidencia |
 |---|---|---|---|---|---|---|---|---|---|
 | B-01 | No hay firma digital certificada | Fuera del encargo | El documento no tiene validez de firma digital ante terceros | Media | Firma manuscrita en el impreso cuando se requiera | Integrar un proveedor certificado (nivel 4, con costo) | Variable | JAL/OP | `PROJECT_STATUS.md` §2 |
-| B-02 | No se puede crear una JAL nueva desde el aplicativo | Diseñado para una JAL | Incorporar otra JAL exige una instrucción en la base de datos | Media | Procedimiento técnico documentado | M-01 (6–10 h) | 0 COP | RT | MJ-01 |
-| B-03 | El nombre de la JAL en pantalla se fija al compilar (`VITE_JAL_NOMBRE`) | Diseño inicial | Una instalación muestra un solo nombre | Baja con 1 JAL | Compilar una vez por JAL | M-02 (4–8 h) | 0 COP | RT | `frontend/src/components/ui/AppLayout.jsx` |
-| B-04 | No se restaura una sola JAL ni el zip del panel | Fuera del alcance | Restaurar implica la base completa | Baja con 1 JAL | Restauración completa | M-04 (8–12 h) | 0 COP | RT | P-17, MJ-06 |
+| B-02 | No se puede crear una JAL nueva desde el aplicativo | Diseñado para una JAL | Incorporar otra JAL exige una instrucción en la base de datos | Media | Cada JAL nueva es una instalación nueva, con el manual de instalación | No necesaria (M-01) | 0 COP | RT | MJ-01 |
+| B-03 | El nombre de la JAL en pantalla se fija al compilar (`VITE_JAL_NOMBRE`) | Diseño inicial | Una instalación muestra un solo nombre | Baja con 1 JAL | Cada instalación compila con su nombre | No necesaria (M-02) | 0 COP | RT | `frontend/src/components/ui/AppLayout.jsx` |
+| B-04 | No se restaura una sola JAL ni el zip del panel | Fuera del alcance | Restaurar implica la base completa | Baja con 1 JAL | Restauración completa, que es de una sola JAL | No necesaria (M-04) | 0 COP | RT | P-17, MJ-06 |
 | B-05 | Sin ventanilla ciudadana, correo saliente, notificaciones push ni interoperabilidad | Fuera del alcance | Procesos fuera del aplicativo | Baja | — | Nivel 3 de la hoja de ruta | 0 COP a variable | OP | `PROJECT_STATUS.md` §2 |
 
 ### C. Limitaciones operativas (dependen de la institución)

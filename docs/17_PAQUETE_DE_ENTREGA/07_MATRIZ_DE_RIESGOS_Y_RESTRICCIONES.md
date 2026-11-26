@@ -2,7 +2,7 @@
 
 **Corte:** 26-11-2026. Probabilidad (P) e impacto (I) de 1 a 5; nivel = P × I (15 o más: atender primero).
 
-La matriz de riesgos de distribución RD-01 a RD-20 del plan maestro ([`docs/15_DISTRIBUCION/15_MATRIZ_DE_RIESGOS.md`](../15_DISTRIBUCION/15_MATRIZ_DE_RIESGOS.md), PR #58) sigue vigente y no se copia aquí. Este documento (1) separa las **restricciones**, que son condiciones fijas y no probabilidades, (2) agrega los riesgos que encontró esta auditoría y (3) actualiza los que cambiaron.
+La matriz de riesgos de distribución RD-01 a RD-23 del plan maestro ([`docs/15_DISTRIBUCION/15_MATRIZ_DE_RIESGOS.md`](../15_DISTRIBUCION/15_MATRIZ_DE_RIESGOS.md), PR #58) sigue vigente y no se copia aquí. Este documento (1) separa las **restricciones**, que son condiciones fijas y no probabilidades, (2) agrega los riesgos que encontró esta auditoría y (3) actualiza los que cambiaron.
 
 ## 1. Restricciones (condiciones que no se pueden quitar, solo administrar)
 
