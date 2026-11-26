@@ -1,4 +1,5 @@
 'use strict';
+const logger = require('../config/logger');
 // Sincronización de documentos creados sin conexión.
 //
 // Desde la auditoría de producción 2026-11-05 (P0-2) esta ruta ya no genera el
@@ -105,11 +106,15 @@ async function processBatch({ operations, userId, jalId, role, ip }) {
         metadata: { localId: op.payload?.localId, error: err.message, code: err.code },
       });
 
+      // Un error interno no le muestra al usuario el texto técnico (auditoría 2026-11-26,
+      // B-4): puede traer nombres de tablas o rutas del servidor.
+      const interno = !err.status || err.status >= 500;
+      if (interno) logger.error({ err, localId: op.payload?.localId }, 'sync: error interno en un elemento del lote');
       results.push({
         localId: op.payload?.localId,
         status: err.code === 'DOC_TYPE_NOT_FOUND' ? 'conflict' : 'error',
         code: err.code,
-        message: err.message,
+        message: interno ? 'No se pudo guardar en el servidor. Se volverá a intentar.' : err.message,
       });
     }
   }

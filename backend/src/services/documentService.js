@@ -433,7 +433,17 @@ async function annulDocument(id, jalId, { userId, motivo, ip }) {
     throw Object.assign(new Error(`El radicado ${doc.numero_radicado} ya estaba anulado.`), { status: 409 });
   }
 
-  await doc.update({ anulado_at: new Date(), anulado_por: userId, motivo_anulacion: texto });
+  // Condicionado a que siga sin anular (auditoría 2026-11-26, B-1): si dos personas
+  // anulan a la vez, solo una gana y la otra recibe el 409, sin pisar el motivo.
+  const now = new Date();
+  const [cambiadas] = await Document.update(
+    { anulado_at: now, anulado_por: userId, motivo_anulacion: texto },
+    { where: { id, jal_id: jalId, anulado_at: null } },
+  );
+  if (cambiadas !== 1) {
+    throw Object.assign(new Error(`El radicado ${doc.numero_radicado} ya estaba anulado.`), { status: 409 });
+  }
+  Object.assign(doc, { anulado_at: now, anulado_por: userId, motivo_anulacion: texto });
 
   await audit.log({
     userId,

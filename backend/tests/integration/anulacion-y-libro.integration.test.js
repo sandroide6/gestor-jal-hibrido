@@ -99,3 +99,18 @@ describe('Anulación de radicados y libro de radicación', () => {
     expect(r[10]).toBe('Consecutivo completo');
   }, 60000);
 });
+
+describe('B-1: dos anulaciones a la vez', () => {
+  it('solo una gana; la otra recibe 409 y el motivo no se pisa', async () => {
+    const d = await emitir();
+    const anular = (motivo) => con(admin, request(app).post(`/v1/documents/${d.id}/anular`)).send({ motivo });
+    const res = await Promise.all([anular('Motivo de la primera persona'), anular('Motivo de la segunda persona')]);
+    const codigos = res.map((r) => r.status).sort();
+    expect(codigos).toEqual([200, 409]);
+    const ganador = res.find((r) => r.status === 200);
+    const fila = await models.Document.findByPk(d.id, { attributes: ['motivo_anulacion'] });
+    expect(fila.motivo_anulacion).toBe(ganador.request._data.motivo);
+    const logs = await models.AuditLog.count({ where: { action: 'document.annul', resource: `documents/${d.id}` } });
+    expect(logs).toBe(1);
+  }, 60000);
+});

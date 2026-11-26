@@ -42,6 +42,31 @@ function validateTemplateVars(buffer, fieldNames) {
   return unknown.length ? [`Variables en la plantilla sin campo definido: ${unknown.join(', ')}`] : [];
 }
 
+// Auditoría 2026-11-26 (B-5): una plantilla .docx es un zip. Se rechaza la que al
+// descomprimirse pase de 50 MB (bomba zip) y la que pida traer archivos de internet
+// (imágenes, plantillas o marcos con TargetMode="External"), que LibreOffice podría ir
+// a buscar al convertir a PDF. Los enlaces (hipervínculos) externos sí se permiten.
+const MAX_TEMPLATE_UNZIPPED = 50 * 1024 * 1024;
+function checkTemplateSafety(buffer) {
+  let zip;
+  try { zip = new (getPizZip())(buffer); } catch { return 'El archivo no es un .docx válido.'; }
+  const files = Object.values(zip.files);
+  if (!zip.file('word/document.xml')) return 'El archivo no es un .docx válido.';
+  const total = files.reduce((n, f) => n + (f._data?.uncompressedSize || 0), 0);
+  if (total > MAX_TEMPLATE_UNZIPPED) return 'La plantilla es demasiado grande al abrirla (máximo 50 MB).';
+  for (const f of files) {
+    if (f.dir || !f.name.endsWith('.rels')) continue;
+    const xml = f.asText();
+    if (xml.length > 5 * 1024 * 1024) return 'La plantilla tiene un formato no admitido.';
+    for (const rel of xml.match(/<Relationship\b[^>]*>/g) || []) {
+      if (/TargetMode\s*=\s*["']External["']/i.test(rel) && !/\/hyperlink["']/i.test(rel)) {
+        return 'La plantilla trae imágenes o archivos enlazados desde internet. Inserte las imágenes dentro del documento y vuelva a subirla.';
+      }
+    }
+  }
+  return null;
+}
+
 // ── Handlers ──────────────────────────────────────────────
 
 async function list(req, res, next) {
@@ -66,6 +91,8 @@ async function create(req, res, next) {
     if (req.file) {
       const buffer = await fs.readFile(req.file.path);
       await fs.unlink(req.file.path);
+      const unsafe = checkTemplateSafety(buffer);
+      if (unsafe) return res.status(400).json({ error: true, code: 'TEMPLATE_REJECTED', message: unsafe });
       templateData = `data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,${buffer.toString('base64')}`;
       warnings = validateTemplateVars(buffer, names);
     }
@@ -117,6 +144,8 @@ async function update(req, res, next) {
     if (req.file) {
       const buffer = await fs.readFile(req.file.path);
       await fs.unlink(req.file.path);
+      const unsafe = checkTemplateSafety(buffer);
+      if (unsafe) return res.status(400).json({ error: true, code: 'TEMPLATE_REJECTED', message: unsafe });
       updates.template_data = `data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,${buffer.toString('base64')}`;
       updates.template_path = null;
       const fieldNames = (updates.fields || docType.fields || []).map((f) => f.name);
@@ -170,4 +199,4 @@ async function getTemplate(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { list, getOne, create, update, getTemplate, validateTemplateVars };
+module.exports = { list, getOne, create, update, getTemplate, validateTemplateVars, checkTemplateSafety };

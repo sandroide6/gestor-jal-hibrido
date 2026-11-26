@@ -164,8 +164,11 @@ fs.mkdirSync(storagePath, { recursive: true });
 // métricas solo se sirven fuera de producción.
 app.get('/metrics', async (req, res) => {
   const token = process.env.METRICS_TOKEN;
+  // Comparación de tiempo constante (auditoría 2026-11-26, B-10)
+  const given = Buffer.from(String(req.headers.authorization || ''));
+  const wanted = Buffer.from(`Bearer ${token || ''}`);
   const allowed = token
-    ? req.headers.authorization === `Bearer ${token}`
+    ? given.length === wanted.length && require('crypto').timingSafeEqual(given, wanted)
     : process.env.NODE_ENV !== 'production';
   if (!allowed) return res.status(404).json({ error: true, message: 'Ruta no encontrada' });
   res.set('Content-Type', register.contentType);

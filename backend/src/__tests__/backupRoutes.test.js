@@ -29,7 +29,7 @@ function adminToken(jalId = 'jal-1') {
 
 function signState(jalId, userId = 'admin-1', overrides = {}) {
   return jwt.sign(
-    { type: 'drive_oauth_state', jal_id: jalId, sub: userId, ...overrides },
+    { type: 'drive_oauth_state', jal_id: jalId, sub: userId, jti: require('crypto').randomUUID(), ...overrides },
     JWT_SECRET,
     { algorithm: 'HS256', expiresIn: overrides.expiresIn || '10m' },
   );
@@ -195,5 +195,17 @@ describe('Resto de rutas de /v1/backup/drive siguen exigiendo auth de administra
   it('401 sin token en /disconnect', async () => {
     const res = await request(app).delete('/v1/backup/drive/disconnect');
     expect(res.status).toBe(401);
+  });
+});
+
+describe('B-8: el state del callback de Drive sirve una sola vez', () => {
+  it('el segundo uso del mismo state se rechaza', async () => {
+    vi.spyOn(drive, 'exchangeCode').mockResolvedValue({ access_token: 'a', refresh_token: 'r' });
+    vi.spyOn(models.Jal, 'findByPk').mockResolvedValue({ id: 'jal-1', config: {} });
+    vi.spyOn(models.Jal, 'update').mockResolvedValue([1]);
+    const state = signState('jal-1');
+    await request(app).get('/v1/backup/drive/callback').query({ code: 'c', state });
+    const res = await request(app).get('/v1/backup/drive/callback').query({ code: 'c', state });
+    expect(res.headers.location).toMatch(/error=invalid_state/);
   });
 });

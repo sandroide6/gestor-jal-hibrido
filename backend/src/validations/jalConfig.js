@@ -16,7 +16,8 @@ const institucion = Joi.object({
 
 const update = Joi.object({
   name:              Joi.string().min(2).max(200).optional(),
-  logo_url:          Joi.string().uri().max(500).allow('', null).optional(),
+  logo_url:          Joi.string().uri({ scheme: ['https'] }).max(500).allow('', null).optional()
+    .messages({ 'string.uriCustomScheme': 'El enlace del logo debe empezar por https://', 'string.uri': 'El enlace del logo debe empezar por https://' }),
   codigo_dependencia: Joi.string().max(20).pattern(/^[a-zA-Z0-9]*$/).allow('', null).optional(),
   institucion: institucion.optional(),
   features: Joi.object({
