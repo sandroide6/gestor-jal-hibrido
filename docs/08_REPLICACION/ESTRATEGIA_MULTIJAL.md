@@ -19,7 +19,7 @@
 | ID | Brecha | Efecto | Evidencia | Corrección propuesta |
 |---|---|---|---|---|
 | MJ-01 | Sin alta de JAL | Crear una JAL requiere SQL manual | Código | Comando o pantalla de superadministrador que cree la JAL, su administrador, tipos base y código de dependencia |
-| MJ-02 | El radicado es **único en toda la base**, pero el código de dependencia por defecto es `JAL` para todas | La segunda JAL que use el código por defecto **no puede generar** su primer documento: error 500 sin explicación | **Reproducido** el 31-10-2026: [colision-radicado-multijal.txt](../11_CALIDAD/evidencias/2026-10-31/colision-radicado-multijal.txt). Con un código propio (`PRUEBA2`) el documento se generó | Mientras tanto: código de dependencia único por JAL **antes** de emitir. Definitivo: migración reversible que cambie el índice único a (`jal_id`, `numero_radicado`), validar que el código no se repita y mostrar un mensaje claro |
+| MJ-02 | ~~El radicado es único en toda la base~~ **Cerrado el 26-11-2026** | — | Migración 33: el índice único es (`jal_id`, `numero_radicado`); «Configuración JAL» y `configurar-jal.js` impiden que dos JAL de la misma base usen el mismo código. Prueba: `tests/integration/radicado-multijal.integration.test.js` | Convención de código `JALC<n>`. Ver [Cómo funciona el radicado](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md) |
 | MJ-03 | Correo único global | Una persona que trabaje en dos JAL necesita dos correos | Índice `users_email_key` | Aceptable; o índice (`jal_id`, `email`) con cambio en el login |
 | MJ-04 | Aislamiento solo en la aplicación | Un error futuro en una consulta podría mezclar datos | Migración 26 | Políticas RLS por `jal_id` con un rol de aplicación que no sea dueño, o pruebas de aislamiento automáticas obligatorias en CI |
 | MJ-05 | Una sola configuración de servidor (Drive, Ollama, receptor local, plantillas por defecto) | Las integraciones son compartidas | `render.yaml` | Credenciales por JAL donde aplique |
@@ -30,7 +30,7 @@
 | Criterio | Modelo A: instalación independiente por JAL | Modelo B: una instalación para varias JAL |
 |---|---|---|
 | Aislamiento de datos | Total (bases separadas) | Lógico en la aplicación; verificado en pruebas, no impuesto por la base |
-| Listo hoy | **Sí**, con el procedimiento de la sección 4 | **No**: requiere cerrar MJ-01, MJ-02 y, recomendado, MJ-04 |
+| Listo hoy | **Sí**, con el procedimiento de la sección 4 | **No**: requiere cerrar MJ-01 y, recomendado, MJ-04 |
 | Costo de operación | Mayor: un backend y una base por JAL | Menor: una sola infraestructura |
 | Actualizaciones | Una por instalación | Una para todas |
 | Falla o incidente | Afecta a una JAL | Afecta a todas |
@@ -38,7 +38,7 @@
 | Responsable del tratamiento | Cada JAL o el Distrito, separado | Un responsable común o encargos por JAL; más complejo jurídicamente |
 | Recomendado para | Piloto con 1 a 3 JAL | Despliegue en muchas JAL, una vez cerradas las brechas |
 
-**Recomendación [Propuesta]:** Modelo A para la siguiente JAL. Pasar al Modelo B solo si la Subsecretaría decide extender el sistema a muchas JAL, con presupuesto para cerrar MJ-01, MJ-02 y MJ-04 y con un responsable técnico institucional.
+**Recomendación [Propuesta]:** Modelo A para la siguiente JAL. Pasar al Modelo B solo si la Subsecretaría decide extender el sistema a muchas JAL, con presupuesto para cerrar MJ-01 y MJ-04 y con un responsable técnico institucional.
 
 ## 4. Procedimiento para una segunda JAL (Modelo A)
 
@@ -66,7 +66,7 @@ Requisito previo: autorización de uso del software (titularidad resuelta) y res
 | La JAL 2 no encuentra personas atendidas por la JAL 1 | B | Pasa (S32) |
 | La auditoría de la JAL 2 no muestra acciones de la JAL 1 | B | Pasa (S33) |
 | La JAL 2 no ve los tipos de documento de la JAL 1 | B | Pasa (S34) |
-| Dos JAL con el código por defecto generan documentos | B | **Falla** (MJ-02) |
+| Dos JAL de la misma base generan documentos; cada una con su consecutivo | B | Pasa (26-11-2026, MJ-02 cerrado) |
 | Dos JAL con códigos distintos generan documentos | B | Pasa |
 | Notificaciones, reportes, exportación y copia del panel limitados a la JAL | B | **No probado** en ejecución; pendiente |
 | Instalaciones separadas no comparten datos | A | Por diseño (bases separadas); no requiere prueba de aplicación |

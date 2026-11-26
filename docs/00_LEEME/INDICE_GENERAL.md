@@ -23,7 +23,7 @@ El estado actual, la auditoría integral del 17-11-2026, la preparación para pr
 
 ## Configuración institucional (24-11-2026)
 
-Usuarios, roles y permisos, plantillas y sus variables, datos de contacto parametrizables, el script `configurar-jal.js` y cómo replicar en otra JAL: [`14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md`](../14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md). Dudas y pendientes, en un solo lugar: [`PENDIENTES_Y_DUDAS.md`](../14_CONFIGURACION_INSTITUCIONAL/PENDIENTES_Y_DUDAS.md).
+Usuarios, roles y permisos, plantillas y sus variables, datos de contacto parametrizables, el script `configurar-jal.js` y cómo replicar en otra JAL: [`14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md`](../14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md). Cómo se arma el número de radicado y cómo configurarlo en otra comuna: [`RADICADOS.md`](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md). Dudas y pendientes, en un solo lugar: [`PENDIENTES_Y_DUDAS.md`](../14_CONFIGURACION_INSTITUCIONAL/PENDIENTES_Y_DUDAS.md).
 
 ## Por dónde empezar
 

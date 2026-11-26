@@ -66,7 +66,7 @@ erDiagram
 | doc_type_name | varchar | Copia del nombre del tipo al emitir |
 | beneficiary_name 🟠, beneficiary_id 🟠 | varchar | Nombre y número de documento de la persona |
 | metadata 🟠 | jsonb | Todos los campos digitados (puede incluir dirección, teléfono, correo, barrio, etc., según la plantilla) |
-| numero_radicado | varchar | **Único en toda la base** (ver MJ-02) |
+| numero_radicado | varchar | Único por JAL (`jal_id`, `numero_radicado`), migración 33. Ver [Cómo funciona el radicado](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md) |
 | document_number | varchar | Único por JAL |
 | file_docx, file_pdf | bytea | Archivos generados |
 | file_path_docx, file_path_pdf | varchar | Rutas en disco (modalidad local) |
@@ -99,7 +99,7 @@ erDiagram
 | Índice | Efecto |
 |---|---|
 | `users_email_key` / `idx_users_email` (único) | Un correo no puede repetirse en dos JAL de la misma base. Hay dos índices equivalentes (redundancia menor) |
-| `idx_documents_numero_radicado_unique` (único, global) | Si dos JAL comparten código de dependencia, el segundo radicado igual **falla** (MJ-02) |
+| `idx_documents_jal_numero_radicado_unique` (`jal_id`, `numero_radicado`) | Radicado único dentro de cada JAL (reemplazó al índice global, MJ-02) |
 | `idx_documents_jal_number` (único por JAL, parcial) | Consecutivo interno por JAL |
 | `radicado_counters_pkey` (`jal_id`, `year`, `tipo_tramite`) | Consecutivo atómico con `INSERT … ON CONFLICT` |
 | Índices de rendimiento (migración 17) | Consultas por JAL, fecha y usuario |

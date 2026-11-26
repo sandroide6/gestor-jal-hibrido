@@ -11,6 +11,7 @@ const { PDFDocument, rgb, StandardFonts } = require('pdf-lib');
 const PizZip = require('pizzip');
 const Docxtemplater = require('docxtemplater');
 const ImageModule = require('docxtemplater-image-module-free');
+const { fechaEnLetras } = require('../utils/zonaHoraria');
 const mammoth = require('mammoth');
 const libreOfficeConverter = require('./libreOfficeConverter');
 
@@ -77,9 +78,7 @@ function buildDocxRows(fields, data) {
 }
 
 async function generateDocxProgrammatic({ jalName, docTypeName, fields, data, signaturePath, signatureBuffer, signatureMime }) {
-  const today = new Date().toLocaleDateString('es-CO', {
-    day: 'numeric', month: 'long', year: 'numeric',
-  });
+  const today = fechaEnLetras();
 
   const children = [
     new Paragraph({
@@ -315,9 +314,7 @@ async function generatePdf({ jalName, docTypeName, fields, data, signaturePath, 
   y -= 20;
 
   // Fecha
-  const today = new Date().toLocaleDateString('es-CO', {
-    day: 'numeric', month: 'long', year: 'numeric',
-  });
+  const today = fechaEnLetras();
   const dateText = `${data.jal_ciudad || 'Medellín'}, ${today}`;
   const dateW = fontReg.widthOfTextAtSize(dateText, 9);
   page.drawText(dateText, {

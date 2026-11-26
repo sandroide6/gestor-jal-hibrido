@@ -98,7 +98,7 @@ Qué cambió respecto de las plantillas anteriores:
 | `{jal_name}`, `{doc_type_name}`, `{beneficiary_name}`, `{beneficiary_id}` | Nombre de la JAL, del tipo y de la persona atendida |
 | `{jal_nombre_corto}`, `{jal_ciudad}`, `{jal_direccion}`, `{jal_telefono}`, `{jal_correo}`, `{jal_sitio_web}` | **Nuevas.** Datos de contacto de «Configuración» |
 
-Ninguna plantilla actual imprime `{numero_radicado}`: el radicado queda en el sistema y en el nombre del archivo, pero no en la hoja (P-06).
+Desde el 26-11-2026 las 5 plantillas oficiales imprimen «Radicado No. {numero_radicado}» bajo la fecha (P-06, decisión de Albert). Cómo se arma, cuándo se reinicia y cómo configurarlo en otra comuna: [Cómo funciona el radicado](RADICADOS.md).
 
 ## 5. Configuración institucional parametrizable
 

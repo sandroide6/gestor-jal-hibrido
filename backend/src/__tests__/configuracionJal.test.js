@@ -83,6 +83,16 @@ describe('planificar', () => {
   });
 });
 
+describe('código de dependencia', () => {
+  it('avisa si la JAL no tiene código propio y rechaza un código que ya usa otra JAL', () => {
+    const sinCodigo = cj.planificar(cj.validarConfiguracion({ jal_id: JAL_ID }), estadoBase());
+    expect(sinCodigo.advertencias.join(' ')).toMatch(/no tiene código de dependencia propio/);
+    const repetido = cj.planificar(cj.validarConfiguracion({ jal_id: JAL_ID, jal: { codigo_dependencia: 'jalc12' } }), estadoBase(), { codigosOtrasJal: ['JALC12'] });
+    expect(repetido.errores.join(' ')).toMatch(/JALC12 ya lo usa otra JAL/);
+    expect(repetido.jal.config.codigo_dependencia).toBe('JALC12');
+  });
+});
+
 describe('revisarPlantilla con las plantillas reales', () => {
   const dir = path.join(__dirname, '..', '..', 'plantillas');
   it('la citación usa {cargo_citado} y {jal_correo}, y ya no el marcador XXXXX', () => {
@@ -98,7 +108,7 @@ describe('revisarPlantilla con las plantillas reales', () => {
     const buf = fs.readFileSync(path.join(dir, 'Comunicado Oficial.docx'));
     const r = cj.revisarPlantilla(buf, [{ name: 'fecha' }, { name: 'destinatario' }, { name: 'asunto' }]);
     expect(r.faltantes).toEqual(['contenido']);
-    expect(r.imprimeRadicado).toBe(false);
+    expect(r.imprimeRadicado).toBe(true);
   });
 });
 

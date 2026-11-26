@@ -15,6 +15,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 - Documentación en `docs/14_CONFIGURACION_INSTITUCIONAL/` (configuración y pendientes)
 
 ### Cambiado
+- El radicado sale impreso («Radicado No. …») en las 5 plantillas oficiales
+- Radicado replicable en cualquier comuna: único por JAL (migración 33, cierra MJ-02), dos JAL de una misma base no pueden usar el mismo código, y el año y la fecha de expedición se toman en hora de Colombia (`JAL_ZONA_HORARIA`). Guía: `docs/14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md`
 - Plantillas de Certificado de Residencia y Certificado Labor Social reemplazadas por la versión vigente de la JAL (convertidas a plantilla sin datos personales). La labor social ya no pide dirección ni lugar del servicio (migración 32, reversible)
 
 ### Corregido

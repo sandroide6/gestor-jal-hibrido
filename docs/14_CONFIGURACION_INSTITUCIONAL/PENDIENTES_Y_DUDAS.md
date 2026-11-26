@@ -16,7 +16,7 @@ Pendiente para cada persona nueva: entregarle su contraseña temporal por un can
 | P-01 | Agregar más adelante a 3 ediles que en el exporte tienen correo de relleno (`correo@parcialN.com`), cuando se tenga su correo real | Decisión de Albert (24-11-2026): se agregan después; no bloquea | A |
 | P-04 | ~~Cuentas de prueba activas en producción~~ **Hecho**: las 2 cuentas `@correo.com` quedaron desactivadas (sus documentos se conservan) | — |
 | P-07 | Confirmar los datos de contacto institucionales: dirección Carrera 94 N° 47B – 30, teléfono 604 434 65 15, correo medellinjalc12@gmail.com, sitio en wixsite | Se tomaron del pie de las plantillas oficiales. El correo es al que las citaciones piden responder | A |
-| P-08 | **Código de dependencia** de la JAL | No viene en los exportes. Hoy los radicados salen `2026-JAL-SAL-…`. Cambiarlo no reinicia el consecutivo | A |
+| P-08 | ~~Código de dependencia de la JAL~~ **Decidido el 26-11-2026**: `JALC12` (Albert). Los radicados salen `2026-JALC12-SAL-000001`. Convención para otras comunas: `JALC<n>`. Ver [Cómo funciona el radicado](RADICADOS.md) | — |
 
 ## Dudas sobre usuarios
 
@@ -35,9 +35,9 @@ Pendiente para cada persona nueva: entregarle su contraseña temporal por un can
 | ID | Duda | Estado |
 |---|---|---|
 | P-05 | «Constancia de Residencia» (CR) | **Resuelto**: Albert indicó que ya no se usa; quedó desactivada en producción (no se borró). El trámite de residencia se hace con el «Certificado de Residencia», que tiene la plantilla oficial |
-| P-06 | Ninguna plantilla imprime el radicado | Para que salga en la hoja hay que agregar `{numero_radicado}` al Word. No se hizo porque cambia el formato oficial. ¿Se agrega? |
+| P-06 | Ninguna plantilla imprimía el radicado | **Resuelto el 26-11-2026**: Albert pidió que saliera en los documentos. Las 5 plantillas oficiales llevan «Radicado No. {numero_radicado}» bajo la fecha |
 | P-11 | «Revisión y aprobación»: el aplicativo solo tiene «marcar como revisado» (edil o administrador). No hay un estado de aprobado ni un flujo de varios pasos | Confirmar si basta. Un flujo de aprobación sería desarrollo nuevo |
-| P-12 | Los códigos CL, CS, CO y CR del exporte no existen como columna en la base actual | Se usan solo como referencia. Si deben salir en el radicado, sería desarrollo nuevo |
+| P-12 | Los códigos CL, CS, CO y CR del exporte no existen como columna en la base actual | Se usan solo como referencia. El radicado distingue por serie (SAL, ENT, INT), no por tipo de documento. Si deben salir en el radicado, sería desarrollo nuevo |
 | P-13 | Encabezados distintos: «Certificado Labor Social» dice «MUNICIPIO DE MEDELLÍN»; las demás «DISTRITO ESPECIAL…» (el Certificado de Residencia, «ALCALDIA DE MEDELLÍN DISTRITO ESPECIAL…») | Sigue así en las plantillas vigentes que entregó Albert el 24-11-2026. ¿Se unifica? |
 | P-14 | El Certificado Labor Social trae en el texto un celular además del teléfono fijo | **Resuelto**: Albert indicó dejar la plantilla tal como la entregó (25-11-2026) |
 | P-15 | La plantilla del Certificado de Residencia dice siempre «El ciudadano… identificado», «a petición de la interesada» y «para uso exclusivo de postulación a educación Superior» | **Resuelto**: Albert indicó dejarla tal como la entregó (25-11-2026); el texto no cambia según la persona ni el propósito |
