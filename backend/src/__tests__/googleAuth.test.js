@@ -9,6 +9,8 @@ const models = require('../models');
 const authService = require('../services/authService');
 const googleAuthService = require('../services/googleAuthService');
 const E = require('../config/errorCodes');
+const { mockRefreshTokens } = require('./helpers/refreshTokens');
+beforeEach(() => { mockRefreshTokens(); });
 
 const CLIENT_ID = 'prueba-123.apps.googleusercontent.com';
 const FAKE_JWT = 'aaa.bbb.ccc';

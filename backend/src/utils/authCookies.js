@@ -4,6 +4,7 @@ const crypto = require('crypto');
 // Deben coincidir con JWT_EXPIRY / REFRESH_EXPIRY en services/authService.js
 const ACCESS_TOKEN_MAX_AGE  = 8 * 60 * 60 * 1000;
 const REFRESH_TOKEN_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+const REFRESH_COOKIE_PATH = '/v1/auth';
 
 function isHttps(req) {
   return req.secure || req.headers['x-forwarded-proto'] === 'https';
@@ -40,8 +41,12 @@ function setAuthCookies(req, res, { accessToken, refreshToken, rememberMe = fals
     httpOnly: true, secure, sameSite, path: '/', ...sessionMaxAge,
   });
 
+  // Path /v1/auth (antes /v1/auth/refresh): así la cookie llega también a /v1/auth/logout,
+  // que la anula (auditoría 2026-11-26, M-4). Se borra la del path viejo para que el
+  // navegador no mande dos.
+  res.clearCookie('refresh_token', { path: '/v1/auth/refresh', secure, sameSite });
   res.cookie('refresh_token', refreshToken, {
-    httpOnly: true, secure, sameSite, path: '/v1/auth/refresh', ...refreshMaxAge,
+    httpOnly: true, secure, sameSite, path: REFRESH_COOKIE_PATH, ...refreshMaxAge,
   });
 
   const csrfToken = generateCsrfToken();
@@ -61,6 +66,7 @@ function clearAuthCookies(req, res) {
   const secure = isHttps(req);
   const sameSite = sameSitePolicy(secure);
   res.clearCookie('access_token',  { path: '/', secure, sameSite });
+  res.clearCookie('refresh_token', { path: REFRESH_COOKIE_PATH, secure, sameSite });
   res.clearCookie('refresh_token', { path: '/v1/auth/refresh', secure, sameSite });
   res.clearCookie('csrf_token',    { path: '/', secure, sameSite });
 }

@@ -3,7 +3,7 @@ const { getIp } = require('../utils/request');
 const authService = require('../services/authService');
 const googleAuthService = require('../services/googleAuthService');
 const { setAuthCookies, clearAuthCookies } = require('../utils/authCookies');
-const { AuditLog, User } = require('../models');
+const { AuditLog, User, RefreshToken } = require('../models');
 
 // Schemas en src/validations/auth.js — validate middleware aplicado en routes/auth.js
 
@@ -77,6 +77,9 @@ async function refresh(req, res, next) {
 
 async function logout(req, res, next) {
   try {
+    // Anula el token de renovación de este navegador (M-4): aunque alguien lo hubiera
+    // copiado, ya no sirve después de cerrar sesión.
+    await authService.revokeRefreshToken(req.cookies?.refresh_token).catch(() => {});
     if (req.user) {
       await AuditLog.create({
         user_id: req.user.sub,
@@ -121,7 +124,7 @@ async function changePassword(req, res, next) {
     const newAccessToken = authService.issueAccessToken({
       sub: user.id, jal_id: user.jal_id, role: user.role, name: user.name,
     });
-    const newRefreshToken = authService.issueRefreshToken({ sub: user.id });
+    const newRefreshToken = await authService.issueRefreshToken({ sub: user.id });
     setAuthCookies(req, res, { accessToken: newAccessToken, refreshToken: newRefreshToken, rememberMe: true });
 
     await AuditLog.create({
@@ -139,7 +142,9 @@ async function logoutAll(req, res, next) {
   try {
     const user = await User.findByPk(req.user.sub);
     if (!user) return res.status(404).json({ error: true, message: 'Usuario no encontrado' });
-    await user.update({ tokens_invalid_before: new Date() });
+    const now = new Date();
+    await user.update({ tokens_invalid_before: now });
+    await RefreshToken.update({ revoked_at: now }, { where: { user_id: user.id, revoked_at: null } });
     await AuditLog.create({
       user_id: user.id,
       action: 'auth.logout_all',

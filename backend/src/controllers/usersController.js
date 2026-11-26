@@ -189,7 +189,7 @@ async function updateMe(req, res, next) {
       // Esta sesión sigue: se reemiten sus tokens, como al cambiar la contraseña
       setAuthCookies(req, res, {
         accessToken: authService.issueAccessToken({ sub: user.id, jal_id: user.jal_id, role: user.role, name: user.name }),
-        refreshToken: authService.issueRefreshToken({ sub: user.id }),
+        refreshToken: await authService.issueRefreshToken({ sub: user.id }),
         rememberMe: true,
       });
     }

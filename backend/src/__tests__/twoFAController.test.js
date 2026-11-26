@@ -9,6 +9,7 @@ const models  = require('../models');
 const { mockActiveSessionUser } = require('./helpers/activeUser');
 const totpService  = require('../services/totpService');
 const authService  = require('../services/authService');
+const { mockRefreshTokens } = require('./helpers/refreshTokens');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
 
@@ -41,6 +42,7 @@ function nextIp() {
   return `10.10.10.${ipCounter}`;
 }
 
+beforeEach(() => { mockRefreshTokens(); });
 afterEach(() => vi.restoreAllMocks());
 
 // ── POST /2fa/setup ─────────────────────────────────────────
@@ -376,8 +378,9 @@ describe('POST /v1/auth/2fa/validate', () => {
     expect(cookies.some((c) => c.startsWith('csrf_token='))).toBe(true);
     // Regresión del bug de path corregido en esta sesión: antes decía '/auth/refresh'
     // (sin el prefijo /v1 real) y la cookie nunca llegaba a la ruta de refresh.
-    const refreshCookie = cookies.find((c) => c.startsWith('refresh_token='));
-    expect(refreshCookie).toMatch(/Path=\/v1\/auth\/refresh/i);
+    // Desde M-4 el path es /v1/auth (llega a refresh y a logout); la del path viejo se borra.
+    const refreshCookie = cookies.find((c) => c.startsWith('refresh_token=') && /Path=\/v1\/auth;/i.test(`${c};`));
+    expect(refreshCookie).toBeDefined();
   });
 
   it('un código ya usado no sirve otra vez y cuenta como fallo (M-5)', async () => {

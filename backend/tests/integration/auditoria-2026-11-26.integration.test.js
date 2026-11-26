@@ -138,3 +138,63 @@ describe('M-8: campos del formulario contra el tipo de documento', () => {
     expect(malo.status).toBe(400);
   }, 60000);
 });
+
+describe('M-4: tokens de renovación de un solo uso', () => {
+  const jwt = require('jsonwebtoken');
+  const refreshCookie = (res) => {
+    const raw = (res.headers['set-cookie'] || []).find((c) => c.startsWith('refresh_token=') && !c.startsWith('refresh_token=;'));
+    return raw ? raw.split(';')[0].slice('refresh_token='.length) : null;
+  };
+  const entrar = async (u) => {
+    const r = await request(app).post('/v1/auth/login').send({ email: u.email, password: u.password, remember_me: true });
+    return { refresh: refreshCookie(r), csrf: h.cookieValue(r, 'csrf_token') };
+  };
+  const renovar = (refresh, csrf) => request(app).post('/v1/auth/refresh')
+    .set('Cookie', [`refresh_token=${refresh}`, `csrf_token=${csrf}`]).set('X-CSRF-Token', csrf);
+
+  it('renovar entrega un token nuevo; reusar el viejo fuera del margen cierra todas las sesiones', async () => {
+    const { RefreshToken } = require('../../src/models');
+    const u = await h.createTestUser('auxiliar');
+    const s = await entrar(u);
+    const r1 = await renovar(s.refresh, s.csrf);
+    expect(r1.status).toBe(200);
+    const nuevo = refreshCookie(r1);
+    expect(nuevo).toBeTruthy();
+    expect(nuevo).not.toBe(s.refresh);
+
+    // Dentro del margen (dos pestañas a la vez) no se castiga
+    expect((await renovar(s.refresh, s.csrf)).status).toBe(200);
+
+    // Pasado el margen, reusar el viejo es señal de robo
+    const { jti } = jwt.decode(s.refresh);
+    await RefreshToken.update({ used_at: new Date(Date.now() - 5 * 60000) }, { where: { jti } });
+    const robo = await renovar(s.refresh, s.csrf);
+    expect(robo.status).toBe(401);
+    await new Promise((res) => setTimeout(res, 1100));
+    // ...y el token bueno del dueño también deja de servir: hay que volver a entrar
+    expect((await renovar(nuevo, s.csrf)).status).toBe(401);
+  }, 20000);
+
+  it('cerrar sesión anula el token de renovación de ese navegador', async () => {
+    const u = await h.createTestUser('auxiliar');
+    const r = await request(app).post('/v1/auth/login').send({ email: u.email, password: u.password, remember_me: true });
+    const refresh = refreshCookie(r);
+    const access = h.cookieValue(r, 'access_token');
+    const csrf = h.cookieValue(r, 'csrf_token');
+    const out = await request(app).post('/v1/auth/logout')
+      .set('Cookie', [`access_token=${access}`, `refresh_token=${refresh}`, `csrf_token=${csrf}`]).set('X-CSRF-Token', csrf);
+    expect(out.status).toBe(200);
+    expect((await renovar(refresh, csrf)).status).toBe(401);
+  });
+
+  it('un token de antes del cambio (sin jti) sirve una vez y se reemplaza', async () => {
+    const authService = require('../../src/services/authService');
+    const u = await h.createTestUser('auxiliar');
+    const csrf = 'csrf-legado';
+    const viejo = jwt.sign({ sub: u.id, type: 'refresh' }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '30d' });
+    expect(authService).toBeTruthy();
+    const r = await renovar(viejo, csrf);
+    expect(r.status).toBe(200);
+    expect(jwt.decode(refreshCookie(r)).jti).toBeTruthy();
+  });
+});

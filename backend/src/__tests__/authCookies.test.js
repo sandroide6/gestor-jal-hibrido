@@ -15,6 +15,7 @@ const app     = require('../app');
 const models  = require('../models');
 const { mockActiveSessionUser } = require('./helpers/activeUser');
 const authService = require('../services/authService');
+const { mockRefreshTokens } = require('./helpers/refreshTokens');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
 
@@ -40,6 +41,7 @@ function cookieMap(res) {
 beforeEach(() => {
   vi.spyOn(models.AuditLog, 'create').mockResolvedValue({});
 });
+beforeEach(() => { mockRefreshTokens(); });
 afterEach(() => vi.restoreAllMocks());
 
 describe('POST /v1/auth/login — cookies httpOnly, sin token en el body', () => {
@@ -62,7 +64,9 @@ describe('POST /v1/auth/login — cookies httpOnly, sin token en el body', () =>
 
     expect(cookies.refresh_token.value).toBe('fake-refresh-jwt');
     expect(cookies.refresh_token.attrs.some((a) => /^HttpOnly$/i.test(a))).toBe(true);
-    expect(cookies.refresh_token.attrs.some((a) => /^Path=\/v1\/auth\/refresh$/i.test(a))).toBe(true);
+    expect(cookies.refresh_token.attrs.some((a) => /^Path=\/v1\/auth$/i.test(a))).toBe(true);
+    // La cookie del path anterior (/v1/auth/refresh) se borra para que no viajen dos
+    expect(res.headers['set-cookie'].some((c) => c.startsWith('refresh_token=;') && /Path=\/v1\/auth\/refresh/i.test(c))).toBe(true);
 
     // csrf_token debe ser legible por JS — sin HttpOnly (es la mitad "double-submit")
     expect(cookies.csrf_token.value).toBeTruthy();

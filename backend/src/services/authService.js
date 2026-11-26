@@ -2,10 +2,12 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { Sequelize } = require('sequelize');
-const { User, AuditLog } = require('../models');
+const crypto = require('crypto');
+const { User, AuditLog, RefreshToken } = require('../models');
 const googleAuthService = require('./googleAuthService');
 const E = require('../config/errorCodes');
 const { tokenIssuedBefore } = require('../utils/tokenRevocation');
+const { sendAlert } = require('./alertService');
 
 const BCRYPT_ROUNDS = 12;
 const JWT_EXPIRY = '8h';
@@ -171,7 +173,7 @@ async function completeLogin(user, { ip, method }) {
   };
 
   const accessToken = issueToken(tokenPayload, JWT_EXPIRY);
-  const refreshToken = issueToken({ sub: user.id, type: 'refresh' }, REFRESH_EXPIRY);
+  const refreshToken = await issueRefreshToken({ sub: user.id });
 
   await AuditLog.create({
     user_id: user.id,
@@ -293,6 +295,8 @@ async function refresh({ refreshToken, ip }) {
     throw Object.assign(new Error('Sesión expirada. Inicie sesión nuevamente.'), { status: 401, code: E.AUTH_TOKEN_REVOKED });
   }
 
+  const familyId = await consumeRefreshToken({ payload, refreshToken, user, ip });
+
   const tokenPayload = {
     sub: user.id,
     jal_id: user.jal_id,
@@ -301,19 +305,99 @@ async function refresh({ refreshToken, ip }) {
   };
 
   const accessToken  = issueToken(tokenPayload, JWT_EXPIRY);
-  // Rotation: emite un nuevo refresh token en cada renovación
-  const newRefreshToken = issueToken({ sub: user.id, type: 'refresh' }, REFRESH_EXPIRY);
+  // Rotación: cada renovación entrega un token nuevo de la misma sesión (familia)
+  const newRefreshToken = await issueRefreshToken({ sub: user.id }, { familyId });
   await AuditLog.create({ user_id: user.id, action: 'auth.refresh', result: 'success', ip });
 
   return { token: accessToken, refreshToken: newRefreshToken };
+}
+
+// ── Tokens de renovación de un solo uso (auditoría 2026-11-26, M-4) ──────────
+// Cada token queda anotado en refresh_tokens y sirve una vez. Si llega uno ya usado
+// fuera del margen de carrera entre pestañas, alguien lo copió: se cierran todas las
+// sesiones de la persona y se avisa al administrador técnico.
+const REFRESH_REUSE_GRACE_MS = 30 * 1000;
+const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+function legacyJti(refreshToken) {
+  return `legacy:${crypto.createHash('sha256').update(refreshToken).digest('hex').slice(0, 64)}`;
+}
+
+async function revokeAllSessions(user, ip, reason) {
+  const now = new Date();
+  await user.update({ tokens_invalid_before: now });
+  await RefreshToken.update({ revoked_at: now }, { where: { user_id: user.id, revoked_at: null } });
+  await AuditLog.create({ user_id: user.id, action: 'auth.refresh.reuse', result: 'failure', ip, metadata: { reason } });
+  sendAlert('refresh_reuse', { summary: 'se reutilizó un token de renovación: se cerraron todas las sesiones de la cuenta' }).catch(() => {});
+}
+
+const revokedError = () => Object.assign(new Error('Sesión expirada. Inicie sesión nuevamente.'), { status: 401, code: E.AUTH_TOKEN_REVOKED });
+
+// Marca el token como usado y devuelve la familia (sesión) a la que pertenece.
+async function consumeRefreshToken({ payload, refreshToken, user, ip }) {
+  const now = new Date();
+
+  // Tokens emitidos antes de este cambio (sin jti): valen una sola vez más y luego se
+  // reemplazan por uno anotado. Así nadie tiene que volver a entrar al publicar.
+  if (!payload.jti) {
+    const familyId = crypto.randomUUID();
+    try {
+      await RefreshToken.create({ jti: legacyJti(refreshToken), user_id: user.id, family_id: familyId, expires_at: new Date(now.getTime() + REFRESH_TTL_MS), used_at: now });
+    } catch (err) {
+      if (err?.name !== 'SequelizeUniqueConstraintError') throw err;
+      const prev = await RefreshToken.findByPk(legacyJti(refreshToken));
+      if (prev?.used_at && now - new Date(prev.used_at) < REFRESH_REUSE_GRACE_MS && !prev.revoked_at) return prev.family_id;
+      await revokeAllSessions(user, ip, 'legacy_reused');
+      throw revokedError();
+    }
+    return familyId;
+  }
+
+  const [updated] = await RefreshToken.update(
+    { used_at: now },
+    { where: { jti: payload.jti, user_id: user.id, used_at: null, revoked_at: null } },
+  );
+  const row = await RefreshToken.findByPk(payload.jti);
+  if (updated === 1 && row) return row.family_id;
+
+  if (!row || row.user_id !== user.id) {
+    throw Object.assign(new Error('Token inválido'), { status: 401, code: E.AUTH_REFRESH_INVALID });
+  }
+  if (row.revoked_at) throw revokedError(); // sesión cerrada (logout): no es un robo
+  if (row.used_at && now - new Date(row.used_at) < REFRESH_REUSE_GRACE_MS) {
+    return row.family_id; // dos pestañas renovaron a la vez
+  }
+  await revokeAllSessions(user, ip, 'token_reused');
+  throw revokedError();
+}
+
+// Cierra una sola sesión (la del token dado). No falla si el token no sirve.
+async function revokeRefreshToken(refreshToken) {
+  if (!refreshToken) return;
+  let payload;
+  try { payload = verifyToken(refreshToken); } catch { return; }
+  if (payload.type !== 'refresh') return;
+  const jti = payload.jti || legacyJti(refreshToken);
+  const row = await RefreshToken.findByPk(jti);
+  const now = new Date();
+  if (row) {
+    await RefreshToken.update({ revoked_at: now }, { where: { family_id: row.family_id, revoked_at: null } });
+  } else if (!payload.jti) {
+    await RefreshToken.create({ jti, user_id: payload.sub, family_id: crypto.randomUUID(), expires_at: new Date(now.getTime() + REFRESH_TTL_MS), used_at: now, revoked_at: now }).catch(() => {});
+  }
 }
 
 function issueAccessToken(payload) {
   return issueToken(payload, JWT_EXPIRY);
 }
 
-function issueRefreshToken(payload) {
-  return issueToken({ ...payload, type: 'refresh' }, REFRESH_EXPIRY);
+async function issueRefreshToken(payload, { familyId } = {}) {
+  const jti = crypto.randomUUID();
+  const family = familyId || crypto.randomUUID();
+  await RefreshToken.create({ jti, user_id: payload.sub, family_id: family, expires_at: new Date(Date.now() + REFRESH_TTL_MS) });
+  // Limpieza de paso: los vencidos de esta persona ya no sirven para nada
+  RefreshToken.destroy({ where: { user_id: payload.sub, expires_at: { [Sequelize.Op.lt]: new Date() } } }).catch(() => {});
+  return issueToken({ ...payload, type: 'refresh', jti }, REFRESH_EXPIRY);
 }
 
-module.exports = { MAX_FAILED_ATTEMPTS, MAX_2FA_FAILED_ATTEMPTS, LOCK_DURATION_MS, login, loginWithGoogle, refresh, verifyToken, hashPassword, comparePassword, issueAccessToken, issueRefreshToken };
+module.exports = { MAX_FAILED_ATTEMPTS, MAX_2FA_FAILED_ATTEMPTS, LOCK_DURATION_MS, login, loginWithGoogle, refresh, verifyToken, hashPassword, comparePassword, issueAccessToken, issueRefreshToken, revokeRefreshToken };

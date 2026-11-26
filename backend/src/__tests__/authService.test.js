@@ -8,6 +8,7 @@ const jwt     = require('jsonwebtoken');
 const models  = require('../models');
 const authService = require('../services/authService');
 const E = require('../config/errorCodes');
+const { mockRefreshTokens } = require('./helpers/refreshTokens');
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -37,6 +38,7 @@ beforeEach(() => {
   vi.spyOn(models.User,     'findByPk');
   vi.spyOn(models.AuditLog, 'create').mockResolvedValue(undefined);
   vi.spyOn(bcrypt,          'compare');
+  mockRefreshTokens();
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -241,7 +243,7 @@ describe('refresh() — PT-20', () => {
   });
 
   it('lanza 401 si el usuario no existe', async () => {
-    const token = makeRefreshToken('ghost-user');
+    const token = await makeRefreshToken('ghost-user');
     models.User.findByPk.mockResolvedValue(null);
 
     await expect(authService.refresh({ refreshToken: token, ip: '127.0.0.1' }))
@@ -249,7 +251,7 @@ describe('refresh() — PT-20', () => {
   });
 
   it('lanza 401 si el usuario está desactivado', async () => {
-    const token = makeRefreshToken();
+    const token = await makeRefreshToken();
     models.User.findByPk.mockResolvedValue({ id: 'user-1', active: false });
 
     await expect(authService.refresh({ refreshToken: token, ip: '127.0.0.1' }))
@@ -257,7 +259,7 @@ describe('refresh() — PT-20', () => {
   });
 
   it('rota el refresh token y emite nuevo access token', async () => {
-    const token = makeRefreshToken();
+    const token = await makeRefreshToken();
     // Avanzar 1 s para que el nuevo refresh token tenga diferente iat
     vi.useFakeTimers();
     vi.advanceTimersByTime(1000);
@@ -286,7 +288,7 @@ describe('refresh() — PT-20', () => {
   // indefinidamente aunque el usuario cambiara su contraseña o cerrara todas las
   // sesiones (authenticate.js sí hacía esta comprobación para access tokens, refresh() no).
   it('lanza 401 si el refresh token fue emitido antes de tokens_invalid_before (sesión revocada)', async () => {
-    const token = makeRefreshToken();
+    const token = await makeRefreshToken();
 
     models.User.findByPk.mockResolvedValue({
       id: 'user-1', jal_id: 'jal-1', role: 'auxiliar', name: 'Ana', active: true,
@@ -299,7 +301,7 @@ describe('refresh() — PT-20', () => {
   });
 
   it('permite el refresh si el token fue emitido después de tokens_invalid_before', async () => {
-    const token = makeRefreshToken();
+    const token = await makeRefreshToken();
 
     models.User.findByPk.mockResolvedValue({
       id: 'user-1', jal_id: 'jal-1', role: 'auxiliar', name: 'Ana', active: true,
@@ -348,8 +350,8 @@ describe('JWT helpers — PT-20', () => {
     expect(decoded.type).toBeUndefined();
   });
 
-  it('issueRefreshToken produce un token con type: refresh', () => {
-    const token = authService.issueRefreshToken({ sub: 'u-2' });
+  it('issueRefreshToken produce un token con type: refresh', async () => {
+    const token = await authService.issueRefreshToken({ sub: 'u-2' });
     const decoded = authService.verifyToken(token);
 
     expect(decoded.sub).toBe('u-2');
