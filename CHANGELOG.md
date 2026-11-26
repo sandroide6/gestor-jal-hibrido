@@ -5,6 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Sin publicar] — Prototipo de versión local para Windows
+
+### Agregado
+- `deploy/windows-local/`: prototipo de instalador para Windows (NSIS, por usuario, sin administrador) con Node y PostgreSQL 17 portátiles. Un lanzador crea la base y las claves propias de la instalación, aplica migraciones, enciende el servidor, abre el navegador, hace un respaldo diario en frío y se recupera de un apagado brusco. Informe en `deploy/windows-local/INFORME_DEL_PROTOTIPO.md`
+
+### Cambiado
+- Con `GESTOR_MODO_LOCAL=true` (solo la versión local) no se mandan `upgrade-insecure-requests` ni HSTS: en la red de la sede se entra por http. En la nube no cambia nada
+- LibreOffice recibe su carpeta temporal como `file:///C:/…` en Windows; en Linux, igual que antes
+
 ## [Sin publicar] — Tráiler en el portal
 
 ### Agregado

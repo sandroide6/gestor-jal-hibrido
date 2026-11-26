@@ -1,0 +1,12 @@
+Componentes de terceros incluidos en el instalador de la versión local (prototipo)
+
+- Node.js (https://nodejs.org) — licencia MIT y licencias de sus dependencias, ver
+  https://github.com/nodejs/node/blob/main/LICENSE
+- PostgreSQL 17 para Windows, distribuido en el paquete npm @embedded-postgres/windows-x64
+  — Licencia PostgreSQL (tipo MIT/BSD), https://www.postgresql.org/about/licence/
+  El paquete incluye bibliotecas de ICU, OpenSSL, libxml2, zlib y otras con sus propias
+  licencias permisivas.
+- embedded-postgres (https://github.com/leinelissen/embedded-postgres) — licencia MIT
+- Dependencias npm del servidor y de la página del Gestor: ver
+  docs/10_LEGAL_Y_LICENCIAS/COMPONENTES_DE_TERCEROS.md en el repositorio.
+- LibreOffice NO se incluye; si el usuario lo instala aparte, tiene licencia MPL 2.0.
