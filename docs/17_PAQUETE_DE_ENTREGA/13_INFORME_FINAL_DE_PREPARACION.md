@@ -20,7 +20,7 @@ El Gestor JAL **funciona** y está en uso en la JAL Comuna 12, que es hoy su pil
 
 Cuando se resuelvan estos cinco puntos, el estado pasa a **«Listo para distribución con condiciones»** (las condiciones son las de [gratuidad](05_GRATUIDAD_Y_SOSTENIBILIDAD.md) §4 y las de [responsabilidades](10_RESPONSABILIDADES.md) §4).
 
-**No son bloqueantes** (son mejoras): tutoriales con voz, mejoras M-01 a M-12 mientras haya una JAL por instalación, búsqueda por contenido, integraciones, firma digital, todo el nivel 4.
+**No son bloqueantes** (son mejoras): tutoriales con voz, mejoras M-01 a M-12, búsqueda por contenido, integraciones, firma digital, todo el nivel 4.
 
 ## 2. Evaluación por dimensión
 
@@ -38,7 +38,7 @@ Escala: **Cumple** (el criterio se verificó) · **Cumple con observaciones** ·
 | Documentación | Matriz de completitud sin entregables «No existe»; índice por lector | [Matriz](03_MATRIZ_DE_COMPLETITUD.md): 0 inexistentes, 5 por actualizar, 1 incompleto (licencia) | **Cumple con observaciones** |
 | Distribución | Licencia publicada; versión etiquetada; procedimiento de incorporación | Procedimiento en PR #58; sin licencia ni etiqueta | **No cumple** |
 | Mantenibilidad | Guía de mantenimiento; dependencias vigiladas; responsable técnico | Guía y Dependabot sí; responsable técnico no | **Cumple con observaciones** |
-| Escalabilidad | Capacidad por instalación medida | Estimada en 5 JAL; sin medición con varias JAL | **Pendiente de validación** |
+| Escalabilidad | Una instalación por JAL, repetible sin programar | Modelo definido; instalar otra JAL todavía requiere un técnico (M-01) | **Cumple con observaciones** |
 | Sostenibilidad | Operación sin el autor | Cuentas personales; sin operador | **No cumple** |
 | Gratuidad | $0 en pagos; sin tarjeta; límites conocidos y vigilados | $0 hoy; límites leídos el 26-11; vigilancia mensual definida pero no asignada | **Cumple con observaciones** |
 | Cumplimiento normativo | Responsable del tratamiento; autorización; radicado según AGN 001 de 2024 | Radicado y anulación sí (PR #54); datos personales no | **No cumple** (datos personales) |

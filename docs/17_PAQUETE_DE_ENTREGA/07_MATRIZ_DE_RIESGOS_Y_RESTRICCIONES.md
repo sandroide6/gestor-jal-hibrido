@@ -10,7 +10,7 @@ La matriz de riesgos de distribución RD-01 a RD-20 del plan maestro ([`docs/15_
 |---|---|---|---|---|
 | RS-01 | Costo monetario objetivo de $0 COP | Decisión del proyecto | Solo planes gratuitos, sin acuerdo de servicio | [Gratuidad y sostenibilidad](05_GRATUIDAD_Y_SOSTENIBILIDAD.md) §4 |
 | RS-02 | Ninguna tarjeta registrada en las cuentas | Regla de protección contra cobros | Al superar un límite, el servicio se suspende en vez de cobrar | Alertas mensuales |
-| RS-03 | Límites de los planes gratuitos (750 h de Render por workspace, 500 MB de Supabase, 2 proyectos activos por persona, 100 000 peticiones diarias de Cloudflare, 2 000 min de Actions) | Proveedores, leídos el 26-11-2026 | Capacidad de unas 5 JAL por instalación (estimación) | Modelo por nodos |
+| RS-03 | Límites de los planes gratuitos (750 h de Render por workspace, 500 MB de Supabase, 2 proyectos activos por persona, 100 000 peticiones diarias de Cloudflare, 2 000 min de Actions) | Proveedores, leídos el 26-11-2026 | Cada JAL necesita su propia instalación y cuentas propias | Una instalación por JAL; revisión mensual de consumos |
 | RS-04 | Servidores fuera de Colombia | Proveedores gratuitos disponibles | Transferencia internacional de datos personales | Decisión del responsable del tratamiento |
 | RS-05 | Normativa de datos personales (Ley 1581 de 2012) y de gestión documental (Acuerdo AGN 001 de 2024) | Ley | Obligaciones de autorización, finalidad, conservación y radicación | `docs/10_LEGAL_Y_LICENCIAS/MATRIZ_NORMATIVA.md` |
 | RS-06 | Derechos de autor sin licencia publicada | Ley 23 de 1982 | Nadie más puede instalarlo legalmente hasta publicar la licencia | [Licenciamiento](06_LICENCIAMIENTO_OPEN_SOURCE.md) |

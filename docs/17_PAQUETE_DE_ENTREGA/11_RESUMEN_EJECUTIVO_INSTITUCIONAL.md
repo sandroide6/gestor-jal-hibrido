@@ -32,7 +32,7 @@ Nació con vocación de servicio: que una corporación pública local, sin presu
 
 ## Modelo de distribución
 
-Un solo código para todas las JAL. Cada grupo de unas 5 JAL compartiría un juego de cuentas institucionales gratuitas, y cada JAL conservaría su Drive, sus usuarios, su administrador y su propio radicado. El detalle está en el plan de distribución (`docs/15_DISTRIBUCION/`).
+Un solo código para todas las JAL, y **cada JAL con su propia instalación**: sus propias cuentas gratuitas, su base de datos, su Drive, sus usuarios, su administrador y su propio radicado. Ninguna JAL comparte servidor ni datos con otra. El detalle está en el plan de distribución (`docs/15_DISTRIBUCION/`).
 
 ## Filosofía Open Source
 
@@ -40,7 +40,7 @@ El proyecto **se propone** distribuirse como código abierto (la licencia MIT ya
 
 ## Condiciones de gratuidad
 
-Hoy opera con **$0 COP** en pagos a proveedores, usando planes gratuitos de servicios en la nube y software abierto. Esto es una decisión consciente, coherente con su propósito social. Se mantiene si: ninguna cuenta tiene tarjeta registrada, las cuentas son exclusivas del Gestor, se agrupan pocas JAL por instalación y alguien revisa los consumos cada mes. **No es gratis para siempre ni sin esfuerzo:** los proveedores pueden cambiar sus planes, y operarlo requiere horas de personas ([gratuidad y sostenibilidad](05_GRATUIDAD_Y_SOSTENIBILIDAD.md)).
+Hoy opera con **$0 COP** en pagos a proveedores, usando planes gratuitos de servicios en la nube y software abierto. Esto es una decisión consciente, coherente con su propósito social. Se mantiene si: ninguna cuenta tiene tarjeta registrada, las cuentas son exclusivas del Gestor, cada JAL tiene su propia instalación y sus propias cuentas y alguien revisa los consumos cada mes. **No es gratis para siempre ni sin esfuerzo:** los proveedores pueden cambiar sus planes, y operarlo requiere horas de personas ([gratuidad y sostenibilidad](05_GRATUIDAD_Y_SOSTENIBILIDAD.md)).
 
 ## Limitaciones actuales
 
@@ -57,7 +57,7 @@ Designar un administrador y un suplente en cada JAL y un responsable técnico; d
 
 ## Posibilidades de evolución
 
-Sin reescribirlo, puede crecer a las 21 JAL de Medellín y a otros municipios manteniendo el costo cero, con mejoras ya identificadas y estimadas. Con inversión opcional, podría tener mayor disponibilidad, datos en Colombia y firma digital ([hoja de ruta](08_HOJA_DE_RUTA_DE_MEJORAS.md)).
+Sin reescribirlo, puede instalarse en cada una de las 21 JAL de Medellín y en otros municipios manteniendo el costo cero, con mejoras ya identificadas y estimadas. Con inversión opcional, podría tener mayor disponibilidad, datos en Colombia y firma digital ([hoja de ruta](08_HOJA_DE_RUTA_DE_MEJORAS.md)).
 
 ## Sostenibilidad
 

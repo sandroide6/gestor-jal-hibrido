@@ -35,7 +35,7 @@
 | 2.11 | Activar el reporte privado de vulnerabilidades | C | 🔒 pendiente de validación | Albert | *Settings › Code security* |
 | 2.12 | Canal de avisos de fallas | O | ❌ (omitido a propósito) | Albert | Aviso de prueba |
 | 2.13 | Exigir la aceptación de la política en el servidor (P-19) | O | ❌ | Técnico | Prueba automática |
-| 2.14 | Mejoras M-08 a M-12 | O (B si > 3 JAL por nodo) | ❌ | Técnico | Criterios de la hoja de ruta |
+| 2.14 | Mejoras M-08 a M-12 | O | ❌ | Técnico | Criterios de la hoja de ruta |
 
 ## 3. Cuentas, accesos y secretos
 

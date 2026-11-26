@@ -25,11 +25,11 @@ Cada propuesta sale de una limitación concreta del [documento de alcance y limi
 
 | ID | Situación | Propuesta | Beneficio | Complejidad | Esfuerzo | Riesgos | Costo | Prioridad | Criterio de aceptación | Origen |
 |---|---|---|---|---|---|---|---|---|---|---|
-| M-08 | Sondeo cada 30 s aunque la pestaña esté oculta | Pausar con `visibilitychange`; notificaciones cada 2–5 min | Menos consumo de la cuota de Cloudflare; más JAL por instalación | Baja | 2–3 h | Notificaciones algo más lentas | 0 | Alta si > 3 JAL | Pestaña oculta: 0 peticiones en 5 min | A-06, F-04 |
+| M-08 | Sondeo cada 30 s aunque la pestaña esté oculta | Pausar con `visibilitychange`; notificaciones cada 2–5 min | Menos consumo de la cuota de Cloudflare | Baja | 2–3 h | Notificaciones algo más lentas | 0 | Media | Pestaña oculta: 0 peticiones en 5 min | A-06, F-04 |
 | M-09 | 2 respaldos completos al día | 1 al día cuando la base pase de 40 MB; retención 14 días + copia mensual fuera de GitHub | Menos transferencia y artefactos | Baja | 1–2 h | Pérdida máxima de 24 h (igual al objetivo) | 0 | Media | Uso de artefactos < 300 MB | A-04, A-07 |
 | M-10 | El despertador dispara una compilación | Despertar con `/health/live` y dejar el Deploy Hook como respaldo | Ahorra minutos de compilación | Baja | 1–2 h | — | 0 | Media | Render › Events sin compilaciones a las 6 a. m. | A-01 |
 | M-11 | Plantillas de la Comuna 12 dentro de la imagen | Plantillas genéricas sin escudos; las reales se suben por el panel | Distribución limpia; respeta derechos de terceros | Baja | 3–5 h | Revisar que ninguna variable se pierda | 0 | Media | Imagen sin escudos; prueba de generación con plantilla genérica | F-03 |
-| M-12 | Dirección del backend fija en `wrangler.toml` | Variable del proyecto de Cloudflare | Instalar un segundo nodo sin tocar código | Baja | 1 h | — | 0 | Al abrir el 2.º nodo | Dos despliegues con distinta `BACKEND_URL` | F-02 |
+| M-12 | Dirección del backend fija en `wrangler.toml` | Variable del proyecto de Cloudflare | Instalar la segunda JAL sin tocar código | Baja | 1 h | — | 0 | Al instalar la 2.ª JAL | Dos despliegues con distinta `BACKEND_URL` | F-02 |
 | N2-01 | Avisos de fallas no configurados | Canal gratuito (por ejemplo ntfy.sh) en `ALERT_WEBHOOK_URL` | Enterarse de una caída a tiempo | Baja | 30 min | Datos en el aviso: ya van sin cédulas ni correos | 0 | Media | Aviso recibido al forzar una falla de prueba | E-04 |
 | N2-02 | Tutoriales sin voz ni subtítulos | Regrabar con la interfaz actual, voz y `.vtt` | Accesibilidad y capacitación | Media | 8–12 h | — | 0 | Media | 12 videos con subtítulos en el portal | §2.2 |
 | N2-03 | Modo sin conexión sin probar en un navegador real; accesibilidad sin prueba manual con lector de pantalla | Pruebas manuales P-20 y P-11 | Confirmar lo que hoy solo prueban las pruebas automáticas | Baja | 3–4 h | — | 0 | Media | Acta de prueba con resultados | §2.2 |
@@ -42,8 +42,8 @@ Requieren más desarrollo o personas, no dinero.
 
 | ID | Área | Propuesta | Beneficio | Complejidad | Esfuerzo | Dependencias | Riesgos | Prioridad | Criterio de aceptación |
 |---|---|---|---|---|---|---|---|---|---|
-| M-01, M-02 | Administración institucional | Alta de JAL por comando y luego pantalla de superadministrador; nombre y logo de la JAL leídos de la base | Varias JAL por instalación sin programar | Media | 10–18 h | Decisión de modelo por nodos | Errores de configuración entre JAL | Alta si hay varias JAL | Crear una JAL de prueba sin SQL |
-| M-03 | Seguridad | Aislamiento por JAL impuesto por la base (RLS) o prueba obligatoria en CI | Defensa en profundidad | Media-alta | 8–16 h | M-01 | Consultas más lentas | Alta si hay varias JAL | Prueba de aislamiento en la CI |
+| M-01, M-02 | Administración institucional | Configuración inicial de la JAL por comando o pantalla; nombre y logo leídos de la base | Instalar una JAL nueva sin programar | Media | 10–18 h | — | Errores de configuración | Alta al llevarlo a otra JAL | Crear una JAL de prueba sin SQL |
+| M-03 | Seguridad | Aislamiento por JAL impuesto por la base (RLS) o prueba obligatoria en CI | Defensa en profundidad | Media-alta | 8–16 h | M-01 | Consultas más lentas | Baja (cada JAL tiene su propia base) | Prueba de aislamiento en la CI |
 | M-04 | Recuperación | Restaurar una sola JAL desde su zip | Recuperación selectiva | Media | 8–12 h | — | Choques de identificadores | Media | Restauración de una JAL en base vacía |
 | M-05, M-06 | Configuración | Código territorial y módulos por JAL | Orden y flexibilidad | Baja | 5–8 h | — | — | Baja | Un módulo oculto para una JAL |
 | N3-01 | Observabilidad | Tablero simple de uso (documentos por día, tiempos de PDF, tamaño de base) a partir del registro y del resumen del respaldo | Medir la capacidad real en lugar de estimarla | Media | 8–12 h | — | Exponer datos: solo cifras agregadas | Media | Tablero con las 5 mediciones del plan maestro |
@@ -51,9 +51,9 @@ Requieren más desarrollo o personas, no dinero.
 | N3-03 | Interoperabilidad | API documentada y exportación estándar (CSV/JSON con metadatos del radicado) para otros sistemas | Base para integrar con el Distrito | Media | 10–20 h | Acuerdo con el sistema receptor | Datos personales: acuerdo de tratamiento | Baja | Exportación validada por el receptor |
 | N3-04 | Memoria Institucional | Exportar al sistema de Memoria Institucional los documentos emitidos con su radicado y metadatos | Preservación histórica | Media | Según el sistema receptor | Definición de ese sistema y de la tabla de retención | — | Baja | Lote de prueba aceptado | Ver `16_INTEGRACION_FUTURA.md` (PR #58) |
 | N3-05 | Accesibilidad y experiencia | Prueba de usabilidad con personas de la JAL y ajustes | Adopción por personas mayores | Baja | 8–12 h | Disponibilidad de usuarios | — | Media | Informe con tareas completadas sin ayuda |
-| N3-06 | Despliegue y actualizaciones | Canal estable (rama `estable` que se mueve al etiquetar) y notas de versión en el portal | Actualizar varios nodos de forma controlada | Baja | 4–6 h | N1-02 | — | Media | Un nodo despliega solo etiquetas |
+| N3-06 | Despliegue y actualizaciones | Canal estable (rama `estable` que se mueve al etiquetar) y notas de versión en el portal | Actualizar las instalaciones de varias JAL de forma controlada | Baja | 4–6 h | N1-02 | — | Media | Una instalación despliega solo etiquetas |
 | N3-07 | Pruebas | Prueba E2E también contra el entorno real en modo solo lectura tras cada despliegue | Detectar fallos de configuración en producción | Media | 4–8 h | Usuario de prueba sin datos reales | Ensuciar producción: solo lectura | Media | Paso verde en la CI tras desplegar |
-| N3-08 | Expansión territorial | Modelo de nodos para otras JAL y municipios | Replicación | Alta (institucional) | Ver plan maestro | Licencia, operador | — | Según decisión | Ver `07_PROTOCOLO_DE_INCORPORACION.md` (PR #58) |
+| N3-08 | Expansión territorial | Una instalación por cada JAL de Medellín u otros municipios | Replicación | Alta (institucional) | Ver plan maestro | Licencia, operador | — | Según decisión | Ver `07_PROTOCOLO_DE_INCORPORACION.md` (PR #58) |
 
 ## Nivel 4 — Infraestructura institucional de mayor capacidad (opcional)
 
@@ -66,7 +66,7 @@ Requieren más desarrollo o personas, no dinero.
 | N4-03 | Servidor o nube institucional del Distrito | Datos en Colombia; control propio; acuerdo de servicio interno | Según la entidad | Si el responsable del tratamiento exige datos en el país |
 | N4-04 | Firma digital certificada | Validez de firma digital ante terceros | Por certificado y proveedor | Si la normativa o el Archivo lo exige |
 | N4-05 | Google Workspace o almacenamiento institucional | Más espacio y administración centralizada de cuentas | Según el plan | Varias JAL con cuentas institucionales |
-| N4-06 | Monitoreo con alertas y soporte profesional | Detección y respuesta más rápida | Variable | Operación de muchos nodos |
+| N4-06 | Monitoreo con alertas y soporte profesional | Detección y respuesta más rápida | Variable | Muchas JAL instaladas |
 | N4-07 | Prueba de penetración por un tercero | Evaluación independiente de seguridad | Variable | Antes de una adopción a escala de ciudad |
 
 ## Hasta dónde puede evolucionar

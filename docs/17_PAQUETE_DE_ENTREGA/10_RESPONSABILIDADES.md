@@ -37,7 +37,7 @@
 | Nivel | Quién | Qué atiende | Material |
 |---|---|---|---|
 | 1 | Administrador funcional de la JAL | Contraseñas, usuarios, plantillas, dudas de uso | Portal, manual de usuario, guía de administración |
-| 2 | Responsable técnico del nodo | Caídas, despliegues, respaldos, restauración, consumos | `MAINTENANCE_GUIDE.md`, `RUNBOOK_INCIDENTES.md`, `RESPALDO_Y_RESTAURACION.md` |
+| 2 | Responsable técnico de la instalación | Caídas, despliegues, respaldos, restauración, consumos | `MAINTENANCE_GUIDE.md`, `RUNBOOK_INCIDENTES.md`, `RESPALDO_Y_RESTAURACION.md` |
 | 3 | Comunidad de mantenimiento (incidencias del repositorio) o contratista de la entidad | Errores de código y mejoras | Documentación técnica, este paquete |
 
 El autor puede participar voluntariamente como colaborador, por PR y sin acceso a datos, si así lo decide.

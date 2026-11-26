@@ -41,7 +41,7 @@ La infraestructura y el software no cuestan dinero; **la operación sí cuesta t
 
 | Rol | Tiempo aproximado | Base |
 |---|---|---|
-| Responsable técnico | 2 a 4 h al mes por instalación | `11_CONTINUIDAD_Y_RESPALDOS.md` §4 (PR #58), estimación |
+| Responsable técnico | 2 a 4 h al mes por cada JAL instalada | `11_CONTINUIDAD_Y_RESPALDOS.md` §4 (PR #58), estimación |
 | Administrador funcional de cada JAL | 1 a 2 h al mes | Ídem |
 | Incorporación de una JAL nueva | 30 a 60 h en total (sobre todo capacitación) | Ídem |
 
@@ -51,7 +51,7 @@ Estas horas deben quedar asignadas por escrito en el acuerdo de mantenimiento. S
 
 1. **Ninguna tarjeta registrada** en ninguna cuenta de servicio. Sin método de pago, los proveedores suspenden o bloquean; no cobran.
 2. **Cuentas exclusivas**: el workspace de Render y el proyecto de Supabase solo para el Gestor JAL (las 750 h son por workspace).
-3. **Pocas JAL por instalación**: unas 5 de volumen medio por juego de cuentas (estimación, PR #58).
+3. **Una instalación por JAL**: cada JAL con sus propias cuentas gratuitas, sin compartir servidor ni cuotas con otras JAL. Como Supabase permite 2 proyectos gratuitos activos por cuenta, las cuentas de cada JAL no pueden ser las mismas de otras JAL.
 4. **Documentos en el Drive de cada JAL**, no en la base.
 5. **Revisión mensual** de cinco cifras el día 20: horas y minutos de compilación de Render, tamaño y transferencia de Supabase, minutos de GitHub Actions.
 6. **Revisión semestral** de las condiciones de cada proveedor.
@@ -70,4 +70,4 @@ Estas horas deben quedar asignadas por escrito en el acuerdo de mantenimiento. S
 
 - Que la gratuidad esté garantizada indefinidamente: depende de terceros.
 - Que el plan gratuito de Render sea apto para producción según el propio Render: su documentación dice lo contrario. El proyecto acepta ese riesgo de forma consciente y tiene salida documentada.
-- Que la capacidad estimada (5 JAL por instalación) esté medida: es **pendiente de validación** hasta un piloto con varias JAL.
+- Que una instalación gratuita alcance para una JAL de volumen mucho mayor que la Comuna 12: es **pendiente de validación** hasta tener esa JAL en uso.
