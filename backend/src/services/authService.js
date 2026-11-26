@@ -1,7 +1,9 @@
 'use strict';
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { Sequelize } = require('sequelize');
 const { User, AuditLog } = require('../models');
+const googleAuthService = require('./googleAuthService');
 const E = require('../config/errorCodes');
 const { tokenIssuedBefore } = require('../utils/tokenRevocation');
 
@@ -124,10 +126,20 @@ async function login({ email, password, ip }) {
   // Login exitoso: resetear contador
   await user.update({ failed_attempts: 0, locked_until: null });
 
+  return completeLogin(user, { ip, method: 'password' });
+}
+
+// Final común del ingreso, con clave o con Google: así los dos métodos aplican
+// exactamente las mismas reglas (2FA, sesión, datos que vuelven al frontend).
+// `method` queda en la auditoría solo cuando no es el ingreso con clave de siempre, para
+// no cambiar el formato de los registros existentes.
+async function completeLogin(user, { ip, method }) {
+  const metadata = method === 'password' ? undefined : { method };
+
   // Si 2FA está activado, emitir token temporal de 5 minutos
   if (user.totp_enabled) {
-    const tempToken = issueToken({ sub: user.id, type: '2fa_pending' }, '5m');
-    await AuditLog.create({ user_id: user.id, action: 'auth.login.2fa_required', result: 'success', ip });
+    const tempToken = issueToken({ sub: user.id, type: '2fa_pending', ...(metadata && { method }) }, '5m');
+    await AuditLog.create({ user_id: user.id, action: 'auth.login.2fa_required', result: 'success', ip, ...(metadata && { metadata }) });
     return { requires2fa: true, tempToken };
   }
 
@@ -146,6 +158,7 @@ async function login({ email, password, ip }) {
     action: 'auth.login',
     result: 'success',
     ip,
+    ...(metadata && { metadata }),
   });
 
   return {
@@ -161,6 +174,79 @@ async function login({ email, password, ip }) {
       must_change_password: !!user.must_change_password,
     },
   };
+}
+
+// Ingreso con Google (Google Identity Services). Google solo confirma el correo; el
+// Gestor decide: entra únicamente quien YA tenga una cuenta activa con ese mismo correo
+// (no se crean usuarios automáticamente — es una herramienta institucional y las
+// cuentas las crea el administrador). Se aplican las mismas reglas que con clave:
+// bloqueo, desactivación, 2FA, cambio de clave pendiente y Habeas Data (frontend).
+async function loginWithGoogle({ credential, ip }) {
+  let email;
+  try {
+    ({ email } = await googleAuthService.verifyCredential(credential));
+  } catch (err) {
+    await AuditLog.create({
+      action: 'auth.login',
+      result: 'failure',
+      ip,
+      metadata: { method: 'google', reason: err.reason || 'google_token_invalid' },
+    });
+    if (err.reason === 'google_disabled') {
+      throw Object.assign(new Error('El ingreso con Google no está activado.'), { status: 404, code: E.NOT_FOUND });
+    }
+    if (err.reason === 'google_email_unverified') {
+      throw Object.assign(new Error('Tu correo de Google no está verificado.'), { status: 401, code: E.AUTH_INVALID_CREDENTIALS });
+    }
+    throw Object.assign(new Error('No se pudo comprobar tu cuenta de Google. Intenta de nuevo.'), { status: 401, code: E.AUTH_INVALID_CREDENTIALS });
+  }
+
+  // Los correos se guardan tal como los escribió el administrador; se compara sin
+  // distinguir mayúsculas (Pepito@Gmail.com = pepito@gmail.com).
+  const user = await User.scope('withPassword').findOne({
+    where: Sequelize.where(Sequelize.fn('lower', Sequelize.col('email')), email),
+  });
+
+  if (!user) {
+    // Quien llega aquí demostró ante Google que es dueño de ese correo, así que decirle
+    // que no tiene cuenta no filtra nada de terceros. El correo queda en la auditoría
+    // para que el administrador sepa quién intentó entrar.
+    await AuditLog.create({
+      action: 'auth.login',
+      result: 'failure',
+      ip,
+      metadata: { method: 'google', reason: 'user_not_found', email },
+    });
+    throw Object.assign(
+      new Error('Este correo de Google no tiene acceso al Gestor JAL. Pide al administrador que te cree una cuenta con este correo.'),
+      { status: 403, code: E.GOOGLE_ACCOUNT_NOT_LINKED },
+    );
+  }
+
+  if (user.locked_until && new Date() < new Date(user.locked_until)) {
+    const remainingMin = Math.ceil((new Date(user.locked_until) - new Date()) / 60000);
+    throw Object.assign(
+      new Error(`Cuenta bloqueada. Intente de nuevo en ${remainingMin} minuto(s).`),
+      { status: 423, code: E.AUTH_ACCOUNT_LOCKED },
+    );
+  }
+
+  if (!user.active) {
+    await AuditLog.create({
+      user_id: user.id,
+      action: 'auth.login',
+      result: 'failure',
+      ip,
+      metadata: { method: 'google', reason: 'user_inactive' },
+    });
+    throw Object.assign(new Error('Cuenta desactivada. Contacte al administrador.'), {
+      status: 403, code: E.FORBIDDEN,
+    });
+  }
+
+  // No se toca failed_attempts: esos intentos fallidos son de la CLAVE, y entrar con
+  // Google no prueba que quien los hizo no siga intentando adivinarla.
+  return completeLogin(user, { ip, method: 'google' });
 }
 
 async function refresh({ refreshToken, ip }) {
@@ -210,4 +296,4 @@ function issueRefreshToken(payload) {
   return issueToken({ ...payload, type: 'refresh' }, REFRESH_EXPIRY);
 }
 
-module.exports = { MAX_FAILED_ATTEMPTS, login, refresh, verifyToken, hashPassword, comparePassword, issueAccessToken, issueRefreshToken };
+module.exports = { MAX_FAILED_ATTEMPTS, login, loginWithGoogle, refresh, verifyToken, hashPassword, comparePassword, issueAccessToken, issueRefreshToken };

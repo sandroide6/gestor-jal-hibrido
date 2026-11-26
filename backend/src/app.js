@@ -37,21 +37,28 @@ app.use(requestId);
 app.use(metricsMiddleware);
 
 const isDev = process.env.NODE_ENV !== 'production';
+// Botón "Continuar con Google" (Google Identity Services): solo se abre la CSP para la
+// ruta /gsi/ de accounts.google.com, que es la que usa el botón. Aplica cuando el backend
+// sirve el frontend (instalación local); en Cloudflare Pages la CSP está en public/_headers.
+const GOOGLE_GSI = 'https://accounts.google.com/gsi/';
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc:  isDev ? ["'self'", "'unsafe-inline'"] : ["'self'"],
-      styleSrc:   ["'self'", "'unsafe-inline'"],
+      scriptSrc:  isDev ? ["'self'", "'unsafe-inline'", GOOGLE_GSI] : ["'self'", GOOGLE_GSI],
+      styleSrc:   ["'self'", "'unsafe-inline'", GOOGLE_GSI],
       imgSrc:     ["'self'", 'data:'],
-      connectSrc: ["'self'"],
+      connectSrc: ["'self'", GOOGLE_GSI],
       fontSrc:    ["'self'"],
       objectSrc:  ["'none'"],
-      frameSrc:   ["'none'"],
+      frameSrc:   [GOOGLE_GSI],
       upgradeInsecureRequests: isDev ? null : [],
     },
   },
   crossOriginEmbedderPolicy: false,
+  // La ventana emergente de Google necesita comunicarse con la página que la abrió;
+  // con 'same-origin' (el valor por defecto de helmet) el ingreso con Google falla.
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
   hsts: { maxAge: 60 * 60 * 24 * 365, includeSubDomains: true, preload: true },
 }));
 app.disable('x-powered-by');

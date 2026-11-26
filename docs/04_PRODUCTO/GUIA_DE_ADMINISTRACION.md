@@ -18,6 +18,8 @@ Para la persona con rol **administrador** en la JAL. Las tareas técnicas fuera 
 - **Roles:** auxiliar (crea), edil (crea, busca, revisa, reportes, auditoría), administrador (todo).
 - **Desactivar** cuando alguien deja la JAL: conserva su historial y cierra sus sesiones. **Borrar definitivamente** solo con una razón documentada; el sistema no lo permite si la persona tiene documentos registrados.
 - El correo no se puede repetir, ni siquiera en otra JAL de la misma instalación.
+- **Ingreso con Google** (si el responsable técnico lo activó): la persona puede pulsar «Continuar con Google» en vez de escribir la contraseña. Solo entra si el **correo de su cuenta en Usuarios es exactamente su correo de Google** (no importan mayúsculas). El sistema **nunca crea cuentas solo**: a quien no tenga cuenta le dice que le pida acceso al administrador. Por eso, use siempre el correo real de cada persona; con un correo de relleno no podrá usar Google. Se respetan el rol, la desactivación, la verificación en dos pasos, el cambio de contraseña inicial y la política de datos. La contraseña sigue sirviendo.
+- Para que alguien **deje de entrar con Google**, desactívelo (no entra por ningún método) o cambie su correo por uno que no sea de Google. Guía técnica: [Ingreso con Google](../06_DESPLIEGUE/INGRESO_CON_GOOGLE.md).
 
 ## 3. Tipos de documento
 
@@ -33,7 +35,7 @@ Nombre, logo, código de dependencia, **datos de contacto** (ciudad, dirección,
 
 ## 5. Auditoría
 
-Filtre por usuario, acción y fecha. Acciones registradas, entre otras: inicio y cierre de sesión, cambio de contraseña, aceptación de política, creación, revisión, consulta de persona y borrado de documentos, cambios en usuarios y tipos, cambios de configuración, exportaciones y copias. Revísela al menos una vez al mes y ante cualquier sospecha.
+Filtre por usuario, acción y fecha. Acciones registradas, entre otras: inicio y cierre de sesión (los ingresos con Google aparecen como `auth.login` con método `google`, y los intentos de correos de Google sin cuenta quedan como fallidos con el correo), cambio de contraseña, aceptación de política, creación, revisión, consulta de persona y borrado de documentos, cambios en usuarios y tipos, cambios de configuración, exportaciones y copias. Revísela al menos una vez al mes y ante cualquier sospecha.
 
 ## 6. Copias de seguridad
 

@@ -5,6 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Sin publicar] — Ingreso con Google
+
+### Agregado
+- Botón «Continuar con Google» en la pantalla de ingreso (Google Identity Services), opcional y apagado mientras no se configure `GOOGLE_LOGIN_CLIENT_ID`. El servidor verifica el comprobante con `google-auth-library` y solo deja entrar a cuentas **activas que ya existen** con ese correo; nunca crea usuarios. Mismas reglas y sesión que con contraseña (bloqueo, 2FA, cambio de contraseña inicial, política de datos, cookies `HttpOnly`) y auditoría con `method: google`. Rutas `GET /v1/auth/google/config` y `POST /v1/auth/google`. Guía: `docs/06_DESPLIEGUE/INGRESO_CON_GOOGLE.md`
+- CSP abierta solo para `https://accounts.google.com/gsi/` y `Cross-Origin-Opener-Policy: same-origin-allow-popups` en el backend
+
+### Corregido
+- Tras la verificación en dos pasos, quien no había aceptado la política de datos iba directo al Inicio; ahora pasa primero por esa pantalla
+
 ## [Sin publicar] — Configuración institucional
 
 ### Agregado

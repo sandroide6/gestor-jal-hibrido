@@ -67,6 +67,7 @@ Pasos concretos por tipo de incidente (Supabase pausado, Render caído, límite 
 | Contraseña de la base de datos | Actualizar `DATABASE_URL` en el servidor |
 | Contraseñas de usuarios | El administrador las restablece; el usuario cierra sesiones en todos los equipos |
 | Tokens de Google, ngrok, Tailscale | Revocar en el servicio correspondiente |
+| Cliente de ingreso con Google (`GOOGLE_LOGIN_CLIENT_ID`) | No es secreto, pero si se sospecha abuso: crear otro cliente en Google Cloud, cambiar la variable en Render y eliminar el anterior. Las sesiones ya abiertas no se afectan; para cerrarlas use «Cerrar todas las sesiones» o cambie las claves JWT |
 
 ## 6. Mantenimiento del código
 
