@@ -2,13 +2,13 @@
 
 **Gestor JAL · Formato F-01 · versión 1.0 (26-11-2026)**
 
-Se diligencia por cada JAL antes de usar datos reales (etapa 13 del protocolo) y por cada nodo antes de abrirlo. Todas las pruebas con **datos ficticios**. Complementa el [Acta de verificación previa](../../12_ENTREGA/ACTA_DE_VERIFICACION_PREVIA.md) del proyecto original.
+Se diligencia por cada JAL antes de usar datos reales (etapa 13 del protocolo) y por cada instalación antes de abrirla (una por JAL). Todas las pruebas con **datos ficticios**. Complementa el [Acta de verificación previa](../../12_ENTREGA/ACTA_DE_VERIFICACION_PREVIA.md) del proyecto original.
 
 | Campo | Valor |
 |---|---|
 | JAL | |
-| Nodo | |
-| Versión del software (`/v1/health`) | |
+| Dirección de la instalación (`https://….pages.dev`) | |
+| Versión del software (etiqueta y commit desplegado en Render) | |
 | Fecha | |
 | Responsable técnico | |
 | Administrador funcional | |
@@ -24,23 +24,24 @@ Se diligencia por cada JAL antes de usar datos reales (etapa 13 del protocolo) y
 | A5 | Hay administrador funcional y suplente designados por escrito | | |
 | A6 | La JAL revisó el contenido jurídico de sus plantillas | | |
 
-## B. Nodo e infraestructura (obligatorios)
+## B. Instalación e infraestructura (obligatorios)
 
 | # | Punto | Sí / No | Evidencia |
 |---|---|---|---|
-| B1 | Todas las cuentas del nodo son institucionales, con 2FA y dos administradores | | |
+| B1 | Todas las cuentas de la instalación son de la JAL (correo de la JAL, no de un edil), con 2FA y dos administradores de la JAL, y distintas de las de cualquier otra JAL | | |
+| B1a | La coordinación está invitada como miembro en GitHub, Render, Cloudflare y Supabase (en Supabase, rol Developer) | | |
 | B2 | Ninguna cuenta tiene tarjeta o método de pago registrado | | |
-| B3 | El nodo está en verde en todos los indicadores de capacidad | | |
+| B3 | La instalación está en verde en todos los indicadores de capacidad | | |
 | B4 | El último «Respaldo diario» está verde y se hizo un ensayo de restauración | | |
 | B5 | El acceso directo al backend de Render responde 403 | | |
-| B6 | `/v1/health` responde `ok` con la versión esperada | | |
+| B6 | `/v1/health` responde `ok` y el commit desplegado en Render corresponde a la etiqueta esperada (`/v1/health` no muestra la versión desde la PR #56) | | |
 
 ## C. Configuración de la JAL (obligatorios)
 
 | # | Punto | Sí / No | Evidencia |
 |---|---|---|---|
 | C1 | Nombre, ciudad, datos de contacto y logo correctos | | |
-| C2 | Código de radicado propio, sin choque con otra JAL del nodo | | |
+| C2 | Código de radicado propio, sin choque con el de otra JAL (revisar el registro de instalaciones) | | |
 | C3 | Cada usuario con su propia cuenta, rol y cargo; ninguna cuenta de prueba activa | | |
 | C4 | Al menos dos administradores con 2FA | | |
 | C5 | Drive conectado con la cuenta de la JAL (no personal) | | |

@@ -17,51 +17,42 @@
 | Horas de pestaña abierta por JAL al día | 8 (una pestaña todo el horario de atención) a 24 (varias) | [Estimación] |
 | Tiempo de un PDF en Render Free (0,1 CPU) | 10 a 30 s | [Estimación]: 1,5 s de mediana en local con 4 CPU (evidencia 19) |
 
-## 2. Qué se agota primero en un nodo
+## 2. Consumo de una instalación (una JAL)
 
-Cálculos con volumen **medio** (150 documentos al mes por JAL) y 16 h de pestaña abierta al día por JAL.
+Modelo decidido: **cada JAL con su propia instalación y sus propias cuentas** ([modelo](04_MODELO_DE_DISTRIBUCION.md)). Por eso la capacidad se mide **por instalación**, y una instalación atiende a una sola JAL. Cálculos con 16 h de pestaña abierta al día.
 
-| Recurso del nodo | Límite | 1 JAL | 5 JAL | 10 JAL | 21 JAL (todas Medellín) |
-|---|---|---|---|---|---|
-| Base Supabase (crecimiento al año) | 500 MB (aviso 350) | ≈ 16 MB/año | ≈ 80 MB/año | ≈ 160 MB/año | ≈ 335 MB/año → **aviso en ≈ 1 año** |
-| Egress Supabase (2 `pg_dump` al día + lecturas) | 5 GB/mes | < 1,5 GB | 1–3 GB el primer año; **en riesgo** desde el segundo | **En riesgo** desde el primer año | **Se excede**: cada respaldo transfiere entre la mitad y el total del tamaño de la base, y con 2 al día el límite llega cuando la base pasa de ≈ 40–80 MB |
-| Peticiones a Cloudflare Functions | 100 000/día | ≈ 4 000 | ≈ 20 000 | ≈ 40 000 | ≈ 85 000 → **al límite** |
-| Horas de Render | 750 h/workspace | ≈ 527 h (despierto 6 a. m.–11 p. m.) | Igual (una instancia) | Igual | Igual |
-| Salida de Render (descargas que pasan por el servidor) | 5 GB/mes | ≈ 0,15 GB | ≈ 0,7 GB | ≈ 1,4 GB | ≈ 2,9 GB |
-| Minutos de build de Render | 500/mes | ≈ 60 compilaciones del despertador + despliegues [Pendiente medir duración] | Igual | Igual | Igual |
-| CPU de Render (PDF en cola, uno a la vez) | 0,1 CPU | Holgado | Holgado | Colas en horas pico | ≈ 20 documentos/hora pico: colas de minutos en ráfagas |
-| GitHub Actions del nodo | 2 000 min y 500 MB | ≈ 1 000–1 800 min (monitor ≈ 510, respaldo ≈ 240, CI según PR) | Igual | Igual | Artefactos de 30 días **> 500 MB** cuando la base pase de ≈ 100 MB |
-| Drive de cada JAL | 15 GB por JAL | ≈ 0,8 GB/año → ≈ 15 años | Igual por JAL | Igual | Igual |
-| Storage temporal | 1 GB (presupuesto 80 %), 7 días | ≈ 17 MB | ≈ 85 MB | ≈ 170 MB | ≈ 360 MB |
+| Recurso de la instalación | Límite gratuito | Volumen medio (150 docs/mes) | Volumen alto (400 docs/mes) |
+|---|---|---|---|
+| Base Supabase (crecimiento al año) | 500 MB (aviso 350) | ≈ 16 MB/año → décadas | ≈ 40 MB/año → ≈ 8 años hasta el aviso |
+| Egress Supabase (2 `pg_dump` al día + lecturas) | 5 GB/mes | < 1,5 GB | ≈ 1,5–3 GB cuando la base pase de 40 MB; con M-09 (1 respaldo al día) vuelve a < 1,5 GB |
+| Peticiones a Cloudflare Functions | 100 000/día | ≈ 4 000 | ≈ 6 000 |
+| Horas de Render | 750 h/workspace | ≈ 527 h (despierto 6 a. m.–11 p. m.) | Igual |
+| Salida de Render | 5 GB/mes | ≈ 0,15 GB | ≈ 0,4 GB |
+| Minutos de build de Render | 500/mes | ≈ 60 compilaciones del despertador + despliegues [Pendiente medir duración]; M-10 lo elimina | Igual |
+| CPU de Render (PDF en cola) | 0,1 CPU | Holgado | Holgado |
+| GitHub Actions de la copia de la JAL | 2 000 min y 500 MB | ≈ 1 000–1 800 min (monitor ≈ 510, respaldo ≈ 240); el CI puede correr solo en el repositorio oficial | Artefactos de 30 días cerca de 500 MB cuando la base pase de ≈ 100 MB; con M-09, 14 días |
+| Drive de la JAL | 15 GB | ≈ 0,8 GB/año → ≈ 15 años | ≈ 2,2 GB/año → ≈ 6 años |
+| Storage temporal | 1 GB (presupuesto 80 %), 7 días | ≈ 17 MB | ≈ 45 MB |
 
-Con volumen **alto** (400 documentos/mes) la base de un nodo de 10 JAL llega al aviso en menos de un año, y la de 5 JAL en unos dos años.
+**Respuesta corta:** una instalación gratuita sostiene **una JAL con mucho margen**, incluso de volumen alto. Lo más cercano a un límite son las horas de Render (≈ 70 % del mes) y los minutos de GitHub Actions; ambos se controlan con la revisión del día 20 y con M-09 y M-10. Las mejoras de capacidad M-08 a M-10 ya no son obligatorias: son recomendables.
 
-## 3. Capacidad recomendada de un nodo gratuito
+## 3. Escenarios
 
-| Volumen por JAL | JAL por nodo (recomendado) | Por qué |
-|---|---|---|
-| Bajo (≤ 50 docs/mes) | Hasta 10 | Manda el sondeo de Cloudflare y la cola de PDF |
-| Medio (≈ 150 docs/mes) | **5 a 7** | Manda el egress de los respaldos y el crecimiento de la base |
-| Alto (≥ 400 docs/mes) | 2 a 3 | Manda la base |
-
-**Respuesta corta:** con los límites actuales, **un nodo gratuito sostiene con margen unas 5 JAL de volumen medio**. Las 21 JAL de Medellín caben en **3 a 5 nodos**, cada uno con sus propias cuentas institucionales. Con las mejoras M-08 (sondeo) y M-09 (respaldo) de [09_SISTEMA_DE_CONFIGURACION_Y_VERSIONES.md](09_SISTEMA_DE_CONFIGURACION_Y_VERSIONES.md), un nodo podría llegar a unas 10 JAL de volumen medio [Estimación].
-
-## 4. Escenarios
-
-| Escenario | Nodos | Cuentas que se necesitan | Costo monetario | Esfuerzo humano mensual |
+| Escenario | Instalaciones | Cuentas que se necesitan | Costo monetario | Esfuerzo humano mensual [Estimación] |
 |---|---|---|---|---|
-| 1 JAL (hoy, Comuna 12) | 1 | 1 juego (hoy personal; debe pasar a institucional) | 0 | ≈ 2 h de revisión |
-| 5 JAL (piloto ampliado) | 1 | 1 juego institucional + 1 Drive por JAL | 0 | ≈ 4 h |
-| 10 JAL | 2 | 2 juegos (2 workspaces de Render; los proyectos Supabase pueden quedar en una persona Owner) | 0 | ≈ 6 h |
-| 21 JAL (Medellín) | 3 a 5 | 3 a 5 juegos; Supabase exige un Owner distinto por cada 2 nodos | 0 | ≈ 10–12 h + soporte |
-| Otro municipio | 1 por cada 5–7 JAL | Del municipio, no de Medellín | 0 | Del municipio |
-| Alternativa de pago si un nodo crece (referencia) | — | — | Render 7 + Supabase 25 = 32 USD/mes por nodo (precios del 26-11-2026) | Menor (sin pausas ni despertador) |
+| 1 JAL (hoy, Comuna 12) | 1 | 1 juego (hoy personal; debe pasar a cuentas de la JAL) | 0 | ≈ 2 h |
+| 5 JAL (piloto ampliado) | 5 | 5 juegos, uno por JAL | 0 | ≈ 1 h por JAL (su AF) + ≈ 4 h de la coordinación |
+| 21 JAL (Medellín) | 21 | 21 juegos, uno por JAL | 0 | ≈ 1 h por JAL + ≈ 8–12 h de la coordinación; con M-13 (lista de estado) y actualizaciones automáticas, menos |
+| Otro municipio | 1 por JAL | De cada JAL del municipio | 0 | Del municipio |
+| Alternativa de pago si una JAL creciera (referencia) | — | — | Render 7 + Supabase 25 = 32 USD/mes por instalación (precios del 26-11-2026) | Menor |
 
-**Lo que no es gratis en ningún escenario:** el tiempo de un responsable técnico y de un administrador funcional por nodo. Ver [11_CONTINUIDAD_Y_RESPALDOS.md](11_CONTINUIDAD_Y_RESPALDOS.md) §5.
+**Las cuentas de cada JAL deben ser distintas de las de otras JAL.** Supabase permite 2 proyectos gratuitos activos por cada persona que sea Owner o Administrador, contados en todas sus organizaciones; Render da 750 h por workspace. Si dos JAL compartieran cuentas, compartirían esos cupos. La coordinación entra en cada cuenta como miembro sin rol de administración en Supabase (Developer), para no gastar su propio cupo.
 
-## 5. Alertas preventivas
+**Lo que no es gratis en ningún escenario:** el tiempo del administrador funcional de cada JAL y el de la coordinación. Ver [11_CONTINUIDAD_Y_RESPALDOS.md](11_CONTINUIDAD_Y_RESPALDOS.md) §4.
 
-| Indicador | Verde | Amarillo (preparar nodo nuevo) | Rojo (no incorporar más JAL) |
+## 4. Alertas preventivas (por instalación)
+
+| Indicador | Verde | Amarillo (revisar) | Rojo (actuar) |
 |---|---|---|---|
 | Tamaño de la base | < 150 MB | 150–250 MB | > 250 MB |
 | Egress de Supabase del mes | < 2,5 GB | 2,5–4 GB | > 4 GB |
@@ -72,11 +63,15 @@ Con volumen **alto** (400 documentos/mes) la base de un nodo de 10 JAL llega al 
 | Artefactos de GitHub | < 300 MB | 300–450 MB | > 450 MB |
 | Tiempo de creación de un documento (p95) en horas de atención | < 30 s | 30–60 s | > 60 s |
 
-**Regla:** una JAL nueva solo se incorpora a un nodo que esté en verde en todos los indicadores. Ver [07_PROTOCOLO_DE_INCORPORACION.md](07_PROTOCOLO_DE_INCORPORACION.md), etapa 11.
+**Regla:** en amarillo se aplica la mejora que corresponda (M-08, M-09 o M-10) o se reduce la retención de respaldos; en rojo se aplica la contingencia de [continuidad](11_CONTINUIDAD_Y_RESPALDOS.md) §2. Nunca se activa un pago sin acta.
+
+## 5. Si algún día se quisiera agrupar JAL
+
+No está decidido ni propuesto. Como referencia: con los límites actuales, una sola instalación con varias JAL aguantaría unas 5 de volumen medio, y exigiría antes las mejoras M-01 a M-04. Con una JAL por instalación nada de eso hace falta.
 
 ## 6. Mediciones que reemplazan las estimaciones (en el piloto)
 
-1. Tamaño de la base antes y después de 100 documentos (resumen del «Respaldo diario»).
+1. Tamaño de la base de la instalación piloto antes y después de 100 documentos (resumen del «Respaldo diario»).
 2. Peticiones diarias de Functions (Cloudflare › Workers & Pages › métricas).
 3. Duración real de cada compilación del despertador (Render › Events).
 4. p95 de creación de documento en Render (registro del backend).

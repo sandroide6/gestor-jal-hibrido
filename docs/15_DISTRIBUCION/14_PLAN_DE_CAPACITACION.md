@@ -24,7 +24,7 @@
 
 **Total por JAL:** ≈ 6 a 8 horas de sesiones, más el acompañamiento del piloto.
 
-## 3. Capacitación del responsable técnico del nodo
+## 3. Capacitación del responsable técnico
 
 Sesión de transferencia de 3 horas ([guía](../12_ENTREGA/GUIA_DE_TRANSFERENCIA_TECNICA.md) §5) más práctica supervisada: desplegar una versión, restaurar un respaldo, crear una JAL de prueba, atender un incidente simulado del runbook. Prueba de salida: restaurar un respaldo en una base vacía sin ayuda.
 

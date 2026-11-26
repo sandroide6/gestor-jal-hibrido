@@ -19,7 +19,7 @@
 | 2 | El piloto duró al menos 4 semanas con uso real | ☐ Sí ☐ No | |
 | 3 | Los usuarios completan las tareas básicas sin ayuda (meta ≥ 80 %) | ☐ Sí ☐ No | Resultado: ___ % |
 | 4 | No hubo incidentes de seguridad o de datos sin resolver | ☐ Sí ☐ No | |
-| 5 | El responsable técnico desplegó y restauró sin ayuda (si se recibe un nodo) | ☐ Sí ☐ No ☐ No aplica | |
+| 5 | El responsable técnico desplegó y restauró sin ayuda (si se recibe la instalación o la coordinación) | ☐ Sí ☐ No ☐ No aplica | |
 | 6 | La institución recibió los manuales y la capacitación | ☐ Sí ☐ No | |
 | 7 | La institución conoce los límites del plan gratuito y sus riesgos | ☐ Sí ☐ No | |
 | 8 | La institución conoce cómo retirarse y recuperar sus datos | ☐ Sí ☐ No | |
@@ -36,7 +36,7 @@
 |---|---|
 | Administrador funcional | |
 | Suplente | |
-| Responsable técnico del nodo (si aplica) | |
+| Responsable técnico (si aplica) | |
 | Canal oficial de soporte | |
 | Revisión mensual de copias y usuarios | |
 

@@ -61,7 +61,7 @@ La adopción real depende de tres cosas que solo da el trabajo de campo: que la 
 
 | Actor | Papel posible | Estado |
 |---|---|---|
-| Secretaría de Participación Ciudadana (Subsecretaría de Organizaciones Sociales) | Patrocinador institucional; probable responsable del tratamiento de datos; operador de los nodos | [Propuesta] por confirmar (B-1) |
+| Secretaría de Participación Ciudadana (Subsecretaría de Organizaciones Sociales) | Patrocinador institucional; probable responsable del tratamiento de datos; entidad que asumiría la coordinación del programa | [Propuesta] por confirmar (B-1) |
 | Archivo del Distrito | Define tablas de retención, serie de cada documento y si el radicado propio es válido (D-1, D-2) | [Pendiente] |
 | I.U. Pascual Bravo | Contratante del PS 2779; posible titular de derechos; posible operador técnico en convenio | [Pendiente] (A-2) |
 | Otras universidades de Medellín (prácticas y servicio social) | Soporte de primer nivel, capacitación | [Propuesta] |
@@ -83,7 +83,7 @@ La adopción real depende de tres cosas que solo da el trabajo de campo: que la 
 | En Bogotá las JAL son de localidades y se rigen por el Decreto Ley 1421 de 1993: sus procesos y documentos pueden ser distintos | [Verificado el régimen; la diferencia de procesos es inferencia] |
 | Cada municipio tiene su propio responsable de datos, archivo y tablas de retención | [Obligación legal] |
 
-Ruta de replicación: el municipio interesado (su secretaría de participación o de gobierno) solicita, abre sus propios nodos con el [manual de instalación](manuales/MANUAL_DE_INSTALACION.md), usa la licencia del software y adapta plantillas, radicado y datos institucionales con el [manual de configuración](manuales/MANUAL_DE_CONFIGURACION.md). No necesita ninguna cuenta de Medellín ni del desarrollador.
+Ruta de replicación: el municipio interesado (su secretaría de participación o de gobierno) solicita, abre una instalación por cada JAL con el [manual de instalación](manuales/MANUAL_DE_INSTALACION.md), usa la licencia del software y adapta plantillas, radicado y datos institucionales con el [manual de configuración](manuales/MANUAL_DE_CONFIGURACION.md). No necesita ninguna cuenta de Medellín ni del desarrollador.
 
 ## 8. Lo que falta (trabajo de campo, requiere autorización)
 

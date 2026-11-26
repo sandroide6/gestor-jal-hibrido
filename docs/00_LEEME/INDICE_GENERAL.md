@@ -27,7 +27,7 @@ Usuarios, roles y permisos, plantillas y sus variables, datos de contacto parame
 
 ## Distribución e implementación institucional (26-11-2026)
 
-Plan maestro para llevar el Gestor JAL a otras JAL de Medellín y de Colombia: diagnóstico, modelo de distribución por nodos, infraestructura gratuita y su capacidad, protocolo de incorporación, manuales, formatos, licenciamiento, transferencia y decisiones pendientes: [`15_DISTRIBUCION/`](../15_DISTRIBUCION/README.md). Empiece por el [plan maestro](../15_DISTRIBUCION/01_PLAN_MAESTRO_DE_DISTRIBUCION.md).
+Plan maestro para llevar el Gestor JAL a otras JAL de Medellín y de Colombia: diagnóstico, modelo de distribución (cada JAL con su propia instalación), infraestructura gratuita y su capacidad, protocolo de incorporación, manuales, formatos, licenciamiento, transferencia y decisiones pendientes: [`15_DISTRIBUCION/`](../15_DISTRIBUCION/README.md). Empiece por el [plan maestro](../15_DISTRIBUCION/01_PLAN_MAESTRO_DE_DISTRIBUCION.md).
 
 ## Por dónde empezar
 

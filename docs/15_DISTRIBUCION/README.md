@@ -4,7 +4,7 @@ Carpeta del **plan maestro de distribución** del Gestor JAL (26-11-2026): cómo
 
 **Empiece por:** [01_PLAN_MAESTRO_DE_DISTRIBUCION.md](01_PLAN_MAESTRO_DE_DISTRIBUCION.md) (informe consolidado de 10 preguntas, hoja de ruta y decisiones para aprobar). Para presentar a ediles y entidades: [PROPUESTA_EJECUTIVA_DE_IMPLEMENTACION.md](PROPUESTA_EJECUTIVA_DE_IMPLEMENTACION.md).
 
-**Estado:** propuesta. Nada de lo que aquí se describe se ha ejecutado. Etapa solo de investigación y documentación: sin cambios en el aplicativo, la arquitectura, la licencia ni producción; sin cuentas ni recursos nuevos; sin contacto con instituciones; sin datos personales reales.
+**Estado:** propuesta, salvo el modelo de distribución, que Albert decidió el 26-11-2026: **cada JAL con su propia instalación y sus propias cuentas**. Nada de lo que aquí se describe se ha ejecutado. Etapa solo de investigación y documentación: sin cambios en el aplicativo, la arquitectura, la licencia ni producción; sin cuentas ni recursos nuevos; sin contacto con instituciones; sin datos personales reales.
 
 ## Contenido
 
@@ -20,9 +20,9 @@ Carpeta del **plan maestro de distribución** del Gestor JAL (26-11-2026): cómo
 | 08 | [Plan de implementación y cronograma](08_PLAN_DE_IMPLEMENTACION_Y_CRONOGRAMA.md) | Directivos |
 | 09 | [Sistema de configuración y versiones](09_SISTEMA_DE_CONFIGURACION_Y_VERSIONES.md) | Técnicos |
 | 10 | [Seguridad, privacidad y cumplimiento](10_SEGURIDAD_PRIVACIDAD_Y_CUMPLIMIENTO.md) | Jurídica, técnicos |
-| 11 | [Continuidad, respaldos y sostenibilidad](11_CONTINUIDAD_Y_RESPALDOS.md) | Operador, técnicos |
+| 11 | [Continuidad, respaldos y sostenibilidad](11_CONTINUIDAD_Y_RESPALDOS.md) | Coordinación, técnicos |
 | 12 | [Propuesta de licenciamiento](12_PROPUESTA_DE_LICENCIAMIENTO.md) | Autor, jurídica |
-| 13 | [Transferencia tecnológica y retiro](13_TRANSFERENCIA_TECNOLOGICA.md) | Operador, autor |
+| 13 | [Transferencia tecnológica y retiro](13_TRANSFERENCIA_TECNOLOGICA.md) | Coordinación, autor |
 | 14 | [Plan de capacitación](14_PLAN_DE_CAPACITACION.md) | Coordinación |
 | 15 | [Matriz de riesgos](15_MATRIZ_DE_RIESGOS.md) | Todos |
 | 16 | [Integración futura](16_INTEGRACION_FUTURA.md) | Directivos |

@@ -6,7 +6,7 @@
 
 ## 1. Principio: no cambiar lo que funciona
 
-La infraestructura actual (Cloudflare Pages + Render + Supabase + Google Drive + GitHub) **se conserva**. No se propone migrar de proveedor. Lo que cambia para distribuir es **de quién son las cuentas** y **cuántas JAL comparte cada juego de cuentas** (un «nodo», ver [04_MODELO_DE_DISTRIBUCION.md](04_MODELO_DE_DISTRIBUCION.md)).
+La infraestructura actual (Cloudflare Pages + Render + Supabase + Google Drive + GitHub) **se conserva**. No se propone migrar de proveedor. Lo que cambia para distribuir es **de quién son las cuentas** y que **cada JAL tiene su propio juego de cuentas** (ver [04_MODELO_DE_DISTRIBUCION.md](04_MODELO_DE_DISTRIBUCION.md)).
 
 ## 2. Límites vigentes de lo que ya se usa
 
@@ -26,39 +26,40 @@ La infraestructura actual (Cloudflare Pages + Render + Supabase + Google Drive +
 
 **No encontrado en la documentación oficial (26-11-2026):** una afirmación expresa de que Render o Supabase no piden tarjeta para el plan gratuito. En la práctica las cuentas actuales funcionan sin tarjeta [Documentado en el proyecto]. Regla: **no registrar ninguna tarjeta** en las cuentas institucionales; así el peor caso es una suspensión, nunca un cobro.
 
-## 3. Arquitectura de un nodo gratuito
+## 3. Arquitectura de una instalación gratuita (una por JAL)
 
 ```
-            Un repositorio (código único, versiones etiquetadas)
-                       │  publica la misma versión en cada nodo
+      Repositorio oficial (código único, versiones etiquetadas, lo controla la coordinación)
+                       │  cada JAL toma la misma versión estable
                        ▼
- ┌──────────────── NODO (un juego de cuentas institucionales, sin tarjeta) ───────────────┐
- │  Cloudflare Pages ── frontend + portal + proxy /v1                                     │
- │        └── Render (1 web service Free) ── backend + LibreOffice                         │
- │                └── Supabase (1 proyecto Free) ── base compartida por las JAL del nodo   │
- │  GitHub Actions del nodo ── respaldo cifrado + monitor                                 │
- └────────────────────────────────────────────────────────────────────────────────────────┘
-          │                         │                          │
-   Drive de la JAL 1         Drive de la JAL 2   …      Drive de la JAL n   (cada JAL con su cuenta)
+ ┌──────── INSTALACIÓN DE UNA JAL (cuentas de la JAL, correo de la JAL, sin tarjeta) ────────┐
+ │  Cloudflare Pages ── frontend + portal + proxy /v1                                        │
+ │        └── Render (1 web service Free, workspace solo para el Gestor) ── backend          │
+ │                └── Supabase (1 proyecto Free, la JAL es Owner) ── base solo de esta JAL   │
+ │  GitHub (copia del repositorio en la organización de la JAL) ── respaldo cifrado + monitor │
+ │  Google Drive de la JAL ── documentos definitivos                                         │
+ │  Coordinación invitada como miembro (en Supabase, rol Developer)                          │
+ └───────────────────────────────────────────────────────────────────────────────────────────┘
+        La JAL 2, la JAL 3… tienen cada una su propia instalación, igual a esta.
 ```
 
-- **Un nodo = un web service de Render + un proyecto de Supabase.** Así las 750 h y los 500 MB no se reparten entre instalaciones.
-- **Los documentos definitivos viven en el Drive de cada JAL**, no en el nodo. La base solo guarda metadatos y una bandeja temporal que se vacía sola. Esto es lo que hace que la base crezca despacio.
-- **Una persona institucional no puede ser Owner/Admin de más de 2 proyectos activos de Supabase.** Si un mismo responsable administra varios nodos, necesita cuentas distintas por cada 2 nodos. Es un límite de la cuenta, no del software.
+- **Una instalación = una JAL = un web service de Render + un proyecto de Supabase.** Las 750 h y los 500 MB son solo de esa JAL.
+- **Las cuentas de cada JAL deben ser distintas de las de las demás JAL.** Supabase permite 2 proyectos gratuitos activos por persona que sea Owner o Administrador, contados en todas sus organizaciones; Render da 750 h por workspace. La coordinación entra en cada cuenta como miembro y, en Supabase, como Developer, que no consume ese cupo [Inferencia de la documentación de Supabase; confirmar en la primera instalación].
+- **Los documentos definitivos viven en el Drive de la JAL**, no en la base. La base solo guarda metadatos y una bandeja temporal que se vacía sola.
 
 ## 4. Componente por componente: límite, alerta y salida gratuita
 
 | Componente | Límite que manda | Alerta preventiva | Si se supera: alternativa gratuita | Si no hay alternativa gratuita |
 |---|---|---|---|---|
-| Render | 750 h por workspace; 500 min de build | Revisar *Billing* el día 20 de cada mes; no poner otros servicios en el workspace del nodo | Abrir un nodo nuevo (otro workspace); dejar dormir el servicio de noche (ya se hace) | Plan 0.5c-512mb: 7 USD/mes |
-| Supabase base | 500 MB; aviso del respaldo diario a 350 MB (`DB_SIZE_ALERT_MB`) | Ya existe; bajar el umbral a 250 MB para dar margen de un trimestre | Repartir JAL en otro nodo; archivar por año (ver capacidad) | Pro: 25 USD/mes |
+| Render | 750 h por workspace; 500 min de build | Revisar *Billing* el día 20 de cada mes; no poner otros servicios en el workspace de la JAL | Dejar dormir el servicio de noche (ya se hace); M-10 para no compilar al despertar | Plan 0.5c-512mb: 7 USD/mes |
+| Supabase base | 500 MB; aviso del respaldo diario a 350 MB (`DB_SIZE_ALERT_MB`) | Ya existe; bajar el umbral a 250 MB para dar margen de un trimestre | Archivar por año (ver capacidad); con una JAL por base tarda años | Pro: 25 USD/mes |
 | Supabase egress | 5 GB al mes, incluidos los `pg_dump` del respaldo | Revisar *Usage* cada mes [Pendiente: activar aviso] | Un respaldo al día en vez de dos cuando la base pase de 40 MB | Pro |
 | Supabase pausa | 1 semana sin actividad | El monitor horario mantiene actividad | Restaurar desde el panel (gratis) | — |
 | Supabase Storage | 1 GB; presupuesto 80 %, retención 7 días (`TEMP_RETENTION_DAYS`) | Panel «Copias de seguridad» de la app | Drive sigue siendo el principal: Storage lleno **no bloquea** | — |
 | Cloudflare Functions | 100 000 peticiones al día | [Pendiente] Revisar el panel de Workers semanalmente en el piloto | Reducir el sondeo del navegador (mejora M-08) | Workers Paid: 5 USD/mes |
-| GitHub Actions | 2 000 min y 500 MB de artefactos al mes | GitHub › Billing el día 20 | Repositorio de operación del nodo propio; retener respaldos 14 días en vez de 30; guardar copia mensual fuera de GitHub | Ninguna necesaria a esta escala |
+| GitHub Actions | 2 000 min y 500 MB de artefactos al mes | GitHub › Billing el día 20 | Copia del repositorio de la JAL solo con respaldo y monitor (el CI corre en el oficial); retener respaldos 14 días en vez de 30; guardar copia mensual fuera de GitHub | Ninguna necesaria a esta escala |
 | Google Drive de la JAL | 15 GB por cuenta | La app ya avisa si Drive no responde | Archivar años cerrados fuera de la cuenta (descarga) | Google One |
-| cron-job.org | Cuenta personal | — | Cuenta del responsable técnico institucional | — |
+| cron-job.org | Cuenta personal | — | Cuenta de la JAL o de la coordinación | — |
 
 ## 5. Garantías contra cobros inesperados
 

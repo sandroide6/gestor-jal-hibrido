@@ -75,7 +75,7 @@ Firma: ____________________ Cargo: ____________________
 | Campo | Valor |
 |---|---|
 | Volumen estimado (bajo / medio / alto) | |
-| Nodo propuesto | |
+| ¿La JAL tiene correo propio para abrir sus cuentas? | ☐ Sí ☐ No (crearlo antes de la etapa 6) |
 | Riesgos identificados | |
 | ¿Se recomienda continuar? | ☐ Sí ☐ Sí, con condiciones ☐ No |
 | Coordinador (firma y fecha) | |

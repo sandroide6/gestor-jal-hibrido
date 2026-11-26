@@ -1,8 +1,8 @@
 # Modelo de distribución seleccionado
 
-**Corte:** 26-11-2026 · **Estado:** [Propuesta] pendiente de aprobación de Albert.
+**Corte:** 26-11-2026 · **Estado:** modelo **decidido por Albert el 26-11-2026: Modelo B, cada JAL con su propia instalación** (sección 3). El resto del plan sigue siendo propuesta.
 
-Antecedentes que este documento actualiza: [Estrategia multi-JAL](../08_REPLICACION/ESTRATEGIA_MULTIJAL.md) (octubre, recomendaba instalación independiente por JAL) y el plan estratégico de la PR #45 (19-11-2026, recomendaba una instalación compartida). Desde entonces cambiaron dos cosas: el radicado ya es único por JAL (MJ-02 cerrado el 26-11-2026) y se verificó que los límites gratuitos son **por cuenta** (Render por workspace, Supabase 2 proyectos por Owner). Esto lleva a un punto intermedio.
+Antecedentes que este documento actualiza: [Estrategia multi-JAL](../08_REPLICACION/ESTRATEGIA_MULTIJAL.md) (octubre, recomendaba instalación independiente por JAL) y el plan estratégico de la PR #45 (19-11-2026, recomendaba una instalación compartida). Desde entonces cambiaron dos cosas: el radicado ya es único por JAL (MJ-02 cerrado el 26-11-2026) y se verificó que los límites gratuitos son **por cuenta** (Render por workspace, Supabase 2 proyectos por Owner). Con esos límites, una JAL por instalación queda muy por debajo de todos ellos.
 
 ## 1. Los cuatro modelos aplicados al Gestor JAL real
 
@@ -32,47 +32,51 @@ Puntaje de 1 (malo) a 5 (bueno). Pesos según las condiciones obligatorias del e
 | Escalabilidad a otros municipios | 5 % | 2 | 3 | **5** — cada municipio abre sus nodos | 4 |
 | **Total ponderado** | 100 % | **2,75** | **3,80** | **4,15** | **3,55** |
 
-## 3. Selección: Modelo C, híbrido por nodos, con D como vía de salida
+## 3. Selección: Modelo B, cada JAL con su propia instalación
 
-**Elección [Propuesta]:** un **código único** y una **instalación por nodo**. Cada nodo agrupa de 1 a 7 JAL según su volumen, con cuentas institucionales sin tarjeta. El paquete de instalación que se usa para abrir un nodo es el mismo que recibe una entidad que prefiera autogestionarse (Modelo D). Una JAL que exija separación total queda sola en su nodo (equivale al Modelo B).
+**Decisión de Albert (26-11-2026):** cada JAL tiene **su propia instalación y sus propias cuentas gratuitas**, sin nodos ni grupos de JAL. El código es único y lo controla el repositorio oficial. Esta decisión reemplaza la propuesta inicial de este documento (Modelo C, híbrido por nodos), que había ganado la matriz de la sección 2 por facilidad de mantenimiento. La matriz se conserva como registro de la comparación.
 
-### Justificación técnica
+**Por qué el Modelo B es el que se adopta:**
 
-1. **El código ya es multi-JAL.** Tabla `jals`, `jal_id` en todas las tablas, aislamiento verificado en ejecución (S27–S34) y radicado único por JAL (migración 33). No hay que reescribir nada.
-2. **Los límites gratuitos son por cuenta, no por aplicativo.** 750 h de Render por workspace y 2 proyectos de Supabase por Owner hacen inviable meter muchas instalaciones en una cuenta (B en una sola cuenta) y una sola base para todas (A). Los nodos respetan ambos límites.
-3. **El documento definitivo vive en el Drive de cada JAL.** La base solo guarda metadatos, así que un nodo pequeño crece despacio y cada JAL conserva sus archivos aunque cambie de nodo o se retire.
-4. **Una falla no afecta a toda la ciudad.** Si un nodo se suspende (por ejemplo, horas de Render agotadas), solo lo sienten sus JAL, y la PWA sigue preparando documentos sin conexión.
-5. **El mismo procedimiento sirve para Medellín y para otro municipio.** Abrir un nodo es repetir el manual de instalación con otras cuentas.
-6. **Evita la sobreingeniería.** No hay microservicios, ni un subdominio por JAL, ni copias del repositorio por JAL (forks).
+1. **Una JAL sola gasta muy poco.** Con una JAL por instalación ningún límite gratuito se acerca al aviso (columna «1 JAL» de la [capacidad](06_CAPACIDAD_Y_ESCALABILIDAD.md)). Desaparecen los riesgos de egress, cuota diaria de Cloudflare y crecimiento de la base que obligaban a agrupar.
+2. **Funciona hoy, sin programar.** Es lo que ya corre en la Comuna 12. No necesita las mejoras M-01 a M-04 (alta de JAL, nombre en tiempo de ejecución, aislamiento por RLS, restauración de una sola JAL), que solo hacían falta para tener varias JAL en una misma base.
+3. **Separación física total.** Ningún error de consulta puede mezclar datos de dos JAL, porque no comparten base. Una falla o una suspensión afecta a una sola JAL.
+4. **Independencia institucional.** Cada JAL es dueña de sus cuentas, su base, su Drive y su radicado. Si se retira, se lleva todo sin afectar a nadie.
+5. **El mismo procedimiento sirve para cualquier municipio.** Instalar una JAL es repetir el [manual de instalación](manuales/MANUAL_DE_INSTALACION.md) con las cuentas de esa JAL.
 
-### Lo que el modelo exige antes de tener varias JAL en un nodo
+**Lo que cuesta el Modelo B** (la razón por la que había quedado segundo en la matriz): 21 JAL son 21 instalaciones que actualizar y vigilar, y unos 21 juegos de cuentas. La sección 4 explica cómo se controla eso sin ser dueño de las cuentas.
 
-| ID | Cambio | Por qué | Esfuerzo [Estimación] |
-|---|---|---|---|
-| M-01 | Alta de JAL (comando y, después, pantalla de superadministrador) | Hoy crear una JAL es SQL manual (MJ-01) | 6–10 h |
-| M-02 | Nombre, ciudad y logo de la JAL desde la base en el frontend (no desde `VITE_JAL_NOMBRE`) | Un mismo frontend debe mostrar el nombre de cada JAL | 4–8 h |
-| M-03 | Aislamiento impuesto por la base (políticas RLS con un rol de aplicación) o pruebas de aislamiento obligatorias en la CI | MJ-04 | 8–16 h |
-| M-04 | Restauración de una sola JAL desde su exportación | MJ-06 | 8–12 h |
-| M-05 | Proyecto OAuth de Google por nodo, con la pantalla de consentimiento a nombre institucional | MJ-05 | 1–2 h de configuración |
+## 4. Cómo se controla sin ser dueño de las cuentas
 
-Mientras esos cambios no estén aprobados y hechos, **la regla es una JAL por nodo**, que ya funciona hoy con el software actual. Detalle de los cambios: [09_SISTEMA_DE_CONFIGURACION_Y_VERSIONES.md](09_SISTEMA_DE_CONFIGURACION_Y_VERSIONES.md).
-
-## 4. Quién opera cada nodo
-
-| Opción | Ventaja | Desventaja | Recomendación |
-|---|---|---|---|
-| El Distrito (Secretaría de Participación Ciudadana) opera todos los nodos de Medellín | Responsable de datos y operador coinciden; continuidad | Depende de que el Distrito asigne un técnico | **Preferida** |
-| La I.U. Pascual Bravo (u otra universidad) como operador en convenio | Capacidad técnica y estudiantes de práctica | Rotación semestral; exige contrato de encargo de datos | Alternativa o apoyo |
-| Cada JAL opera su nodo | Máxima independencia | Las JAL no tienen personal técnico ni correo institucional (2 de 21) | Solo por excepción (Modelo D) |
-| El desarrollador original con sus cuentas personales | Ninguna a largo plazo | Viola la condición de no depender de cuentas personales | **Descartada**, salvo el piloto actual hasta la transferencia |
-
-## 5. Distribución inicial propuesta
-
-| Nodo | JAL | Cuándo |
+| Mecanismo | Cómo funciona | Qué falta |
 |---|---|---|
-| Nodo 1 (hoy, cuentas personales) | Comuna 12 – La América | Ya en producción |
-| Nodo 1 transferido a cuentas institucionales | Comuna 12 | Fase 4 |
-| Nodo 2 (piloto) | 1 o 2 JAL piloto, solas o junto con la Comuna 12 si M-01 a M-03 ya están hechos | Fase 2 |
-| Nodos 3 a 5 | El resto de Medellín, por olas de 4–6 JAL | Fases 5 y 6 |
+| **Código único** | Hay un solo repositorio oficial. Las instalaciones usan versiones etiquetadas (`v2.2.0`, `v2.3.0`…) que publica el responsable del código. Ninguna JAL cambia el repositorio oficial | Etiquetar la primera versión estable |
+| **Cuentas de la JAL, no de una persona** | Cada JAL abre sus cuentas con **el correo de la JAL** (no el de un edil, porque los ediles cambian cada 4 años), con verificación en dos pasos y **sin tarjeta** | Que cada JAL tenga un correo propio (hoy 2 de 21, PR #45) |
+| **Coordinación invitada** | La JAL invita a la coordinación del programa (hoy Albert) como **miembro** de su organización en GitHub, Render, Cloudflare y Supabase. Ve, actualiza y da soporte sin pedir contraseñas. **En Supabase la JAL es Owner y la coordinación entra como Developer**: el cupo de 2 proyectos gratuitos activos cuenta en todas las organizaciones donde la persona sea Owner o Administrador, así que con un rol de administración la coordinación se quedaría sin cupo [Verificado en la documentación de Supabase, 26-11-2026; que Developer no cuente es inferencia, a confirmar en la primera instalación] | Confirmar los roles mínimos en Render y Cloudflare en la primera instalación [Pendiente] |
+| **Actualizaciones** | La copia del repositorio de cada JAL toma la etiqueta estable; Render y Cloudflare publican solos al moverla. La coordinación publica una vez y aplica en cada instalación con su acceso de miembro | Documentar la sincronización de la copia en el piloto ([versiones](09_SISTEMA_DE_CONFIGURACION_Y_VERSIONES.md) §4) |
+| **Vigilancia central** | Cada instalación responde `/v1/health`. Una página o lista de la coordinación que consulte las direcciones de todas mostraría cuáles están en `ok` y cuáles caídas. La versión no sale en `/v1/health` (se quitó a propósito el 26-11-2026, B-10): se lee en el commit desplegado del panel de Render o en la etiqueta de la copia | Mejora M-13 (lista de estado), sin hacer |
+| **Registro escrito** | Cada instalación queda en el [acta de entrega](formatos/ACTA_DE_ENTREGA.md): JAL, cuentas (sin contraseñas), responsables, versión y fecha | — |
+
+**Riesgos propios del modelo:** una JAL que pierde el acceso a su correo pierde el control de su instalación (por eso dos administradores por cuenta); el esfuerzo de actualizar crece con el número de JAL; cada JAL necesita a alguien que reciba los avisos. Están en la [matriz de riesgos](15_MATRIZ_DE_RIESGOS.md) (RD-05, RD-21, RD-22).
+
+## 5. Quién hace qué
+
+| Actor | Responde por |
+|---|---|
+| **Cada JAL** | Es dueña de sus cuentas, su base, su Drive y sus datos; designa un administrador funcional y un suplente; recibe los avisos de su instalación |
+| **Coordinación del programa** (hoy Albert; después, la entidad que se designe, D-05) | Repositorio oficial y versiones; acompañamiento de la instalación; miembro invitado en las cuentas de cada JAL; vigilancia central; soporte de segundo nivel |
+| **Entidad de apoyo** (preferida: Distrito, Secretaría de Participación Ciudadana; alternativa: universidad en convenio) | Asumir la coordinación cuando el autor salga; probable responsable del tratamiento |
+| **Desarrollador original con cuentas personales** | **Descartado** como operador permanente, salvo la instalación actual de la Comuna 12 hasta su transferencia |
+
+## 6. Distribución inicial propuesta
+
+| Instalación | Cuándo |
+|---|---|
+| Comuna 12 – La América (hoy, cuentas personales) | Ya en producción |
+| Comuna 12 pasada a cuentas de la JAL | Fase 4 |
+| 1 o 2 JAL piloto, cada una con su instalación | Fase 2 |
+| El resto de Medellín, por olas de 4–6 instalaciones | Fases 5 y 6 |
 
 Ninguna implementación queda aprobada por este documento. Cada JAL entra solo por solicitud propia y con el protocolo completo.
+
+**Vía de salida (Modelo D):** el mismo paquete de instalación sirve a una entidad que prefiera alojarlo en un servidor propio. **Modelo C (nodos):** queda como alternativa documentada si algún día se quisiera agrupar JAL; exigiría antes las mejoras M-01 a M-04.

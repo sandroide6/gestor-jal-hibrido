@@ -23,7 +23,7 @@
 |---|---|---|
 | **Autor** (Santiago Andrés Echeverri Montoya) | Autoría; entregar el código, la documentación y la licencia; corregir defectos mientras participe, según lo acordado | El tratamiento de datos de los ciudadanos; la operación después de la transferencia; el contenido jurídico de las plantillas |
 | **Responsable del tratamiento** (por designar, probablemente el Distrito) | Política, aviso, base legal, RNBD, contratos con proveedores, atención de titulares, decisión de transferencia internacional | El código |
-| **Operador del nodo** (encargado del tratamiento) | Cuentas, seguridad de la infraestructura, respaldos, restauración, actualizaciones, incidentes, accesos técnicos mínimos | Las decisiones de cada JAL sobre sus documentos |
+| **Coordinación del programa** (encargada del tratamiento, como miembro invitado de las cuentas de cada JAL) | Seguridad de la infraestructura, respaldos, restauración, actualizaciones, incidentes, accesos técnicos mínimos | Las decisiones de cada JAL sobre sus documentos |
 | **JAL** | Contenido de sus documentos y plantillas, sus usuarios, su Drive, su archivo físico | La infraestructura |
 | **Administrador funcional** | Altas y bajas de usuarios, cargos, plantillas, conexión de Drive, primera respuesta a usuarios | Cambios técnicos |
 | **Usuarios** | Su contraseña, su firma, el uso correcto | — |
@@ -32,12 +32,12 @@
 
 | Mecanismo | Qué hay hoy | Qué se propone para distribuir |
 |---|---|---|
-| Separación entre instituciones | `jal_id` en todas las tablas; verificado; radicado único por JAL | Separación física **entre nodos**; dentro del nodo, M-03 (RLS o prueba obligatoria); Drive propio de cada JAL |
-| Control de acceso | Roles administrador/edil/auxiliar; bloqueo por intentos; 2FA opcional; ingreso con Google solo para cuentas existentes; proxy con clave compartida | 2FA **obligatoria** para administradores (decisión de política, no de código); el RT del nodo no tiene cuenta dentro de las JAL salvo soporte temporal |
+| Separación entre instituciones | `jal_id` en todas las tablas; verificado; radicado único por JAL | Separación física: **cada JAL con su propia base y sus propias cuentas**; Drive propio de cada JAL |
+| Control de acceso | Roles administrador/edil/auxiliar; bloqueo por intentos; 2FA opcional; ingreso con Google solo para cuentas existentes; proxy con clave compartida | 2FA **obligatoria** para administradores (decisión de política, no de código); el RT no tiene cuenta dentro de las JAL salvo soporte temporal |
 | Protección de credenciales | Secretos solo en variables de Render, Cloudflare y GitHub; claves RS256; tokens de Drive cifrados (`ENCRYPTION_KEY`) | Gestor de contraseñas institucional; secretos regenerados en cada transferencia; ninguna contraseña por chat; rotar la clave del proxy que quedó visible en una captura del 26-11-2026 |
 | Registro de actividades | Auditoría por JAL, sin cédulas en los registros (PR #56) | Revisión trimestral por el administrador funcional |
 | Copias de seguridad | Ver [11_CONTINUIDAD_Y_RESPALDOS.md](11_CONTINUIDAD_Y_RESPALDOS.md) | — |
-| Restauración | `deploy/backup/restaurar.sh` (nodo completo) | M-04 (una JAL) |
+| Restauración | `deploy/backup/restaurar.sh` (la base de una JAL) | No hace falta más con una base por JAL |
 | Gestión de incidentes | [Runbook](../07_OPERACION/RUNBOOK_INCIDENTES.md); avisos por webhook | Matriz de escalamiento: AF → RT → responsable del tratamiento; aviso a la SIC si hay violación de seguridad de datos (Decreto 1074) [Validación jurídica] |
 | Eliminación autorizada | Documentos emitidos no se borran: se anulan con motivo (Acuerdo AGN 001); hay un script de purga solo para datos de prueba | La eliminación de datos personales sigue la tabla de retención del Archivo; acta de eliminación firmada por el RI y el responsable del tratamiento |
 | Exportación y portabilidad | Zip por JAL desde el panel; documentos en el Drive de la JAL; libro de radicación en Excel | Formato de entrega en el acta de retiro |
@@ -55,7 +55,7 @@
 | # | Asunto | Quién valida |
 |---|---|---|
 | V-J1 | Titularidad del software y autorización de la licencia (contrato PS 2779) | Jurídica de la I.U. Pascual Bravo y del Distrito |
-| V-J2 | Designación del responsable del tratamiento y del encargado (operador del nodo) | Distrito |
+| V-J2 | Designación del responsable del tratamiento y del encargado (coordinación del programa) | Distrito |
 | V-J3 | Base legal para tratar datos de ciudadanos (función legal o autorización) | Responsable del tratamiento |
 | V-J4 | Transferencia internacional a servidores en EE. UU. | Responsable del tratamiento |
 | V-J5 | Competencia de la JAL para cada tipo de documento (en especial el certificado de residencia) | Jurídica del Distrito con cada JAL |

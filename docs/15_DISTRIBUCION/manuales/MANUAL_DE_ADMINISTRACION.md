@@ -1,6 +1,6 @@
 # Manual de administración
 
-**Para:** el administrador funcional (AF) de cada JAL y su suplente. La guía detallada de cada pantalla es la [Guía de administración](../../04_PRODUCTO/GUIA_DE_ADMINISTRACION.md); los permisos verificados por rol están en [Configuración institucional](../../14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md) §2. Este manual reúne lo que el AF hace **en la operación diaria con varias JAL en un nodo**.
+**Para:** el administrador funcional (AF) de cada JAL y su suplente. La guía detallada de cada pantalla es la [Guía de administración](../../04_PRODUCTO/GUIA_DE_ADMINISTRACION.md); los permisos verificados por rol están en [Configuración institucional](../../14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md) §2. Este manual reúne lo que el AF hace **en la operación diaria de su JAL**, que tiene su propia instalación.
 
 ## 1. Lo que hace el administrador funcional
 
@@ -15,11 +15,11 @@
 | Descargar el libro de radicación | Cada cierre de año | Reportes |
 | Revisar la auditoría | Cada 3 meses | Auditoría |
 | Primera respuesta a los usuarios | Siempre | — |
-| Avisar al responsable técnico | Si algo no se resuelve desde las pantallas | Canal oficial del nodo |
+| Avisar al responsable técnico | Si algo no se resuelve desde las pantallas | Canal oficial de la coordinación |
 
 ## 2. Lo que el administrador funcional **no** hace
 
-Cambiar variables del servidor, crear JAL, restaurar respaldos de la base, mover la JAL de nodo ni tocar las cuentas de Cloudflare, Render, Supabase o GitHub. Eso es del responsable técnico.
+Cambiar variables del servidor, crear JAL, restaurar respaldos de la base ni cambiar la configuración de Cloudflare, Render, Supabase o GitHub. Eso es del responsable técnico. Las cuentas son de la JAL: sus dos administradores las custodian (correo, 2FA y códigos de respaldo) y no se comparten.
 
 ## 3. Reglas de cuentas
 

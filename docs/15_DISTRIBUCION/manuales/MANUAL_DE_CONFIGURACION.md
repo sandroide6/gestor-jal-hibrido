@@ -4,7 +4,7 @@
 
 ## 1. Antes de empezar
 
-- El nodo está en verde en todos los indicadores de capacidad.
+- La instalación de la JAL está hecha con sus propias cuentas ([manual de instalación](MANUAL_DE_INSTALACION.md)) y en verde.
 - Hay un respaldo de la base de hoy.
 - El archivo privado de configuración de la JAL está listo (modelo: `backend/config-jal/ejemplo.json`) y **fuera de Git**.
 
@@ -12,11 +12,11 @@
 
 | # | Qué | Cómo | Quién |
 |---|---|---|---|
-| 1 | Crear la JAL en el nodo | Hoy: por SQL o seeder (no hay comando; mejora M-01). Si el nodo es nuevo y solo tendrá esta JAL, el seeder inicial ya la crea | RT |
+| 1 | Comprobar que la JAL existe | El seeder inicial de la instalación ya la crea (una JAL por instalación) | RT |
 | 2 | Datos institucionales | `node backend/scripts/configurar-jal.js <archivo>`: primero en modo revisión, luego aplicar. Carga nombre corto, ciudad, dirección, teléfono, correo, sitio web, tipos de documento y usuarios | RT |
-| 3 | Nombre en la interfaz | Mientras no exista M-02: `VITE_JAL_NOMBRE` y `VITE_JAL_CIUDAD` en el proyecto de Cloudflare del nodo, y volver a publicar | RT |
+| 3 | Nombre en la interfaz | `VITE_JAL_NOMBRE` y `VITE_JAL_CIUDAD` en el proyecto de Cloudflare de la JAL, y volver a publicar | RT |
 | 4 | Logo | «Configuración» › logo (solo si la JAL tiene autorización de uso) | AF |
-| 5 | Código de radicado | «Configuración» › código de dependencia. Convención: `JALC<n>` para comunas (`JALC05`), código propio para corregimientos (por ejemplo `JALCO80`). El sistema impide repetir un código dentro del nodo | AF con RT |
+| 5 | Código de radicado | «Configuración» › código de dependencia. Convención: `JALC<n>` para comunas (`JALC05`), código propio para corregimientos (por ejemplo `JALCO80`). Como cada JAL tiene su propia base, revisar en el registro de instalaciones que otra JAL no use el mismo código | AF con RT |
 | 6 | Usuarios | «Usuarios»: rol (administrador, edil, auxiliar) y cargo bajo la firma. Contraseña temporal entregada por canal privado; cambio obligatorio al primer ingreso | AF |
 | 7 | Plantillas | «Tipos de documento» › subir la plantilla `.docx` de la JAL. Las variables disponibles están en la guía de configuración institucional §4. Desactivar los tipos que la JAL no usa | AF |
 | 8 | Google Drive | «Copias de seguridad» › conectar Drive con la **cuenta de la JAL** (no de una persona) | AF |

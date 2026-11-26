@@ -36,14 +36,14 @@ Fuente: [`README.md`](../../README.md), [`render.yaml`](../../render.yaml), [`do
 | 1 | Frontend React/PWA | En producción en `gestor-jal.pages.dev`; rediseño accesible (axe-core sin violaciones en 14 pantallas) | `frontend/`, `docs/design/11-validacion-visual-y-funcional.md` | **Listo** |
 | 2 | Nombre de la JAL en pantalla | Sale de una variable de compilación (`VITE_JAL_NOMBRE`, por defecto «JAL Comuna 12 · La América»), no de la base | `frontend/src/components/ui/AppLayout.jsx:16`, `AuthShell.jsx:5`, `HabeasDataPage.jsx:42` | **Mejorar** (impide compartir un mismo frontend entre JAL) |
 | 3 | Backend Node/Express | En producción; 522 pruebas de backend en la CI | `backend/`, `README.md` | **Listo** |
-| 4 | Base de datos | PostgreSQL en Supabase; 38 migraciones reversibles; cada tabla con `jal_id` | `backend/migrations/` | **Listo** para una base por nodo |
+| 4 | Base de datos | PostgreSQL en Supabase; 38 migraciones reversibles; cada tabla con `jal_id` | `backend/migrations/` | **Listo** para una base por JAL |
 | 5 | Aislamiento entre JAL en una misma base | Filtro por `jal_id` en cada consulta, verificado con dos JAL (S27–S34). La base no lo impone (RLS sin políticas) | `docs/08_REPLICACION/ESTRATEGIA_MULTIJAL.md` (MJ-04) | **Mejorar** |
 | 6 | Alta de una JAL nueva | No hay pantalla ni comando que **cree** una JAL. `configurar-jal.js` configura una JAL que ya existe | `backend/scripts/configurar-jal.js`; MJ-01 | **Mejorar** |
 | 7 | Almacenamiento de documentos | Postgres como bandeja temporal; se vacía cuando hay dos copias verificadas (Drive, Storage o equipo local). Lectura con verificación de huella | `backend/src/services/documentStorageService.js` (`releaseIfSafe`) | **Configurar** (cada JAL conecta su Drive) |
 | 8 | Google Drive por JAL | Tokens OAuth cifrados guardados por JAL en `jals.config`; el proyecto OAuth de Google es uno por servidor | `docs/03_ARQUITECTURA/MODELO_DE_DATOS.md`, MJ-05 | **Configurar** |
 | 9 | Autenticación | Contraseña con bloqueo, JWT RS256 en cookies `HttpOnly` con CSRF, 2FA TOTP opcional, ingreso con Google solo para cuentas existentes, cambio obligatorio de la contraseña inicial | `CHANGELOG.md` (secciones de seguridad e ingreso con Google) | **Listo** |
 | 10 | Roles y permisos | Administrador, edil y auxiliar, verificados con pruebas de integración | `docs/14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md` §2 | **Listo** |
-| 11 | Superadministración entre JAL | No existe un rol que cree JAL ni que vea el estado de todas | MJ-01 | **Mejorar** (solo si hay varias JAL en un nodo) |
+| 11 | Superadministración entre JAL | No existe un rol que cree JAL ni que vea el estado de todas | MJ-01 | **No necesario** con una instalación por JAL (la coordinación vigila con M-13) |
 | 12 | Generación de documentos | docxtemplater + LibreOffice; PDF y Word; firma registrada; sin conexión en el navegador | `documentGeneratorService.js`, `clientDocumentGenerator.js` | **Listo** |
 | 13 | Plantillas | 5 plantillas oficiales de la Comuna 12 dentro de la imagen (`backend/plantillas/`); cada JAL puede subir las suyas desde el panel (tienen prioridad) | `CONFIGURACION_INSTITUCIONAL.md` §1 y §4 | **Configurar** |
 | 14 | Contenido de las plantillas | Riesgo jurídico: competencia de la JAL para «certificar residencia» y citas normativas inexactas | Informe jurídico del 20-11-2026, §8 (carpeta del proyecto) | **Riesgo** (lo decide cada JAL con su asesor) |
@@ -51,10 +51,10 @@ Fuente: [`README.md`](../../README.md), [`render.yaml`](../../render.yaml), [`do
 | 16 | Firma al crear el documento (hallazgo A-3) | El servidor acepta una imagen de firma enviada al crear y la usa en lugar de la del edil. Pendiente por decisión de Albert | Auditoría de seguridad del 26-11-2026 | **Riesgo** (debe cerrarse antes de entregar a otra JAL) |
 | 17 | Seguridad general | Auditoría del 26-11-2026: 21 hallazgos (3 altos, 8 medios, 10 bajos); corregidos todos menos A-3 (PR #56); acceso directo a Render bloqueado con clave compartida | PR #56; hilo «Corregir la seguridad» | **Listo**, salvo A-3 |
 | 18 | Registro de actividades | Auditoría por JAL de acciones críticas; exportable | `auditService`, humo S21/S33 | **Listo** |
-| 19 | Copias de la base | `pg_dump` cifrado 2 veces al día con restauración de prueba y alerta de tamaño; artefactos 30 días | `.github/workflows/respaldo-diario.yml` | **Riesgo**: respalda la base entera del nodo (no por JAL) y depende de la cuenta personal de GitHub |
-| 20 | Restauración de una sola JAL | No existe | MJ-06 | **Mejorar** (solo si hay varias JAL en un nodo) |
+| 19 | Copias de la base | `pg_dump` cifrado 2 veces al día con restauración de prueba y alerta de tamaño; artefactos 30 días | `.github/workflows/respaldo-diario.yml` | **Riesgo**: respalda la base de la instalación y depende de la cuenta personal de GitHub |
+| 20 | Restauración de una sola JAL | No existe | MJ-06 | **No necesario** con una base por JAL |
 | 21 | Exportación por JAL | Zip descargable con plantillas, usuarios, documentos y PDF | Humo S36; `adminController.js` | **Listo** (base de la portabilidad) |
-| 22 | Despliegue | Automático al fusionar en `main` (Render + Cloudflare); migraciones al arrancar | `render.yaml`, `MAINTENANCE_GUIDE.md` §3 | **Listo** para un nodo; **Mejorar** para varios nodos |
+| 22 | Despliegue | Automático al fusionar en `main` (Render + Cloudflare); migraciones al arrancar | `render.yaml`, `MAINTENANCE_GUIDE.md` §3 | **Listo** para una instalación; **Mejorar** para actualizar muchas (versiones etiquetadas y rama `estable`) |
 | 23 | Versiones | `CHANGELOG.md` con varias secciones «Sin publicar»; etiquetas `vX.Y.Z` no creadas (no se pudieron subir desde el entorno de trabajo) | `CHANGELOG.md`, `PRODUCTION_READINESS.md` §5 | **Mejorar** (requisito para distribuir versiones) |
 | 24 | Monitoreo y avisos | Monitor de GitHub una vez por hora, webhook de avisos, `/health` | `keepalive.yml` | **Riesgo**: GitHub omite cron; depende de cron-job.org con cuenta personal |
 | 25 | Automatizaciones externas | cron-job.org llama al Deploy Hook de Render para despertarlo; **cada llamada dispara una compilación** que consume minutos de build | `docs/07_OPERACION/RUNBOOK_INCIDENTES.md` §5 | **Riesgo** (ver capacidad) |
@@ -72,9 +72,9 @@ Fuente: [`README.md`](../../README.md), [`render.yaml`](../../render.yaml), [`do
 
 | Clase | Componentes |
 |---|---|
-| Listo | 1, 3, 4, 9, 10, 12, 17 (salvo A-3), 18, 21, 22 (un nodo), 27, 28 |
+| Listo | 1, 3, 4, 9, 10, 12, 17 (salvo A-3), 18, 21, 22 (una instalación), 27, 28 |
 | Configurar | 7, 8, 13, 15, 34 |
-| Mejorar | 2, 5, 6, 11, 20, 22 (varios nodos), 23 |
+| Mejorar | 2, 5, 6, 11, 20, 22 (muchas instalaciones), 23 |
 | Riesgo | 14, 16, 19, 24, 25, 26, 33 |
 | Impide | 29, 30, 31, 32 |
 
@@ -84,7 +84,7 @@ Fuente: [`README.md`](../../README.md), [`render.yaml`](../../render.yaml), [`do
 
 | Dato | Por qué importa | Cómo obtenerlo (sin cambiar nada) |
 |---|---|---|
-| Tamaño actual de la base y bytes reales por documento | Define cuántas JAL caben en un nodo gratuito | Leer el resumen del último «Respaldo diario» en GitHub Actions (imprime el tamaño) |
+| Tamaño actual de la base y bytes reales por documento | Confirma el margen de una instalación gratuita | Leer el resumen del último «Respaldo diario» en GitHub Actions (imprime el tamaño) |
 | Horas de Render consumidas en el mes y otros servicios del mismo workspace | Las 750 h son por workspace | Render › Billing |
 | Minutos de GitHub Actions y almacenamiento de artefactos consumidos | El repositorio es privado: 12 USD de cómputo y 500 MB de artefactos al mes | GitHub › Settings › Billing |
 | Minutos de build de Render consumidos por el despertador | 500 min al mes en el workspace Hobby | Render › Billing |

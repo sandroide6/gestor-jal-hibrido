@@ -1,6 +1,6 @@
 # Acta de entrega del Gestor JAL
 
-**Formato F-02 · versión 1.0 (26-11-2026)** · Borrador para validación jurídica de la entidad receptora. Se usa para entregar (a) un nodo a su operador o (b) el aplicativo configurado a una JAL. Sustituye, para la distribución, el borrador `07_ACTA_DE_ENTREGA_Y_ACEPTACION.md` del paquete jurídico, del que toma su estructura; la aceptación va en el [formato F-03](ACTA_DE_ACEPTACION.md).
+**Formato F-02 · versión 1.0 (26-11-2026)** · Borrador para validación jurídica de la entidad receptora. Se usa para entregar (a) la instalación propia de una JAL, con sus cuentas, o (b) la coordinación del programa (repositorio oficial y accesos de miembro) a la entidad que la asuma. Sustituye, para la distribución, el borrador `07_ACTA_DE_ENTREGA_Y_ACEPTACION.md` del paquete jurídico, del que toma su estructura; la aceptación va en el [formato F-03](ACTA_DE_ACEPTACION.md).
 
 **Acta No.** ______ **Fecha:** ____________ **Lugar:** ____________
 
@@ -15,7 +15,7 @@
 
 ## 2. Objeto
 
-Entregar ☐ el nodo ______ (infraestructura y operación) ☐ el aplicativo configurado para la JAL ______ del software **Gestor JAL — Sistema de gestión documental para Juntas Administradoras Locales**, cuyo autor original es **Santiago Andrés Echeverri Montoya**, versión ______, bajo la licencia ______ (archivo `LICENSE` del repositorio).
+Entregar ☐ la instalación propia de la JAL ______ (cuentas de la JAL, infraestructura y aplicativo configurado) ☐ la coordinación del programa a ______ del software **Gestor JAL — Sistema de gestión documental para Juntas Administradoras Locales**, cuyo autor original es **Santiago Andrés Echeverri Montoya**, versión ______, bajo la licencia ______ (archivo `LICENSE` del repositorio).
 
 ## 3. Qué se entrega
 
@@ -37,7 +37,7 @@ El software se entrega bajo la licencia indicada en el punto 2. La entrega **no 
 
 ## 5. Datos personales
 
-El responsable del tratamiento es ______. El operador del nodo actúa como encargado según ______. Quien entrega declara que ☐ no conserva copias de las bases ni de los documentos ☐ conserva únicamente: ______, que eliminará el ______.
+El responsable del tratamiento es ______. La coordinación del programa actúa como encargada según ______. Quien entrega declara que ☐ no conserva copias de las bases ni de los documentos ☐ conserva únicamente: ______, que eliminará el ______.
 
 ## 6. Garantías
 
