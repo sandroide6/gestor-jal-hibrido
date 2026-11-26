@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Arma el instalador de la versión local del Gestor JAL para Windows (PROTOTIPO).
+# Arma el instalador de la versión local del Gestor JAL para Windows.
 #
-# Corre en Linux (o en WSL) con Node 20+, npm 10+, curl, unzip y makensis (paquete nsis).
+# Corre en Linux (o en WSL) con Node 20+, npm 10+, curl, unzip, makensis (paquete nsis)
+# y Python 3 con Pillow, fontTools y brotli (para las imágenes del instalador).
 # No necesita Windows ni cuentas de nada: descarga Node para Windows de nodejs.org y
 # PostgreSQL para Windows del paquete npm @embedded-postgres/windows-x64.
 #
 # Uso:   deploy/windows-local/construir.sh
-# Sale:  deploy/windows-local/.build/GestorJAL-Local-Prototipo.exe
+# Sale:  deploy/windows-local/.build/GestorJAL-Instalador.exe
 set -euo pipefail
 
 NODE_VERSION="${NODE_VERSION:-v22.23.5}"
@@ -46,20 +47,21 @@ cp -r "$RAIZ/frontend/dist" "$APP/frontend/dist"
 
 echo "[4/6] Lanzador y PostgreSQL portátil para Windows"
 mkdir -p "$APP/lanzador"
-cp "$AQUI/lanzador/iniciar.mjs" "$AQUI/lanzador/package.json" "$AQUI/lanzador/package-lock.json" "$APP/lanzador/"
+cp -r "$AQUI/lanzador/iniciar.mjs" "$AQUI/lanzador/lib" "$AQUI/lanzador/package.json" "$AQUI/lanzador/package-lock.json" "$APP/lanzador/"
 (cd "$APP/lanzador" && npm ci --omit=dev --os=win32 --cpu=x64 --no-audit --no-fund --loglevel=error)
 test -f "$APP/lanzador/node_modules/@embedded-postgres/windows-x64/native/bin/postgres.exe" \
   || { echo "No llegó PostgreSQL para Windows"; exit 1; }
 
-echo "[5/6] Accesos directos"
-cp "$AQUI/windows/"*.cmd "$APP/"
+echo "[5/6] Accesos directos, LibreOffice e imágenes del instalador"
+cp "$AQUI/windows/"*.cmd "$AQUI/windows/Gestor JAL.vbs" "$AQUI/windows/instalar-libreoffice.ps1" "$APP/"
+python3 "$AQUI/windows/generar-imagenes.py" "$RAIZ/frontend/dist" "$BUILD/imagenes"
 cp "$AQUI/LEEME.md" "$APP/LEEME.txt"
 
 echo "[6/6] Instalador"
 VERSION="$(node -p "require('$RAIZ/backend/package.json').version")"
-makensis -V2 -DAPP_DIR="$APP" -DSALIDA="$BUILD/GestorJAL-Local-Prototipo.exe" -DVERSION="$VERSION" \
-  -DICONO="$AQUI/windows/gestor.ico" "$AQUI/windows/instalador.nsi"
+makensis -V2 -DAPP_DIR="$APP" -DSALIDA="$BUILD/GestorJAL-Instalador.exe" -DVERSION="$VERSION" \
+  -DICONO="$AQUI/windows/gestor.ico" -DIMAGENES="$BUILD/imagenes" "$AQUI/windows/instalador.nsi"
 
 du -sh "$APP" | awk '{print "Instalado ocupa: " $1}'
-ls -lh "$BUILD/GestorJAL-Local-Prototipo.exe" | awk '{print "Instalador: " $5 "  " $9}'
-sha256sum "$BUILD/GestorJAL-Local-Prototipo.exe"
+ls -lh "$BUILD/GestorJAL-Instalador.exe" | awk '{print "Instalador: " $5 "  " $9}'
+sha256sum "$BUILD/GestorJAL-Instalador.exe"

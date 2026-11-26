@@ -1,5 +1,7 @@
 # Informe del prototipo de versión local — 26-11-2026
 
+> Informe de la primera etapa (prototipo). La versión completa (centro de control, copias a USB, recuperación, LibreOffice incluido, instalador con diseño propio) está descrita en `LEEME.md`.
+
 **Resultado:** el Gestor JAL completo funciona en un solo computador, sin internet, encendido por un lanzador que también apaga y se recupera de un corte de luz. El instalador para Windows se arma (74 MB; 644 MB instalado), pero **todavía no se ha probado en un Windows real**: en el contenedor de pruebas solo se pudo correr el mismo lanzador en Linux.
 
 Evaluación previa: [Gestor JAL: versión local con sincronización](https://claude.ai/artifact/Scj2zhrPxFsmprs5NfxEtn).

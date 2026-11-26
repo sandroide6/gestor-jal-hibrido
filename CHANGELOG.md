@@ -5,9 +5,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
-## [Sin publicar] — Prototipo de versión local para Windows
+## [Sin publicar] — Versión local para Windows
 
 ### Agregado
+- Versión local completa en `deploy/windows-local/` (desarrollada por Santiago Andrés Echeverri):
+  - Centro de control en `http://127.0.0.1:3010` (solo en el propio equipo, con clave de sesión): estado, copia a pedido, copia verificada a memoria USB o disco externo, recuperar una copia con vuelta atrás automática, apagar
+  - Copias de seguridad con manifiesto SHA-256, copia al encender y nocturna, se guardan las últimas 7
+  - LibreOffice dentro del instalador: usa el instalador oficial que esté junto al .exe (kit USB) o lo descarga, verifica la firma de The Document Foundation y lo extrae sin administrador
+  - Instalador con diseño propio (imágenes con los colores y letras del Gestor) y autoría en la bienvenida, en las propiedades del .exe y en «Aplicaciones instaladas»
+  - Se abre sin ventana negra; un segundo doble clic mientras enciende espera y abre el navegador; la primera vez muestra la clave inicial
+  - 14 pruebas del lanzador (`npm run prueba`) y prueba de extremo a extremo de copias y recuperación
 - `deploy/windows-local/`: prototipo de instalador para Windows (NSIS, por usuario, sin administrador) con Node y PostgreSQL 17 portátiles. Un lanzador crea la base y las claves propias de la instalación, aplica migraciones, enciende el servidor, abre el navegador, hace un respaldo diario en frío y se recupera de un apagado brusco. Informe en `deploy/windows-local/INFORME_DEL_PROTOTIPO.md`
 
 ### Cambiado
