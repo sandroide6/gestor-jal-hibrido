@@ -19,7 +19,8 @@ StatusBadge.propTypes = {
 };
 
 // Estado de un documento en el archivo: revisión del edil + sincronización.
-export function DocumentStatus({ syncStatus, reviewed }) {
+export function DocumentStatus({ syncStatus, reviewed, anulado }) {
+  if (anulado) return <StatusBadge tone="neutral">Anulado</StatusBadge>;
   if (syncStatus === 'conflict') return <StatusBadge tone="danger">Conflicto</StatusBadge>;
   if (syncStatus === 'pending') return <StatusBadge tone="info">Sin enviar</StatusBadge>;
   if (reviewed) return <StatusBadge tone="success">Revisado</StatusBadge>;
@@ -29,6 +30,7 @@ export function DocumentStatus({ syncStatus, reviewed }) {
 DocumentStatus.propTypes = {
   syncStatus: PropTypes.string,
   reviewed: PropTypes.bool,
+  anulado: PropTypes.bool,
 };
 
 // Dónde está el archivo (almacenamiento) y si ya hay respaldo en el equipo de la JAL,

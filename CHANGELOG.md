@@ -14,7 +14,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 - `VITE_JAL_CIUDAD` para los documentos preparados sin conexión
 - Documentación en `docs/14_CONFIGURACION_INSTITUCIONAL/` (configuración y pendientes)
 
+- Radicado según el Acuerdo AGN 001 de 2024 (art. 4.2.3 a 4.2.7): **anulación** con motivo en lugar de borrado (`POST /v1/documents/:id/anular`, migración 34, reversible), **libro de radicación** anual en Excel con el control del consecutivo (`GET /v1/reports/libro-radicacion`, en «Reportes») y variable `{fecha_hora_radicado}` para las plantillas. El reporte de documentos trae ahora el radicado y su estado
+
 ### Cambiado
+- Un documento emitido ya no se elimina: `DELETE /v1/documents/:id` responde 410 y pide usar «Anular»
 - El radicado sale impreso («Radicado No. …») en las 5 plantillas oficiales
 - Radicado replicable en cualquier comuna: único por JAL (migración 33, cierra MJ-02), dos JAL de una misma base no pueden usar el mismo código, y el año y la fecha de expedición se toman en hora de Colombia (`JAL_ZONA_HORARIA`). Guía: `docs/14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md`
 - Plantillas de Certificado de Residencia y Certificado Labor Social reemplazadas por la versión vigente de la JAL (convertidas a plantilla sin datos personales). La labor social ya no pide dirección ni lugar del servicio (migración 32, reversible)

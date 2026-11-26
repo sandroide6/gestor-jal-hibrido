@@ -24,3 +24,8 @@ export async function downloadDocumentsReport(filters, token) {
     `reporte_documentos_${new Date().toISOString().slice(0, 10)}.xlsx`
   );
 }
+
+// Libro de radicación del año: todos los radicados en orden y el control del consecutivo
+export async function downloadLibroRadicacion(anio, token) {
+  await api.download(`/reports/libro-radicacion?anio=${anio}`, { token }, `libro_radicacion_${anio}.xlsx`);
+}

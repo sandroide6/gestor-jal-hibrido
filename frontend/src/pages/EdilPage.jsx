@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import AppLayout from '../components/ui/AppLayout';
 import { fetchDocuments, markReviewed, fetchPendingCount } from '../services/edilService';
-import { downloadDocument, deleteDocument } from '../services/documentService';
+import { downloadDocument, annulDocument } from '../services/documentService';
 import { useDocTypes } from '../hooks/useDocTypes';
 import { useUsers } from '../hooks/useUsers';
 import { formatDate } from '../utils/format';
@@ -14,7 +14,7 @@ import Radicado from '../components/ui/Radicado';
 import Spinner from '../components/ui/Spinner';
 import Icon from '../components/ui/Icon';
 import { DocumentStatus } from '../components/ui/StatusBadge';
-import { ConfirmDialog } from '../components/ui/Dialog';
+import Dialog from '../components/ui/Dialog';
 import { LedgerDate } from '../components/documents/DocumentRow';
 import { toast } from '../stores/toastStore';
 
@@ -35,7 +35,7 @@ const ADVANCED_KEYS = ['doc_type_name', 'user_id', 'numero_radicado', 'date_from
 const countAdvanced = (f) => ADVANCED_KEYS.filter((k) => f[k] !== '').length;
 const isFiltered = (f) => f.beneficiary !== '' || countAdvanced(f) > 0;
 
-// Acciones de un documento: descargas, revisar (edil/admin) y eliminar (solo admin).
+// Acciones de un documento: descargas, revisar (edil/admin) y anular (solo admin).
 function DocActions({ doc, downloading, onDownload, onReview, reviewing, onDelete }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -56,7 +56,7 @@ function DocActions({ doc, downloading, onDownload, onReview, reviewing, onDelet
           </button>
         );
       })}
-      {!doc.reviewed && (
+      {!doc.reviewed && !doc.anulado_at && (
         <button
           type="button"
           className="btn-primary btn-sm"
@@ -69,15 +69,15 @@ function DocActions({ doc, downloading, onDownload, onReview, reviewing, onDelet
           Revisado
         </button>
       )}
-      {onDelete && (
+      {onDelete && !doc.anulado_at && (
         <button
           type="button"
           className="btn-ghost btn-sm text-danger-fg hover:bg-danger-bg"
           onClick={() => onDelete(doc)}
-          aria-label={`Eliminar ${doc.doc_type_name} de ${doc.beneficiary_name}`}
+          aria-label={`Anular ${doc.doc_type_name} de ${doc.beneficiary_name}`}
         >
           <Icon name="papelera" size={18} />
-          <span className="xl:sr-only">Eliminar</span>
+          <span className="xl:sr-only">Anular</span>
         </button>
       )}
     </div>
@@ -115,6 +115,7 @@ export default function EdilPage() {
   const [pendingCount, setPendingCount] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [motivo, setMotivo] = useState('');
 
   const refreshPending = useCallback(() => {
     fetchPendingCount(token)
@@ -178,17 +179,25 @@ export default function EdilPage() {
     }
   }
 
+  function askAnnul(doc) {
+    setMotivo('');
+    setDeleteTarget(doc);
+  }
+
   async function handleDelete() {
-    if (!deleteTarget) return;
+    if (!deleteTarget || motivo.trim().length < 10) return;
     setDeleting(true);
     try {
-      await deleteDocument(deleteTarget.id, token);
-      setData((prev) => ({ ...prev, total: prev.total - 1, data: prev.data.filter((d) => d.id !== deleteTarget.id) }));
-      toast.success(`Se eliminó ${deleteTarget.doc_type_name} de ${deleteTarget.beneficiary_name}.`);
+      const r = await annulDocument(deleteTarget.id, motivo.trim(), token);
+      setData((prev) => ({
+        ...prev,
+        data: prev.data.map((d) => (d.id === deleteTarget.id ? { ...d, anulado_at: r.anulado_at, motivo_anulacion: r.motivo_anulacion } : d)),
+      }));
+      toast.success(`Se anuló el radicado ${deleteTarget.numero_radicado || ''}. Queda en el libro de radicación con el motivo.`);
       setDeleteTarget(null);
       refreshPending();
     } catch (err) {
-      setActionError(err.message || 'No se pudo eliminar el documento.');
+      setActionError(err.message || 'No se pudo anular el documento.');
       setDeleteTarget(null);
     } finally {
       setDeleting(false);
@@ -369,7 +378,7 @@ export default function EdilPage() {
               </thead>
               <tbody>
                 {docs.map((doc) => {
-                  const pending = !doc.reviewed && doc.sync_status === 'synced';
+                  const pending = !doc.reviewed && !doc.anulado_at && doc.sync_status === 'synced';
                   return (
                     <tr key={doc.id} className={pending ? '!bg-warning-bg/50' : ''}>
                       <td className="whitespace-nowrap">{formatDate(doc.created_at)}</td>
@@ -381,7 +390,7 @@ export default function EdilPage() {
                         </p>
                       </td>
                       <td>{doc.numero_radicado ? <Radicado value={doc.numero_radicado} label="" /> : <span className="text-ink-muted">—</span>}</td>
-                      <td><DocumentStatus syncStatus={doc.sync_status} reviewed={doc.reviewed} /></td>
+                      <td><DocumentStatus syncStatus={doc.sync_status} reviewed={doc.reviewed} anulado={!!doc.anulado_at} /></td>
                       <td className="text-right">
                         <DocActions
                           doc={doc}
@@ -389,7 +398,7 @@ export default function EdilPage() {
                           onDownload={handleDownload}
                           onReview={handleMarkReviewed}
                           reviewing={reviewing}
-                          onDelete={isAdmin ? setDeleteTarget : undefined}
+                          onDelete={isAdmin ? askAnnul : undefined}
                         />
                       </td>
                     </tr>
@@ -410,7 +419,7 @@ export default function EdilPage() {
                     <p className="text-ink-muted">{doc.beneficiary_name}{doc.beneficiary_id ? ` · C.C. ${doc.beneficiary_id}` : ''}</p>
                     {doc.author?.name && <p className="text-[0.9375rem] text-ink-muted">Hecho por {doc.author.name}</p>}
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <DocumentStatus syncStatus={doc.sync_status} reviewed={doc.reviewed} />
+                      <DocumentStatus syncStatus={doc.sync_status} reviewed={doc.reviewed} anulado={!!doc.anulado_at} />
                       <Radicado value={doc.numero_radicado} />
                     </div>
                   </div>
@@ -422,7 +431,7 @@ export default function EdilPage() {
                     onDownload={handleDownload}
                     onReview={handleMarkReviewed}
                     reviewing={reviewing}
-                    onDelete={isAdmin ? setDeleteTarget : undefined}
+                    onDelete={isAdmin ? askAnnul : undefined}
                   />
                 </div>
               </li>
@@ -446,15 +455,34 @@ export default function EdilPage() {
       )}
 
       {deleteTarget && (
-        <ConfirmDialog
-          danger
-          busy={deleting}
-          title="¿Eliminar este documento?"
-          message={`${deleteTarget.doc_type_name} de ${deleteTarget.beneficiary_name}${deleteTarget.numero_radicado ? ` (radicado ${deleteTarget.numero_radicado})` : ''}. Dejará de estar en el archivo y la acción queda registrada en Auditoría.`}
-          confirmLabel={deleting ? 'Eliminando…' : 'Sí, eliminar'}
-          onConfirm={handleDelete}
-          onCancel={() => setDeleteTarget(null)}
-        />
+        <Dialog
+          role="alertdialog"
+          size="sm"
+          title="¿Anular este documento?"
+          description={`${deleteTarget.doc_type_name} de ${deleteTarget.beneficiary_name}${deleteTarget.numero_radicado ? ` (radicado ${deleteTarget.numero_radicado})` : ''}. No se borra: queda en el registro y en el libro de radicación como anulado, y su número no se vuelve a usar.`}
+          onClose={deleting ? () => {} : () => setDeleteTarget(null)}
+          footer={
+            <>
+              <button type="button" className="btn-secondary" onClick={() => setDeleteTarget(null)} disabled={deleting}>Cancelar</button>
+              <button type="button" className="btn-danger" onClick={handleDelete} disabled={deleting || motivo.trim().length < 10} aria-busy={deleting || undefined}>
+                {deleting && <Spinner />}
+                {deleting ? 'Anulando…' : 'Sí, anular'}
+              </button>
+            </>
+          }
+        >
+          <label className="label" htmlFor="motivo-anulacion">Motivo de la anulación</label>
+          <textarea
+            id="motivo-anulacion"
+            className="input min-h-24"
+            value={motivo}
+            maxLength={1000}
+            onChange={(e) => setMotivo(e.target.value)}
+            aria-describedby="motivo-ayuda"
+            placeholder="Por ejemplo: el nombre de la persona quedó mal escrito; se emitió de nuevo con el radicado siguiente."
+          />
+          <p id="motivo-ayuda" className="mt-1 text-[0.9375rem] text-ink-muted">Mínimo 10 caracteres. Se guarda con su nombre, la fecha y la hora.</p>
+        </Dialog>
       )}
     </AppLayout>
   );

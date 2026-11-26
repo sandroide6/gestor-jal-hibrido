@@ -233,8 +233,10 @@ export async function findPerson(cedula, token) {
   return person;
 }
 
-export async function deleteDocument(docId, token) {
-  return api.delete(`/documents/${docId}`, { token });
+// Anula un documento emitido (solo administrador). No se borra: queda en el registro y en
+// el libro de radicación como anulado, con el motivo (Acuerdo AGN 001 de 2024, art. 4.2.3).
+export async function annulDocument(docId, motivo, token) {
+  return api.post(`/documents/${docId}/anular`, { motivo }, { token });
 }
 
 // Cachea la firma de un edil para usarla en documentos offline

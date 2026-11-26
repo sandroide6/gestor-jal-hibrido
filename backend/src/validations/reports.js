@@ -12,4 +12,8 @@ const exportDocuments = Joi.object({
   }),
 });
 
-module.exports = { exportDocuments };
+const libroRadicacion = Joi.object({
+  anio: Joi.number().integer().min(2000).max(2100).optional(),
+});
+
+module.exports = { exportDocuments, libroRadicacion };

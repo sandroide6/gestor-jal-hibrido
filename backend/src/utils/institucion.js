@@ -13,7 +13,7 @@ const CIUDAD_POR_DEFECTO = 'Medellín';
 // usan la revisión de plantillas del panel y scripts/configurar-jal.js.
 const VARIABLES_AUTOMATICAS = [
   'beneficiary_name', 'beneficiary_id', 'jal_name', 'doc_type_name', 'fecha_expedicion',
-  'nombre_encargado', 'cargo', 'firma_img', 'numero_radicado',
+  'nombre_encargado', 'cargo', 'firma_img', 'numero_radicado', 'fecha_hora_radicado',
   'jal_nombre_corto', 'jal_ciudad', 'jal_direccion', 'jal_telefono', 'jal_correo', 'jal_sitio_web',
 ];
 

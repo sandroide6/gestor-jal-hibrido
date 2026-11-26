@@ -8,7 +8,7 @@ import {
 } from 'recharts';
 import { useAuthStore } from '../stores/authStore';
 import AppLayout from '../components/ui/AppLayout';
-import { fetchReportStats, downloadDocumentsReport } from '../services/reportsService';
+import { fetchReportStats, downloadDocumentsReport, downloadLibroRadicacion } from '../services/reportsService';
 import { useDocTypes } from '../hooks/useDocTypes';
 import { useUsers } from '../hooks/useUsers';
 import { toast } from '../stores/toastStore';
@@ -128,6 +128,22 @@ export default function ReportsPage() {
     loadStats(EMPTY_FILTERS);
   }
 
+  const anioActual = new Date().getFullYear();
+  const [anioLibro, setAnioLibro] = useState(anioActual);
+  const [loadingLibro, setLibro] = useState(false);
+
+  async function handleLibro() {
+    setLibro(true);
+    try {
+      await downloadLibroRadicacion(anioLibro, token);
+      toast.success(`Libro de radicación ${anioLibro} descargado.`);
+    } catch (err) {
+      toast.error(err.message || 'No se pudo generar el libro de radicación');
+    } finally {
+      setLibro(false);
+    }
+  }
+
   async function handleDownload() {
     setExcel(true);
     try {
@@ -203,6 +219,26 @@ export default function ReportsPage() {
           </button>
         </div>
       </form>
+
+      {/* ── Libro de radicación ── */}
+      <section className="card mb-8 p-5" aria-labelledby="libro-titulo">
+        <h2 id="libro-titulo" className="title-card">Libro de radicación</h2>
+        <p className="mt-1 text-ink-muted">
+          Todos los radicados del año en orden, con fecha, hora, estado y anulaciones, y una hoja que confirma que el consecutivo no tiene huecos ni repetidos.
+        </p>
+        <div className="mt-4 flex flex-wrap items-end gap-2">
+          <div>
+            <label className="label" htmlFor="libro-anio">Año</label>
+            <select id="libro-anio" className="input" value={anioLibro} onChange={(e) => setAnioLibro(Number(e.target.value))}>
+              {[anioActual, anioActual - 1, anioActual - 2].map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </div>
+          <button type="button" className="btn-secondary" onClick={handleLibro} disabled={loadingLibro} aria-busy={loadingLibro || undefined}>
+            {loadingLibro ? <Spinner /> : <Icon name="descargar" size={18} />}
+            {loadingLibro ? 'Preparando libro…' : 'Descargar libro en Excel'}
+          </button>
+        </div>
+      </section>
 
       {/* ── Loader ── */}
       {loadingStats && (

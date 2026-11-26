@@ -67,6 +67,7 @@ erDiagram
 | beneficiary_name 🟠, beneficiary_id 🟠 | varchar | Nombre y número de documento de la persona |
 | metadata 🟠 | jsonb | Todos los campos digitados (puede incluir dirección, teléfono, correo, barrio, etc., según la plantilla) |
 | numero_radicado | varchar | Único por JAL (`jal_id`, `numero_radicado`), migración 33. Ver [Cómo funciona el radicado](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md) |
+| anulado_at, anulado_por, motivo_anulacion | timestamptz, uuid → users, text | Anulación del radicado con su justificación (migración 34). El documento no se borra |
 | document_number | varchar | Único por JAL |
 | file_docx, file_pdf | bytea | Archivos generados |
 | file_path_docx, file_path_pdf | varchar | Rutas en disco (modalidad local) |

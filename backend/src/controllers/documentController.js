@@ -231,13 +231,26 @@ async function pendingReviewCount(req, res, next) {
   }
 }
 
-async function remove(req, res, next) {
+async function annul(req, res, next) {
   try {
-    const doc = await docService.deleteDocument(req.params.id, req.user.jal_id, req.user.sub, getIp(req));
-    res.json({ id: doc.id, deleted: true });
+    const doc = await docService.annulDocument(req.params.id, req.user.jal_id, {
+      userId: req.user.sub,
+      motivo: req.body.motivo,
+      ip: getIp(req),
+    });
+    res.json({ id: doc.id, numero_radicado: doc.numero_radicado, anulado_at: doc.anulado_at, motivo_anulacion: doc.motivo_anulacion });
   } catch (err) {
     next(err);
   }
 }
 
-module.exports = { create, download, list, findPerson, listForEdil, getById, markReviewed, pendingReviewCount, remove };
+// Un documento radicado ya no se borra (Acuerdo AGN 001 de 2024, art. 4.2.3): se anula.
+function remove(_req, res) {
+  res.status(410).json({
+    error: true,
+    code: 'DOCUMENT_DELETE_REMOVED',
+    message: 'Los documentos radicados no se eliminan. Use «Anular» y escriba el motivo.',
+  });
+}
+
+module.exports = { create, download, list, findPerson, listForEdil, getById, markReviewed, pendingReviewCount, annul, remove };

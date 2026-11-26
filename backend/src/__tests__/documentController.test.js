@@ -359,17 +359,57 @@ describe('DELETE /v1/documents/:id', () => {
     expect(res.status).toBe(400);
   });
 
-  it('200 y elimina el documento para administrador', async () => {
+  it('410: un documento radicado ya no se borra, se anula', async () => {
     mockOfflineDb();
     const adminToken = makeToken({ sub: 'admin-1', jal_id: 'jal-1', role: 'administrador' });
-    vi.spyOn(docService, 'deleteDocument').mockResolvedValue({ id: VALID_DOC_ID });
-
     const res = await request(app)
       .delete(`/v1/documents/${VALID_DOC_ID}`)
       .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(410);
+    expect(res.body.message).toMatch(/Anular/);
+  });
+});
 
+describe('POST /v1/documents/:id/anular', () => {
+  const adminToken = () => makeToken({ sub: 'admin-1', jal_id: 'jal-1', role: 'administrador' });
+
+  it('403 para rol edil (solo administrador)', async () => {
+    mockOfflineDb();
+    const res = await request(app)
+      .post(`/v1/documents/${VALID_DOC_ID}/anular`)
+      .set('Authorization', `Bearer ${edilToken()}`)
+      .send({ motivo: 'Error en el nombre del beneficiario' });
+    expect(res.status).toBe(403);
+  });
+
+  it('400 sin motivo o con un motivo muy corto', async () => {
+    mockOfflineDb();
+    const spy = vi.spyOn(docService, 'annulDocument');
+    for (const body of [{}, { motivo: 'error' }]) {
+      const res = await request(app)
+        .post(`/v1/documents/${VALID_DOC_ID}/anular`)
+        .set('Authorization', `Bearer ${adminToken()}`)
+        .send(body);
+      expect(res.status).toBe(400);
+    }
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('200, anula con el motivo y quién lo hizo', async () => {
+    mockOfflineDb();
+    const anulado_at = new Date().toISOString();
+    vi.spyOn(docService, 'annulDocument').mockResolvedValue({
+      id: VALID_DOC_ID, numero_radicado: '2026-JALC12-SAL-000007', anulado_at, motivo_anulacion: 'Error en el nombre del beneficiario',
+    });
+    const res = await request(app)
+      .post(`/v1/documents/${VALID_DOC_ID}/anular`)
+      .set('Authorization', `Bearer ${adminToken()}`)
+      .send({ motivo: '  Error en el nombre del beneficiario ' });
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ id: VALID_DOC_ID, deleted: true });
+    expect(res.body.numero_radicado).toBe('2026-JALC12-SAL-000007');
+    expect(docService.annulDocument).toHaveBeenCalledWith(VALID_DOC_ID, 'jal-1', expect.objectContaining({
+      userId: 'admin-1', motivo: 'Error en el nombre del beneficiario',
+    }));
   });
 });
 
