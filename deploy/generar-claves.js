@@ -18,3 +18,5 @@ console.log(`JWT_SECRET=${randomBytes(64).toString('hex')}`);
 console.log(`ENCRYPTION_KEY=${randomBytes(32).toString('hex')}`);
 console.log(`JWT_PRIVATE_KEY=${oneLine(privateKey)}`);
 console.log(`JWT_PUBLIC_KEY=${oneLine(publicKey)}`);
+// El mismo valor en Render y en Cloudflare Pages (variable del proyecto de Pages)
+console.log(`PROXY_SHARED_SECRET=${randomBytes(32).toString('hex')}`);

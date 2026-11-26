@@ -34,6 +34,8 @@ const app = express();
 // y todos compartirían el contador de rate limit. Ajustable sin redeploy de código.
 app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 1);
 app.use(requestId);
+// Solo lo que llega por el proxy de Cloudflare Pages (auditoría 2026-11-26, A-2)
+app.use(require('./middleware/requireProxy'));
 app.use(metricsMiddleware);
 
 const isDev = process.env.NODE_ENV !== 'production';

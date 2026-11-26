@@ -72,7 +72,10 @@ const DUMMY_HASH = '$2a$12$vfReqfsKvKBBgpqC7O4QGOds9MD14.elegJ8dFCZCx3.yLlASLyOi
 
 async function login({ email, password, ip }) {
   // Buscar usuario incluyendo password_hash
-  const user = await User.scope('withPassword').findOne({ where: { email } });
+  // Sin distinguir mayúsculas, igual que el ingreso con Google (auditoría 2026-11-26, M-3)
+  const user = await User.scope('withPassword').findOne({
+    where: Sequelize.where(Sequelize.fn('lower', Sequelize.col('email')), String(email).trim().toLowerCase()),
+  });
 
   if (!user) {
     await comparePassword(password, DUMMY_HASH).catch(() => {});

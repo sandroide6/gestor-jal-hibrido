@@ -46,6 +46,9 @@ services:
         sync: false
       - key: METRICS_TOKEN
         sync: false
+      # Mismo valor que en Cloudflare Pages: bloquea el acceso directo a onrender.com
+      - key: PROXY_SHARED_SECRET
+        sync: false
 
       # ── CORS — dominio del frontend (Cloudflare Pages; varios separados por coma) ─
       - key: ALLOWED_ORIGINS

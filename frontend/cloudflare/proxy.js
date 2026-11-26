@@ -33,6 +33,10 @@ export async function proxyToBackend({ request, env }) {
   if (clientIp) headers.set('x-forwarded-for', clientIp);
   else headers.delete('x-forwarded-for');
   headers.set('x-forwarded-host', incoming.host);
+  // Firma de que la petición pasó por aquí: el backend rechaza en producción lo que llega
+  // directo a Render sin ella (auditoría 2026-11-26, A-2). El cliente no puede fijarla.
+  headers.delete('x-gestor-proxy');
+  if (env.PROXY_SHARED_SECRET) headers.set('x-gestor-proxy', env.PROXY_SHARED_SECRET);
   headers.set('x-forwarded-proto', 'https');
   headers.delete('host');
 

@@ -29,6 +29,9 @@ const updateMe = Joi.object({
   name:         Joi.string().min(2).max(200).optional(),
   email:        Joi.string().email().max(254).optional(),
   cargo_titulo: Joi.string().max(200).allow('', null).optional(),
+  // Obligatoria solo si el correo cambia (lo comprueba el controlador): el correo también
+  // decide con qué cuenta de Google se entra (auditoría 2026-11-26, A-1).
+  current_password: Joi.string().min(1).max(128).optional(),
 }).min(1);
 
 module.exports = { list, create, update, updateMe };
