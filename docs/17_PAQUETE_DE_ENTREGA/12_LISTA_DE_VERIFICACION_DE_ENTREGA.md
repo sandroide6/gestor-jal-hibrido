@@ -53,7 +53,7 @@
 |---|---|---|---|---|
 | 4.1 | Paquete documental completo e índice maestro | C | ✅ (este paquete) | — |
 | 4.2 | Versiones institucionales en PDF | C | ✅ | — |
-| 4.3 | Corregir el `LEEME-PRIMERO.md` del paquete jurídico (AD-21) y el paso 9 de la PR #58 (AD-22) | C | ❌ | Autor |
+| 4.3 | Corregir el `LEEME-PRIMERO.md` del paquete jurídico (AD-21) y el paso 9 de la PR #58 (AD-22); alinear la PR #58 con una instalación por JAL | C | ⏳ AD-21 corregido; AD-22 y la alineación, en la PR #58 | Autor |
 | 4.4 | Capacitación del administrador y del responsable técnico, con listas de asistencia | C | ❌ | Operador, autor |
 | 4.5 | Responsable técnico hizo solo un despliegue y una restauración de prueba | C | ❌ | Responsable técnico |
 | 4.6 | Tutoriales con voz y subtítulos | O | ❌ | — |
