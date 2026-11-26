@@ -11,6 +11,7 @@ Para quien mantenga el sistema, incluido el autor al volver después de meses. E
 | Backend | Render, servicio `gestor-jal-backend` (Docker, plan free, Oregon) | Render personal | Solo, al fusionar en `main` (migraciones al arrancar) |
 | Base de datos y depósito temporal | Supabase, proyecto `gestor-jal` (us-west-2) | Supabase personal | Migraciones desde Render |
 | Documentos definitivos | Google Drive de la JAL (conectado desde la app) | Google | — |
+| Ingreso con Google (opcional) | Google Cloud › Google Auth Platform, cliente «Gestor JAL - ingreso»; variable `GOOGLE_LOGIN_CLIENT_ID` en Render | Google de la JAL | Al cambiar la variable, Render reinicia solo. Guía: [Ingreso con Google](../06_DESPLIEGUE/INGRESO_CON_GOOGLE.md) |
 | Portal | Dentro del frontend en Cloudflare Pages → https://gestor-jal.pages.dev/portal/ (`frontend/scripts/portal.mjs`) | Cloudflare personal | Junto con el frontend, al fusionar en `main` (el workflow «Portal» solo compila y prueba) |
 | Tareas automáticas | GitHub Actions: CI, Respaldo diario (02:47 y 13:13), Monitor y keepalive, Portal | GitHub | — |
 
@@ -59,6 +60,7 @@ Migraciones: siempre reversibles (`down`), nunca editar una ya aplicada. Se apli
 | No deja iniciar sesión a nadie durante 15 min | Límite por IP compartido (A-02) | Esperar 15 min; comprobar en Render que `TRUST_PROXY_HOPS` siga en 4 |
 | Documentos «en atención» en Copias de seguridad | Drive desconectado o sin cuota | Reconectar Drive desde la app |
 | Respaldo diario en rojo | Secreto `SUPABASE_DB_URL` o `BACKUP_PASSPHRASE` cambiado | GitHub › Settings › Secrets |
+| No aparece «Continuar con Google» o la ventana dice `origin_mismatch` | Variable vacía, o la dirección de la app no está en los orígenes autorizados del cliente | [Ingreso con Google, sección 6](../06_DESPLIEGUE/INGRESO_CON_GOOGLE.md#6-problemas-frecuentes) |
 | La app no muestra un cambio publicado | Service worker con la versión anterior | Recargar dos veces o cerrar y abrir la pestaña |
 
 Más casos: [Runbook de incidentes](../07_OPERACION/RUNBOOK_INCIDENTES.md).
@@ -71,6 +73,7 @@ Más casos: [Runbook de incidentes](../07_OPERACION/RUNBOOK_INCIDENTES.md).
 | Obsolescencia | Node 20+, React 18, Express 4 y Sequelize 6 tienen soporte por varios años; ESLint 8 ya no tiene soporte (solo afecta al desarrollo) | Dependabot mensual; subir de versión mayor solo con la CI en verde |
 | `docxtemplater-image-module-free` sin mantenimiento | Funciona y está cubierto por pruebas | Si un día falla, reemplazarlo por el módulo de imágenes oficial (de pago) o por inserción manual |
 | Cambios en los planes gratuitos | Render, Supabase o GitHub pueden cambiar condiciones | Revisar avisos por correo de esos servicios |
+| Cambios en Google Identity Services | Google cambia a veces el botón o el navegador (FedCM, cookies de terceros) | El ingreso con contraseña no depende de Google; si el botón falla, se quita `GOOGLE_LOGIN_CLIENT_ID` y se revisa la guía de Google |
 | Cron de GitHub poco fiable | Ejecuta mucho menos de lo programado | Dos horarios de respaldo; revisión semanal (sección 2) |
 
 ## 7. Para un desarrollador nuevo

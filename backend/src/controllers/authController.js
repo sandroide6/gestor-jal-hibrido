@@ -1,6 +1,7 @@
 'use strict';
 const { getIp } = require('../utils/request');
 const authService = require('../services/authService');
+const googleAuthService = require('../services/googleAuthService');
 const { setAuthCookies, clearAuthCookies } = require('../utils/authCookies');
 const { AuditLog, User } = require('../models');
 
@@ -22,6 +23,31 @@ async function login(req, res, next) {
     // IndexedDB, legible por cualquier script del mismo origen).
     setAuthCookies(req, res, { accessToken: result.token, refreshToken: result.refreshToken, rememberMe });
 
+    res.json({ user: result.user });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /auth/google/config — público. Le dice a la pantalla de ingreso si debe mostrar
+// el botón de Google y con qué ID de cliente (no es secreto: Google lo expone en el
+// navegador de todas formas). Sin GOOGLE_LOGIN_CLIENT_ID el botón no aparece.
+function googleConfig(req, res) {
+  res.set('Cache-Control', 'no-store');
+  res.json({ enabled: googleAuthService.isEnabled(), clientId: googleAuthService.getClientId() });
+}
+
+// POST /auth/google — recibe el comprobante (credential) del botón de Google.
+async function googleLogin(req, res, next) {
+  try {
+    const result = await authService.loginWithGoogle({ credential: req.body.credential, ip: getIp(req) });
+
+    if (result.requires2fa) {
+      return res.json({ requires2fa: true, tempToken: result.tempToken });
+    }
+
+    const rememberMe = req.body.remember_me === true;
+    setAuthCookies(req, res, { accessToken: result.token, refreshToken: result.refreshToken, rememberMe });
     res.json({ user: result.user });
   } catch (err) {
     next(err);
@@ -142,4 +168,4 @@ async function acceptConsent(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { login, refresh, logout, logoutAll, changePassword, acceptConsent };
+module.exports = { login, googleLogin, googleConfig, refresh, logout, logoutAll, changePassword, acceptConsent };

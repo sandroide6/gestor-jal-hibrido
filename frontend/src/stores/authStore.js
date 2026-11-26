@@ -63,12 +63,26 @@ export const useAuthStore = create((set, get) => ({
     return data.user;
   },
 
+  // Ingreso con Google: `credential` es el comprobante que entrega el botón de Google;
+  // el backend lo verifica y deja la misma sesión (cookies) que el ingreso con clave.
+  loginWithGoogle: async (credential, rememberMe = false) => {
+    const data = await api.post('/auth/google', { credential, remember_me: rememberMe });
+    if (data.requires2fa) {
+      return data;
+    }
+    await persistAuth({ user: data.user });
+    set({ user: data.user, isAuthenticated: true });
+    return data.user;
+  },
+
   logout: async () => {
     try {
       await api.post('/auth/logout', {});
     } catch {
       // Si falla el logout remoto, igual limpiamos la sesión local
     }
+    // Que el botón de Google no vuelva a entrar solo con la misma cuenta tras salir.
+    try { window.google?.accounts?.id?.disableAutoSelect(); } catch { /* sin Google cargado */ }
     await clearAuth();
     set({ user: null, isAuthenticated: false });
   },

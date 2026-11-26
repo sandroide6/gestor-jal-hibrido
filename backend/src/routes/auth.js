@@ -64,6 +64,46 @@ const totpLimiter = rateLimit({
  *       423: { description: Cuenta bloqueada }
  */
 router.post('/login',           loginLimiter, validate(authSchemas.login), authController.login);
+
+/**
+ * @swagger
+ * /auth/google/config:
+ *   get:
+ *     tags: [Auth]
+ *     summary: Indica si el ingreso con Google está activado y con qué ID de cliente
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: "{ enabled: boolean, clientId: string|null }"
+ *
+ * /auth/google:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Iniciar sesión con Google (comprobante de Google Identity Services)
+ *     description: Solo entra quien ya tenga una cuenta activa con el mismo correo. No crea usuarios. Mismas cookies y reglas (2FA, bloqueo) que /auth/login.
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [credential]
+ *             properties:
+ *               credential:  { type: string, description: ID token que entrega el botón de Google }
+ *               remember_me: { type: boolean }
+ *     responses:
+ *       200: { description: Sesión iniciada (cookies) o { requires2fa, tempToken } }
+ *       400: { description: Validación fallida }
+ *       401: { description: Comprobante inválido, vencido o correo sin verificar }
+ *       403: { description: El correo no tiene cuenta en el Gestor o la cuenta está desactivada }
+ *       404: { description: Ingreso con Google no activado }
+ *       423: { description: Cuenta bloqueada }
+ */
+router.get('/google/config', authController.googleConfig);
+// Mismo limitador que /login (comparten el contador por IP): un atacante no gana
+// intentos alternando entre los dos métodos.
+router.post('/google',          loginLimiter, validate(authSchemas.google), authController.googleLogin);
 /**
  * @swagger
  * /auth/refresh:

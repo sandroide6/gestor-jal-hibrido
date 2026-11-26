@@ -83,6 +83,34 @@ describe('authStore — login', () => {
   });
 });
 
+describe('authStore — ingreso con Google', () => {
+  it('envía el comprobante a /auth/google y persiste solo `user`', async () => {
+    api.post.mockResolvedValue({ user: { id: 3, role: 'edil' } });
+    const result = await useAuthStore.getState().loginWithGoogle('aaa.bbb.ccc', true);
+    expect(api.post).toHaveBeenCalledWith('/auth/google', { credential: 'aaa.bbb.ccc', remember_me: true });
+    expect(result).toEqual({ id: 3, role: 'edil' });
+    expect(dbMock.put).toHaveBeenCalledWith('config', { key: 'jal-auth', value: { user: { id: 3, role: 'edil' } } });
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+  });
+
+  it('con 2FA no autentica todavía', async () => {
+    api.post.mockResolvedValue({ requires2fa: true, tempToken: 't' });
+    const result = await useAuthStore.getState().loginWithGoogle('aaa.bbb.ccc');
+    expect(result).toEqual({ requires2fa: true, tempToken: 't' });
+    expect(dbMock.put).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('al cerrar sesión le dice a Google que no vuelva a entrar solo', async () => {
+    const disableAutoSelect = vi.fn();
+    window.google = { accounts: { id: { disableAutoSelect } } };
+    api.post.mockResolvedValue({});
+    await useAuthStore.getState().logout();
+    expect(disableAutoSelect).toHaveBeenCalled();
+    delete window.google;
+  });
+});
+
 describe('authStore — logout', () => {
   it('limpia la sesión local y llama al endpoint remoto (sin pasar token, la cookie autentica)', async () => {
     useAuthStore.setState({ user: { id: 1 }, isAuthenticated: true });

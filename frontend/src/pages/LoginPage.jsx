@@ -8,6 +8,7 @@ import AuthShell from '../components/ui/AuthShell';
 import Notice from '../components/ui/Notice';
 import SpinnerIcon from '../components/ui/Spinner';
 import Icon from '../components/ui/Icon';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 // En el plan gratis de Render el backend se duerme tras ~15 min sin uso y tarda
 // ~30-60s en despertar. Mientras tanto el login falla por red o con 502/503/504
@@ -28,6 +29,7 @@ export default function LoginPage() {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({ defaultValues: { email: '', password: '' } });
 
@@ -38,22 +40,23 @@ export default function LoginPage() {
   const [totpLoading, setTotpLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [waking, setWaking]       = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const mountedRef = useRef(true);
 
   useEffect(() => () => { mountedRef.current = false; }, []);
 
-  const { login } = useAuthStore();
+  const { login, loginWithGoogle } = useAuthStore();
   const navigate  = useNavigate();
 
   // Intenta el login; si el servidor está despertando, reintenta cada WAKE_RETRY_MS
   // hasta WAKE_MAX_MS. Cualquier otro error (401, 423, 500…) se lanza enseguida.
-  async function loginWaitingForServer(email, password) {
+  async function loginWaitingForServer(attempt) {
     const deadline = Date.now() + WAKE_MAX_MS;
     const slowTimer = setTimeout(() => { if (mountedRef.current) setWaking(true); }, SLOW_HINT_MS);
     try {
       for (;;) {
         try {
-          return await login(email, password, rememberMe);
+          return await attempt();
         } catch (err) {
           const canRetry = isWakingError(err) && navigator.onLine && Date.now() < deadline && mountedRef.current;
           if (!canRetry) throw err;
@@ -67,19 +70,25 @@ export default function LoginPage() {
     }
   }
 
+  // Después de un ingreso correcto (con clave, con Google o tras el 2FA): si aún no aceptó
+  // el tratamiento de datos, primero esa pantalla.
+  function goAfterLogin(user) {
+    navigate(user?.consent_accepted_at ? '/inicio' : '/habeas-data', { replace: true });
+  }
+
+  function handleLoginResult(result) {
+    if (result?.requires2fa) {
+      setTempToken(result.tempToken);
+      setStep('2fa');
+    } else {
+      goAfterLogin(result);
+    }
+  }
+
   async function onPasswordSubmit({ email, password }) {
     try {
-      const result = await loginWaitingForServer(email, password);
-      if (result?.requires2fa) {
-        setTempToken(result.tempToken);
-        setStep('2fa');
-      } else {
-        if (!result.consent_accepted_at) {
-          navigate('/habeas-data', { replace: true });
-        } else {
-          navigate('/inicio', { replace: true });
-        }
-      }
+      const result = await loginWaitingForServer(() => login(email, password, rememberMe));
+      handleLoginResult(result);
     } catch (err) {
       const msg = err.status === 423                       ? err.message
                 : err.status === 401 || err.status === 400 ? 'Correo o contraseña incorrectos'
@@ -87,6 +96,27 @@ export default function LoginPage() {
                 : isWakingError(err)                       ? 'El servidor no terminó de despertar. Espera un momento e intenta de nuevo.'
                 :                                            'Error al conectar con el servidor. Intente de nuevo.';
       setError('root', { message: msg });
+    }
+  }
+
+  async function onGoogleCredential(credential) {
+    clearErrors('root');
+    setGoogleLoading(true);
+    try {
+      const result = await loginWaitingForServer(() => loginWithGoogle(credential, rememberMe));
+      handleLoginResult(result);
+    } catch (err) {
+      // 403/423: el servidor escribe un mensaje pensado para la persona (sin cuenta con
+      // ese correo, cuenta desactivada o bloqueada).
+      const msg = (err.status === 403 || err.status === 423) && err.message ? err.message
+                : err.status === 401 || err.status === 400 ? 'No se pudo comprobar tu cuenta de Google. Intenta de nuevo.'
+                : err.status === 404                       ? 'El ingreso con Google no está disponible. Entra con tu correo y contraseña.'
+                : !navigator.onLine                        ? 'Sin conexión. Necesitas internet para entrar con Google.'
+                : isWakingError(err)                       ? 'El servidor no terminó de despertar. Espera un momento e intenta de nuevo.'
+                :                                            'Error al conectar con el servidor. Intente de nuevo.';
+      setError('root', { message: msg });
+    } finally {
+      if (mountedRef.current) setGoogleLoading(false);
     }
   }
 
@@ -98,7 +128,7 @@ export default function LoginPage() {
       const data = await api.post('/auth/2fa/validate', { tempToken, token: totpCode });
       const { completeLogin } = useAuthStore.getState();
       await completeLogin(data.user);
-      navigate('/inicio', { replace: true });
+      goAfterLogin(data.user);
     } catch (err) {
       setTotpError(err.status === 401 ? 'Código incorrecto. Intenta de nuevo.' : 'Error al verificar. Intenta de nuevo.');
       setTotpCode('');
@@ -126,7 +156,7 @@ export default function LoginPage() {
           <div className="mb-2">
             <p className="eyebrow mb-2">Acceso del personal</p>
             <h1 className="title-page">Iniciar sesión</h1>
-            <p className="mt-1 text-ink-muted">Usa el correo y la contraseña que te dio el administrador de la JAL.</p>
+            <p className="mt-1 text-ink-muted">Usa el correo y la contraseña que te dio el administrador de la JAL, o entra con Google si tu cuenta usa ese mismo correo.</p>
           </div>
           <div>
             <label className="label" htmlFor="email">Correo electrónico</label>
@@ -169,11 +199,17 @@ export default function LoginPage() {
           {errors.root && (
             <Notice tone="danger">{errors.root.message}</Notice>
           )}
-          <button type="submit" className="btn-primary btn-block" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
+          <button type="submit" className="btn-primary btn-block" disabled={isSubmitting || googleLoading} aria-busy={isSubmitting || undefined}>
             {isSubmitting
               ? <Spinner text={waking ? 'Despertando el servidor…' : 'Verificando…'} />
               : 'Iniciar sesión'}
           </button>
+          <GoogleSignInButton onCredential={onGoogleCredential} disabled={isSubmitting || googleLoading} />
+          {googleLoading && (
+            <p className="text-center text-ink-muted" role="status">
+              <Spinner text={waking ? 'Despertando el servidor…' : 'Verificando con Google…'} />
+            </p>
+          )}
           <p className="text-[0.9375rem] text-ink-muted">¿Olvidaste tu contraseña? Habla con el administrador de la JAL.</p>
           <p className="text-[0.9375rem] text-ink-muted"><a href="/portal/" className="link">Conoce el Gestor JAL: ayuda, tutoriales y documentación</a></p>
         </form>

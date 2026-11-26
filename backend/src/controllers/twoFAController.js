@@ -91,7 +91,10 @@ async function validate(req, res, next) {
     const accessToken  = authService.issueAccessToken({ sub: user.id, jal_id: user.jal_id, role: user.role, name: user.name });
     const refreshToken = authService.issueRefreshToken({ sub: user.id });
 
-    await AuditLog.create({ user_id: user.id, action: 'auth.login.2fa', result: 'success', ip: getIp(req) });
+    await AuditLog.create({
+      user_id: user.id, action: 'auth.login.2fa', result: 'success', ip: getIp(req),
+      ...(payload.method && { metadata: { method: payload.method } }),
+    });
 
     // Antes esta cookie usaba path: '/auth/refresh' (sin el prefijo /v1 real de la
     // ruta montada) y sameSite/secure hardcodeados en vez de detectar HTTPS — nunca
@@ -100,7 +103,7 @@ async function validate(req, res, next) {
     setAuthCookies(req, res, { accessToken, refreshToken, rememberMe: true });
 
     res.json({
-      user: { id: user.id, name: user.name, email: user.email, role: user.role, jal_id: user.jal_id, must_change_password: !!user.must_change_password },
+      user: { id: user.id, name: user.name, email: user.email, role: user.role, jal_id: user.jal_id, consent_accepted_at: user.consent_accepted_at || null, must_change_password: !!user.must_change_password },
     });
   } catch (err) { next(err); }
 }

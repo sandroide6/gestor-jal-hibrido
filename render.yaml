@@ -72,6 +72,12 @@ services:
       - key: JAL_NOMBRE_CORTO
         sync: false
 
+      # ── Ingreso con Google (opcional) ───────────────────────────────
+      # ID de cliente "Aplicación web" de Google Cloud. Vacío = botón oculto.
+      # Guía: docs/06_DESPLIEGUE/INGRESO_CON_GOOGLE.md
+      - key: GOOGLE_LOGIN_CLIENT_ID
+        sync: false
+
       # ── Backup Google Drive (opcional) ──────────────────────────────
       - key: GOOGLE_CLIENT_ID
         sync: false
