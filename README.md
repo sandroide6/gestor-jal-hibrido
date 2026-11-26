@@ -8,7 +8,8 @@ Aplicativo web con el que la Junta Administradora Local (JAL) de la Comuna 12 �
 |---|---|
 | Aplicativo (personal de la JAL) | https://gestor-jal.pages.dev |
 | Portal público de ayuda, tutoriales y documentación | https://gestor-jal.pages.dev/portal/ |
-| Estado del proyecto, auditoría y entrega | [`docs/13_CIERRE/`](docs/13_CIERRE/) |
+| Paquete de entrega: qué leer según quién es usted | [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md) |
+| Estado del proyecto, auditoría y entrega | [`docs/17_PAQUETE_DE_ENTREGA/`](docs/17_PAQUETE_DE_ENTREGA/) (26-11-2026) y [`docs/13_CIERRE/`](docs/13_CIERRE/) (17-11-2026) |
 | Índice de toda la documentación | [`docs/00_LEEME/INDICE_GENERAL.md`](docs/00_LEEME/INDICE_GENERAL.md) |
 
 ---
@@ -86,16 +87,16 @@ Archivos de ejemplo de configuración: [`backend/.env.example`](backend/.env.exa
 ## Pruebas
 
 ```bash
-cd backend && npm run lint && npm test      # necesita PostgreSQL (DATABASE_URL); 522 pruebas
-cd frontend && npm run lint && npm test && npm run build   # 136 pruebas
-cd portal && npm ci && npm run verify
+cd backend && npm run lint && npm test      # necesita PostgreSQL (DATABASE_URL); 590 pruebas
+cd frontend && npm run lint && npm test && npm run build   # 154 pruebas
+cd portal && npm ci && npm run verify                  # 15 pruebas
 ```
 
-La CI (`.github/workflows/ci.yml`) corre además el ensayo de respaldo y restauración con PostgreSQL 17, la imagen Docker de Render con un PDF real y la prueba E2E en Chromium. Resultados de la última verificación: [`docs/13_CIERRE/TEST_REPORT.md`](docs/13_CIERRE/TEST_REPORT.md).
+La CI (`.github/workflows/ci.yml`) corre además el ensayo de respaldo y restauración con PostgreSQL 17, la imagen Docker de Render con un PDF real y la prueba E2E en Chromium. Última corrida completa registrada: 26-11-2026, todo en verde ([evidencia](docs/17_PAQUETE_DE_ENTREGA/evidencias/2026-11-26-pruebas.txt)); informe anterior: [`docs/13_CIERRE/TEST_REPORT.md`](docs/13_CIERRE/TEST_REPORT.md).
 
 ## Despliegue
 
-Un cambio fusionado en `main` se publica solo: Render reconstruye el backend (las migraciones corren al arrancar) y Cloudflare Pages el frontend; el portal se publica con su workflow. Guías: [Cloudflare Pages](docs/06_DESPLIEGUE/CLOUDFLARE_PAGES.md), [instalación y despliegue](docs/06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md). Operación, respaldo, incidentes y vuelta atrás: [`docs/13_CIERRE/MAINTENANCE_GUIDE.md`](docs/13_CIERRE/MAINTENANCE_GUIDE.md).
+Un cambio fusionado en `main` se publica solo: Render reconstruye el backend (las migraciones corren al arrancar) y Cloudflare Pages el frontend junto con el portal (`/portal/`), que se compila dentro de la misma publicación. Guías: [Cloudflare Pages](docs/06_DESPLIEGUE/CLOUDFLARE_PAGES.md), [instalación y despliegue](docs/06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md). Operación, respaldo, incidentes y vuelta atrás: [`docs/13_CIERRE/MAINTENANCE_GUIDE.md`](docs/13_CIERRE/MAINTENANCE_GUIDE.md).
 
 ## Versiones
 

@@ -1,5 +1,7 @@
 # Pendientes de entrega
 
+> **Vigencia (26-11-2026).** Lista del 31-10-2026. Ya resueltos: P-05, P-06, P-07, P-08 (respaldo automático corriendo), P-09 (chat retirado), P-16 (radicado único por JAL, migración 33) y P-18 (secreto TOTP cifrado, migración 37, PR #56). Sigue abierto P-19: el servidor no exige la aceptación de la política (solo la pantalla). Los demás siguen en la [lista de verificación de entrega](../17_PAQUETE_DE_ENTREGA/12_LISTA_DE_VERIFICACION_DE_ENTREGA.md). Estado vigente y qué leer según quién es usted: [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](../17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md).
+
 Ordenados por prioridad. Cada uno tiene un criterio de cierre verificable.
 
 | # | Pendiente | Tipo | Responsable sugerido | Criterio de cierre | Referencia |

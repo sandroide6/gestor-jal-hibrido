@@ -24,13 +24,12 @@ Inventario del 29-10-2026 generado desde `package-lock.json` de backend y fronte
 
 | Componente | Dónde | Licencia | Comentario |
 |---|---|---|---|
-| Python: `psycopg2-binary` | `scripts/requirements.txt` | LGPL-3.0 con excepciones | Uso como biblioteca dinámica; sin obligaciones relevantes si no se modifica |
-| Python: `requests`, `python-dotenv`, `pyngrok`, `colorama` | `scripts/requirements.txt` | Apache-2.0, BSD-3-Clause, MIT, BSD-3-Clause | Permisivas |
-| LibreOffice | Imágenes Docker (`deploy/`, `deploy/render/`) | MPL-2.0 (y otras) | Se instala desde los paquetes del sistema; si se distribuye la imagen Docker, se distribuye LibreOffice con su licencia |
-| Tailscale | Imagen de Render | BSD-3-Clause (cliente) y términos del servicio | Servicio de terceros con cuenta |
+| Python (`psycopg2-binary`, `requests`, `python-dotenv`, `pyngrok`, `colorama`) | **Retirados el 19-11-2026** con la modalidad Windows local (PR #40) | — | `scripts/requirements.txt` ya no existe |
+| LibreOffice | Imagen Docker de Render (`deploy/render/`) | MPL-2.0 (y otras) | Se instala desde los paquetes del sistema; si se distribuye la imagen Docker, se distribuye LibreOffice con su licencia |
+| Tailscale | **Retirado el 19-11-2026** (PR #40) | — | Ya no está en la imagen |
 | PostgreSQL | Servidor | PostgreSQL License (permisiva) | |
-| Modelo Llama 3.2 vía Ollama | PC externo, opcional | Licencia comunitaria de Llama 3.2 (con restricciones de uso y de atribución) | No está en el repositorio; revisar si se mantiene el chat |
-| Servicios: Vercel, Render, Supabase, Google Drive, ngrok | Nube | Términos de servicio de cada proveedor | Revisar ubicación de datos y condiciones de los planes gratuitos |
+| Modelo Llama 3.2 vía Ollama | **Retirado el 19-11-2026** (PR #40) | — | El chat se eliminó; ninguna función usa IA |
+| Servicios: Cloudflare Pages, Render, Supabase, Google Drive, GitHub, cron-job.org (Vercel y ngrok retirados) | Nube | Términos de servicio de cada proveedor | Revisar ubicación de datos y condiciones de los planes gratuitos |
 
 ## 3. Elementos gráficos y de contenido de terceros
 

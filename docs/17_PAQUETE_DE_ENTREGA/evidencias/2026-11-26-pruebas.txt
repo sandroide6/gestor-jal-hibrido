@@ -1,0 +1,40 @@
+# Corrida de pruebas no destructiva — 26-11-2026
+Código: main f983d77 + esta rama de documentos. Entorno: contenedor Linux, Node v22.23.5, PostgreSQL 16 local con base de prueba vacía. Sin datos reales ni conexión a producción.
+
+## Backend (lint, migraciones, seeders, pruebas)
+> gestor-jal-backend@2.1.0 lint
+> eslint src --ext .js
+
+== 20260101000038-refresh-tokens: migrated (0.020s)
+
+== 20260101000002-doc-types: migrated (0.004s)
+
+ ✓ src/__tests__/zonaHoraria.test.js > zonaHoraria: fecha y año del radicado en hora de Colombia > se puede cambiar con JAL_ZONA_HORARIA y una zona inválida vuelve a Bogotá 1ms
+ ✓ tests/health.test.js > GET /health > responde con status ok, timestamp y checks de BD 60ms
+
+ Test Files  56 passed (56)
+      Tests  590 passed (590)
+   Start at  19:32:32
+   Duration  65.69s (transform 591ms, setup 0ms, import 12.32s, tests 46.43s, environment 5ms)
+
+
+## Frontend (lint, pruebas, build con portal)
+> gestor-jal-frontend@2.1.0 lint
+> eslint src --ext js,jsx --report-unused-disable-directives
+
+
+ Test Files  19 passed (19)
+      Tests  154 passed (154)
+   Start at  19:33:40
+   Duration  9.37s (transform 981ms, setup 1.09s, import 2.65s, tests 5.89s, environment 14.15s)
+
+  dist/sw.js
+  dist/workbox-6829fd8d.js
+Portal generado en dist/: 54 páginas, 152 entradas de búsqueda (140 KB).
+Portal copiado en dist/portal/
+
+## Portal (npm run verify)
+Portal generado en dist/: 54 páginas, 152 entradas de búsqueda (140 KB).
+# tests 15
+# pass 15
+# fail 0

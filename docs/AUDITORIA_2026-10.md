@@ -1,5 +1,7 @@
 # Auditoría técnica — Gestor JAL (octubre 2026)
 
+> **Vigencia (26-11-2026).** Auditoría técnica de octubre, conservada como registro. Estado vigente y qué leer según quién es usted: [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md).
+
 Rama: `claude/project-thread-o7xlcd`. Todo lo marcado como **Corregido** se verificó con
 tests automáticos y/o una prueba de humo contra un PostgreSQL 16 local con las 25
 migraciones aplicadas, el seeder y 300 documentos sintéticos (88 MB de binarios).

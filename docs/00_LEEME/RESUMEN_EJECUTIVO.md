@@ -1,5 +1,7 @@
 # Resumen ejecutivo: Gestor JAL
 
+> **Vigencia (26-11-2026).** Documento del 31-10-2026, conservado como registro. Lo reemplaza el [resumen ejecutivo institucional](../17_PAQUETE_DE_ENTREGA/11_RESUMEN_EJECUTIVO_INSTITUCIONAL.md). Estado vigente y qué leer según quién es usted: [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](../17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md).
+
 Para la Subsecretaría. Fecha: 31-10-2026.
 
 ## Qué es
