@@ -20,6 +20,10 @@ trap 'docker logs "$NAME" > "$WORK/contenedor.log" 2>&1 || true; docker rm -f "$
 ADMIN_PASS="Inicial-$(openssl rand -hex 6)"
 NEW_PASS="Propia-$(openssl rand -hex 6)!"
 node "$(dirname "$0")/../generar-claves.js" > "$WORK/claves.env"
+# Con PROXY_SHARED_SECRET el backend solo atiende lo que llega por el proxy de Pages
+# (auditoría 2026-11-26, A-2): la prueba se presenta como ese proxy.
+PROXY_SECRET="$(sed -n 's/^PROXY_SHARED_SECRET=//p' "$WORK/claves.env")"
+curl() { command curl -H "x-gestor-proxy: $PROXY_SECRET" "$@"; }
 
 docker run -d --name "$NAME" --network host --env-file "$WORK/claves.env" \
   -e NODE_ENV=production -e PORT="$PORT" -e DATABASE_URL="$DATABASE_URL" -e DB_SSL=false \
@@ -31,6 +35,8 @@ for i in $(seq 1 60); do curl -sf "$BASE/health/live" > /dev/null && break; slee
 curl -sf "$BASE/health/live" > /dev/null || { echo "[prueba] FALLA: el contenedor no respondió"; exit 1; }
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/health")" = 200 ] || { echo "[prueba] FALLA: /health sin base"; exit 1; }
 echo "[prueba] OK  arranque, migraciones aplicadas y /health 200"
+[ "$(command curl -s -o /dev/null -w '%{http_code}' "$BASE/health")" = 403 ] || { echo "[prueba] FALLA: sin la cabecera del proxy debería responder 403"; exit 1; }
+echo "[prueba] OK  sin pasar por el proxy, 403"
 
 docker exec -e ADMIN_INITIAL_PASSWORD="$ADMIN_PASS" "$NAME" npx --no-install sequelize-cli db:seed:all > /dev/null
 echo "[prueba] OK  seeder en producción con ADMIN_INITIAL_PASSWORD"
