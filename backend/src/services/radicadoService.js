@@ -1,4 +1,5 @@
 'use strict';
+const { Transaction } = require('sequelize');
 const { Document, Jal } = require('../models');
 const { TIPO_TRAMITE_ABBR } = require('../config/constants');
 const { anioLocal } = require('../utils/zonaHoraria');
@@ -23,7 +24,13 @@ async function assignNumeroRadicado({ jalId, tipoTramite, transaction }) {
   // el 1 de enero en hora local.
   const year = anioLocal();
 
-  const jal = await Jal.findByPk(jalId, { transaction });
+  // FOR SHARE: si en este momento se está cerrando la emisión por un traslado
+  // (trasladoService.cerrarEmision, que toma la fila con FOR UPDATE), se espera a que
+  // termine y se ve el cierre. Así ningún radicado sale después de cerrar.
+  const jal = await Jal.findByPk(jalId, { transaction, ...(transaction ? { lock: Transaction.LOCK.SHARE } : {}) });
+  if (jal?.config?.traslado?.solo_lectura) {
+    throw require('./trasladoService').errorSoloLectura(jal.config.traslado.cerrado_at);
+  }
   const codigoDependencia = sanitizeCodigo(jal?.config?.codigo_dependencia);
 
   const rows = await Document.sequelize.query(

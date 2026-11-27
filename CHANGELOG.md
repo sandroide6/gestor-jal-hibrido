@@ -21,6 +21,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 - Con `GESTOR_MODO_LOCAL=true` (solo la versión local) no se mandan `upgrade-insecure-requests` ni HSTS: en la red de la sede se entra por http. En la nube no cambia nada
 - LibreOffice recibe su carpeta temporal como `file:///C:/…` en Windows; en Linux, igual que antes
 
+## [Sin publicar] — Botón «Trasladar la JAL»
+
+### Agregado
+- **Administración › Trasladar la JAL**: pasa la JAL completa de un Gestor a otro (nube → computador, computador → nube, nube → nube) con un paquete `.gjal` cifrado con una clave que elige el administrador (AES-256-GCM por registros, clave derivada con scrypt). Lleva usuarios con su contraseña y firma, tipos y plantillas, documentos con su PDF y Word (también los que están en Drive o en el depósito temporal, comprobados por huella), consecutivos del radicado, configuración y auditoría. No lleva tokens de Drive, el secreto de dos pasos ni variables del servidor
+- Al descargar el paquete el Gestor de origen queda en **solo lectura** (423 `JAL_TRASLADADA` en cualquier cambio, radicado bloqueado con `FOR SHARE` sobre la JAL; el cierre espera al documento en curso) y todos ven un aviso. Se puede **reabrir** con motivo, queda en la auditoría
+- Carga en una sola transacción con **ensayo** previo que no cambia nada. Solo reemplaza datos si no se pierde ninguno: destino sin documentos, o cerrado por un traslado y con todos sus radicados en el paquete (volver al entorno anterior)
+- `backend/scripts/trasladar.js` para paquetes de más de 100 MB (límite de Cloudflare) o ensayos entre bases
+- Rutas `GET /v1/traslado/estado`, `GET /v1/traslado/resumen`, `POST /v1/traslado/exportar`, `POST /v1/traslado/importar[?ensayo=1]`, `POST /v1/traslado/reabrir`
+- Manual actualizado: `docs/07_OPERACION/TRASLADO_Y_RESTAURACION_ENTRE_ENTORNOS.md`
+
 ## [Sin publicar] — Tráiler en el portal
 
 ### Agregado

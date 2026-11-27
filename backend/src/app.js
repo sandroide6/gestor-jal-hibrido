@@ -21,6 +21,7 @@ const adminRouter        = require('./routes/admin');
 const notificationsRouter = require('./routes/notifications');
 const backupRouter        = require('./routes/backup');
 const backupAgentRouter   = require('./routes/backupAgent');
+const trasladoRouter      = require('./routes/traslado');
 const sanitize           = require('./middleware/sanitize');
 const errorHandler       = require('./middleware/errorHandler');
 const requestId          = require('./middleware/requestId');
@@ -192,6 +193,7 @@ app.use('/v1/admin',         adminRouter);
 app.use('/v1/notifications', notificationsRouter);
 app.use('/v1/backup/agent', backupAgentRouter);
 app.use('/v1/backup/drive', backupRouter);
+app.use('/v1/traslado',     trasladoRouter);
 
 if (process.env.NODE_ENV !== 'production') {
   // require() adentro del if, no arriba del archivo: en producción (Render) esto nunca

@@ -172,6 +172,11 @@ export default function DashboardPage() {
               </button>
               {exportMsg && <Notice tone={isError(exportMsg) ? 'danger' : 'success'} className="mt-3">{exportMsg}</Notice>}
             </div>
+            <div className="border-t border-line pt-5">
+              <h3 className="font-semibold">Trasladar la JAL</h3>
+              <p className="mb-3 text-ink-muted">Pasar todo a otro Gestor: de la nube a un computador o al revés. Estos ZIP no sirven para eso.</p>
+              <Link to="/admin/trasladar" className="btn-secondary btn-block">Trasladar la JAL</Link>
+            </div>
           </section>
         </div>
       </div>

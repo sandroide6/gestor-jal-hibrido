@@ -6,6 +6,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { useSyncManager } from '../../hooks/useSyncManager';
 import SyncProgressBanner from './SyncProgressBanner';
 import ServerStatusBanner from './ServerStatusBanner';
+import TrasladoBanner from './TrasladoBanner';
 import ChangePasswordModal from './ChangePasswordModal';
 import NotificationBell from './NotificationBell';
 import ConnectionStatus from './ConnectionStatus';
@@ -38,6 +39,7 @@ const NAV_GROUPS = [
       { path: '/admin/auditoria',            label: 'Auditoría',           icon: 'auditoria', roles: ['administrador', 'edil'] },
       { path: '/admin/jal-config',           label: 'Configuración JAL',   icon: 'config',    roles: ['administrador'] },
       { path: '/admin/configuracion/backup', label: 'Copias de seguridad', icon: 'copia',     roles: ['administrador'] },
+      { path: '/admin/trasladar',            label: 'Trasladar la JAL',    icon: 'carpeta',   roles: ['administrador'] },
     ],
   },
 ];
@@ -356,6 +358,7 @@ export default function AppLayout({ children, title, heading, eyebrow, descripti
             </div>
           </div>
           <ServerStatusBanner />
+          <TrasladoBanner />
           <SyncProgressBanner />
         </header>
 
