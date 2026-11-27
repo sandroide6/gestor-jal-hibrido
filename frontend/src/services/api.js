@@ -202,6 +202,15 @@ export const api = {
   // Devuelve el Blob (para mostrar imágenes, etc.)
   blob: (path, opts) => requestBlob(path, { method: 'GET', ...opts }),
 
+  // Descarga lo que responde un POST (por ejemplo el paquete de traslado, cuya clave
+  // va en el cuerpo y no en la URL)
+  downloadPost: async (path, body, filename, opts) => {
+    const blob = await requestBlob(path, {
+      method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' }, ...opts,
+    });
+    triggerDownload(blob, filename);
+  },
+
   // Descarga un archivo activando el diálogo del navegador
   download: async (path, opts, filename) => {
     const blob = await requestBlob(path, { method: 'GET', ...opts });

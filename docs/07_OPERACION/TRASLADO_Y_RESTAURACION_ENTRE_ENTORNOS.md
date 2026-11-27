@@ -1,19 +1,21 @@
 # Trasladar o restaurar el Gestor JAL en otro entorno
 
-Manual paso a paso para mover el Gestor JAL de un lugar a otro, o para levantarlo de nuevo si el lugar donde estaba deja de funcionar. Escrito el 27-11-2026. Es solo documentación: no cambia el código ni la producción.
+Manual paso a paso para mover el Gestor JAL de un lugar a otro, o para levantarlo de nuevo si el lugar donde estaba deja de funcionar. Escrito el 27-11-2026 y actualizado el mismo día con el botón **«Trasladar la JAL»**.
+
+> **Lo nuevo: el botón.** Desde la versión que trae el botón, los traslados entre Gestores que ya están instalados y funcionando (nube → computador, computador → nube, nube → otra nube) se hacen desde **Administración › Trasladar la JAL**, sin comandos: ver [El botón «Trasladar la JAL»](#el-botón-trasladar-la-jal). Los pasos con comandos de los casos A, B y C quedan como alternativa y para cuando el Gestor de origen ya no abre.
 
 Hay cuatro casos:
 
-| Caso | De | A | Cuándo |
-|---|---|---|---|
-| [A](#a-de-la-nube-a-otras-cuentas-gratuitas) | Nube (Supabase + Render + Cloudflare) | Otras cuentas gratuitas de los mismos servicios | Se pierde una cuenta, se entrega a otra persona, se cierra un plan |
-| [B](#b-de-la-nube-al-computador-de-la-jal) | Nube | Instalador local de Windows | Se acaba el plan gratuito, no hay presupuesto, la JAL prefiere trabajar sin internet |
-| [C](#c-del-computador-de-la-jal-a-la-nube) | Instalador local | Nube | La JAL vuelve a tener nube o pasa a varias sedes |
-| [D](#d-plan-de-emergencia-excel-word-y-drive) | Cualquiera | Excel, Word y Drive, a mano | Nada funciona y hay que seguir atendiendo |
+| Caso | De | A | Cuándo | Cómo |
+|---|---|---|---|---|
+| [A](#a-de-la-nube-a-otras-cuentas-gratuitas) | Nube (Supabase + Render + Cloudflare) | Otras cuentas gratuitas de los mismos servicios | Se pierde una cuenta, se entrega a otra persona, se cierra un plan | Botón (si la nube vieja abre) o respaldo diario |
+| [B](#b-de-la-nube-al-computador-de-la-jal) | Nube | Instalador local de Windows | Se acaba el plan gratuito, no hay presupuesto, la JAL prefiere trabajar sin internet | Botón |
+| [C](#c-del-computador-de-la-jal-a-la-nube) | Instalador local | Nube | La JAL vuelve a tener nube o pasa a varias sedes | Botón |
+| [D](#d-plan-de-emergencia-excel-word-y-drive) | Cualquiera | Excel, Word y Drive, a mano | Nada funciona y hay que seguir atendiendo | A mano |
 
 Antes de cualquiera, lea la [regla de oro](#la-regla-de-oro-un-solo-entorno-oficial).
 
-> **Quién lo hace.** Los casos A, B y C los hace el **responsable técnico**: tienen pasos con comandos. El caso D lo puede hacer el **secretario o el administrador** de la JAL sin perfil técnico.
+> **Quién lo hace.** Con el botón, el **administrador** de la JAL, acompañado la primera vez por el responsable técnico (instalar o crear el Gestor de destino sí es técnico). Los pasos con comandos de A, B y C los hace el **responsable técnico**. El caso D lo puede hacer el **secretario o el administrador** sin perfil técnico.
 
 ---
 
@@ -24,7 +26,7 @@ Antes de cualquiera, lea la [regla de oro](#la-regla-de-oro-un-solo-entorno-ofic
 Por eso:
 
 1. **Antes de mover**, se avisa a todos los usuarios la fecha y hora en que el entorno viejo deja de emitir.
-2. **Desde esa hora**, en el entorno viejo nadie crea documentos. La forma segura es apagarlo (Render: *Suspend*; local: **Apagar** en el Centro de control).
+2. **Desde esa hora**, en el entorno viejo nadie crea documentos. Con el botón esto es automático: al descargar el paquete el Gestor viejo queda en **solo lectura** y ya no da radicados. Sin el botón, la forma segura es apagarlo (Render: *Suspend*; local: **Apagar** en el Centro de control).
 3. **Se saca el respaldo después de esa hora**, no antes. Así no queda ningún radicado por fuera.
 4. **El entorno nuevo empieza a emitir solo cuando pasó las comprobaciones** de su caso.
 5. **El entorno viejo queda apagado, no borrado**, al menos 30 días, por si hay que volver atrás. Nadie lo vuelve a encender para emitir.
@@ -43,15 +45,87 @@ No use un documento de prueba para comprobar el entorno nuevo: cada documento co
 | **Carpeta del programa de respaldo** (`Documentos\GestorJAL`) | Equipo de la JAL conectado a la nube, si está instalado el programa de respaldo | Cada PDF y DOCX emitido, ordenado por año y tipo, con el radicado en el nombre | Tener los documentos a mano; caso D; reponer archivos con `restaurar_documento.js --reponer` | [Programa de respaldo de Windows](PROGRAMA_DE_RESPALDO_WINDOWS.md) |
 | **Google Drive de la JAL** | Nube, automática al emitir | Cada documento emitido | Igual que la anterior | [Respaldo y restauración §6](RESPALDO_Y_RESTAURACION.md#6-archivos-de-los-documentos) |
 | **Libro de radicación en Excel** | Cualquier entorno: **Reportes › Libro de radicación › Descargar libro en Excel** | Todos los radicados del año en orden, con estado, anulaciones y huella del PDF. Segunda hoja: control de faltantes y repetidos | Comprobar cualquier traslado; caso D | [Cómo funciona el radicado §3](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md#3-dónde-aparece) |
+| **Paquete de traslado** (`traslado_jal_<fecha>.gjal`) | Cualquier entorno: **Administración › Trasladar la JAL**. Cifrado con una clave que elige el administrador | Todo lo de la JAL: usuarios (con contraseña y firma), tipos y plantillas, documentos **con sus PDF y Word, también los que están en Drive**, consecutivos del radicado, configuración y auditoría. No trae la conexión con Drive, la verificación en dos pasos ni claves del servidor | Casos A, B y C con el botón | [El botón](#el-botón-trasladar-la-jal) |
 | **Copia de seguridad (ZIP)** y **Exportar datos (ZIP)** | **Resumen › Copias y exportación** | Usuarios (sin contraseñas), plantillas, tipos, listado en Excel y los archivos que sigan dentro de la base | Caso D. **No hay** herramienta para volver a cargarlos en el Gestor | [Respaldo y restauración §1.1](RESPALDO_Y_RESTAURACION.md#11-otros-mecanismos-de-respaldo) |
 
-**Ojo con los archivos en la nube.** Desde que Drive está conectado, el PDF y el DOCX de cada documento nuevo viven en Drive (y un tiempo en el depósito temporal de Supabase), no dentro de la base. El respaldo diario trae el registro y la huella de cada documento, pero no esos archivos. En el caso A no importa, porque el entorno nuevo vuelve a leer el mismo Drive. En el caso B sí importa: hay un paso para devolver los archivos a la base antes de respaldar.
+**Ojo con los archivos en la nube.** Desde que Drive está conectado, el PDF y el DOCX de cada documento nuevo viven en Drive (y un tiempo en el depósito temporal de Supabase), no dentro de la base. El respaldo diario trae el registro y la huella de cada documento, pero no esos archivos. El **paquete de traslado sí los trae**: los baja de Drive o del depósito al armarlo y comprueba cada uno contra su huella. Sin el botón, en el caso A no importa (el entorno nuevo vuelve a leer el mismo Drive) y en el caso B hay un paso para devolver los archivos a la base antes de respaldar.
+
+---
+
+## El botón «Trasladar la JAL»
+
+En **Administración › Trasladar la JAL** (también desde **Resumen › Copias y exportación**). Solo lo ve el administrador. Sirve igual en la nube y en el computador, porque los dos corren el mismo Gestor.
+
+### Qué lleva el paquete y qué no
+
+| Lleva | No lleva |
+|---|---|
+| Usuarios, con el hash de su contraseña (entran con la misma de siempre), su cargo y su **firma** | La **verificación en dos pasos**: su secreto está cifrado con la clave del servidor de origen. Llegan con ella apagada y la vuelven a activar en *Mi perfil*. La pantalla dice quiénes la tenían |
+| Tipos de documento con sus **plantillas** Word, también los desactivados | La **conexión con Google Drive** (tokens y carpetas): en la nube de destino se conecta de nuevo |
+| **Documentos**, también los anulados y los borrados, con su **PDF y su Word**, tomados de la base, de Drive o del depósito temporal y comprobados contra su huella | La credencial del **programa de respaldo** del equipo: se crea una nueva |
+| **Consecutivos del radicado** de cada año y tipo de trámite | **Ninguna variable del servidor**: `ENCRYPTION_KEY`, `JWT_*`, `GOOGLE_*`, `SUPABASE_*`, `DATABASE_URL` |
+| Configuración de la JAL (nombre, código del radicado, datos institucionales, opciones) | Sesiones abiertas, notificaciones y la cola de copias (se rehacen en el destino) |
+| El **registro de auditoría** de la JAL | |
+
+El paquete va **cifrado** (AES-256-GCM, con la clave derivada por scrypt de la frase que escribe el administrador). Sin la frase no se puede leer, y si alguien cambia, corta o reordena un solo byte, el Gestor de destino lo rechaza. Guarde el archivo y la frase **por separado** (por ejemplo, el archivo en la memoria USB y la frase en el gestor de contraseñas).
+
+### Pasos
+
+**En el Gestor viejo (origen):**
+
+1. Avise a los usuarios la hora de corte y pídales que envíen los documentos pendientes del celular.
+2. **Trasladar la JAL › Sacar la JAL de este Gestor.** Escriba la clave dos veces (al menos 12 caracteres) y la palabra `CERRAR`.
+3. **Cerrar la emisión y descargar el paquete.** En ese momento el Gestor viejo queda en **solo lectura**: todos ven un aviso arriba, se puede consultar y descargar, pero no crear documentos, ni cambiar usuarios, tipos o configuración. Si alguien estaba terminando un documento en ese instante, el cierre espera a que termine y ese documento entra en el paquete.
+4. Si la descarga se corta, vuelva a la pantalla: **Descargar el paquete otra vez** saca el mismo contenido (el Gestor ya está cerrado, nada cambió).
+
+**En el Gestor nuevo (destino):** recién instalado (el instalador del computador, PR 60) o recién creado en la nube (pasos 3, 5, 6 y 7 del caso A), con la versión **igual o más nueva** que la del origen. Entre con el administrador inicial de ese Gestor.
+
+5. **Trasladar la JAL › Traer la JAL a este Gestor.** Elija el archivo `.gjal` y escriba la clave.
+6. **1. Revisar el paquete.** Hace la carga completa y la deshace al final: no cambia nada. Muestra cuántos usuarios, documentos, archivos y registros trae, de dónde viene, el último radicado y, si los hay, los archivos que el origen no encontró y quiénes tenían dos pasos.
+7. Escriba `CARGAR` y **2. Cargar en este Gestor.** Todo pasa en una sola operación: si algo falla, el destino queda como estaba. Los usuarios y tipos de documento que tenía el destino (el administrador inicial y los tipos de ejemplo) se reemplazan por los del paquete.
+8. **Salir y entrar de nuevo** con su usuario y contraseña de la JAL (la del Gestor viejo).
+9. En la nube de destino: **Configuración › Copias de seguridad › Conectar con Google Drive**. Los archivos de los documentos llegan dentro de la base y quedan en cola para subir a Drive; revise al día siguiente que no queden copias en «requiere atención». Cree también la credencial nueva del programa de respaldo.
+
+### Comprobar que quedó bien
+
+- [ ] **Reportes › Libro de radicación** en el destino: mismo último radicado que mostró la revisión y sin faltantes ni repetidos.
+- [ ] Abrir el PDF del último documento y de uno antiguo.
+- [ ] El primer documento real sale con el número siguiente al último.
+- [ ] En el Gestor viejo se ve el aviso «Este Gestor está en solo lectura» y no deja crear documentos.
+
+### Cuándo el destino no acepta el paquete
+
+El Gestor de destino **solo reemplaza datos si no se pierde nada**:
+
+- Si ya tiene documentos propios y está en uso, no acepta ningún paquete.
+- Si está **cerrado por un traslado** (es el Gestor viejo y se quiere volver a él), acepta un paquete más nuevo que traiga **todos** sus radicados y consecutivos iguales o mayores. Así se vuelve, por ejemplo, del computador a la nube de siempre.
+- No acepta un paquete que salió de él mismo (para eso está **Reabrir**), uno de una versión más nueva del Gestor, uno con la clave equivocada, alterado o incompleto, ni uno cuyo código de radicado o correos ya usa otra JAL en esa misma base.
+
+### Reabrir un Gestor cerrado
+
+Si el traslado se cancela **antes** de cargar el paquete en otro lado: **Trasladar la JAL › Reabrir este Gestor**, con un motivo y la palabra `REABRIR`. Queda en la auditoría. **Nunca** reabra el viejo si el nuevo ya emitió: los dos darían los mismos números.
+
+### Paquetes grandes y línea de comandos
+
+Por el navegador, la nube (Cloudflare) no deja subir archivos de más de 100 MB; la pantalla avisa desde 95 MB. Un documento ocupa unos 0,2 a 0,5 MB, así que esto pasa desde unos 200 a 400 documentos al subir **a la nube** (al computador no hay ese límite). En ese caso el responsable técnico usa el mismo traslado desde la carpeta `backend`, con la `DATABASE_URL` del Gestor que corresponda:
+
+```bash
+TRASLADO_CLAVE='<frase>' node scripts/trasladar.js exportar --admin <correo del administrador> --archivo traslado.gjal
+TRASLADO_CLAVE='<frase>' node scripts/trasladar.js importar --admin <correo> --archivo traslado.gjal --ensayo
+TRASLADO_CLAVE='<frase>' node scripts/trasladar.js importar --admin <correo> --archivo traslado.gjal --confirmar
+```
+
+### Espacio en la base de la nube
+
+Los archivos que llegan con el paquete quedan **dentro de la base** del destino (no ocupan la bandeja de documentos nuevos ni la bloquean) y además se suben a Drive. En la nube gratuita (500 MB) conviene liberarlos cuando Drive y el equipo de respaldo los tengan: `node scripts/migrar_archivos.js --liberar-bd --confirmar` (ver [Respaldo y restauración](RESPALDO_Y_RESTAURACION.md)).
 
 ---
 
 ## A. De la nube a otras cuentas gratuitas
 
 Se mueve todo a cuentas nuevas de Supabase, Render y Cloudflare (y, si hace falta, de GitHub). El Drive de la JAL y el proyecto de Google Cloud **se quedan igual**: si se cambian, el Gestor deja de ver los documentos de Drive (el permiso `drive.file` solo deja ver lo que subió esa misma aplicación de Google).
+
+**Con el botón:** si la nube vieja todavía abre, siga los pasos 3, 5, 6 y 7 de abajo para crear la nube nueva y después [el botón](#el-botón-trasladar-la-jal) en lugar de los pasos 1, 2 y 4. Lo de abajo es para cuando la nube vieja ya no abre.
 
 **Respaldo que se usa:** el respaldo diario cifrado, lanzado a mano después de cerrar la emisión.
 **Pérdida máxima:** ninguna si se sigue la regla de oro. Si el entorno viejo ya no responde y se usa el último respaldo automático, hasta 24 horas de registros (ver [si el respaldo es anterior](#si-el-respaldo-es-anterior-al-último-radicado)).
@@ -98,7 +172,9 @@ Solo entonces se avisa a los usuarios la dirección nueva (hay que volver a inst
 
 Se pasa la base de la nube al Gestor instalado en un computador con Windows. Requiere el instalador de la versión local (PR 60) en una versión **igual o más nueva** que la de la nube: si es más vieja, le faltan migraciones.
 
-> **Importante: el botón «Recuperar» del Centro de control no sirve para esto.** Solo abre copias hechas por otro Gestor local (carpetas `respaldo-…`). El respaldo de la nube es otro formato. El traslado lo hace el responsable técnico con los comandos de abajo. Este camino **no se ha ensayado** de punta a punta todavía: hágalo primero con una copia y en un computador de prueba.
+> **Hágalo con [el botón «Trasladar la JAL»](#el-botón-trasladar-la-jal)**: no necesita las herramientas de PostgreSQL, trae los PDF que están en Drive sin tocar la base de la nube y cierra la nube sola. Lo de abajo es la alternativa manual, para cuando la nube ya no abre.
+>
+> **El botón «Recuperar» del Centro de control no sirve para esto.** Solo abre copias hechas por otro Gestor local (carpetas `respaldo-…`). El respaldo de la nube es otro formato. El camino manual **no se ha ensayado** de punta a punta: hágalo primero con una copia y en un computador de prueba.
 
 **Respaldo que se usa:** el respaldo diario cifrado, lanzado a mano después de devolver los archivos a la base.
 **Pérdida máxima:** ninguna si se sigue la regla de oro. Lo que **no** pasa al computador: la conexión con Drive (sin internet no se usa; los documentos que ya están en Drive siguen allí) y la verificación en dos pasos (ver paso 1).
@@ -144,7 +220,9 @@ Si algo falla antes del paso 7, recupere la copia del paso 4 con **Recuperar** e
 
 ## C. Del computador de la JAL a la nube
 
-Se sube la base del Gestor local a la nube (una nueva o la de siempre). Igual que en B, **la copia del equipo no se puede subir tal cual** (es una copia de la carpeta de PostgreSQL de Windows) y **no se ha ensayado** de punta a punta.
+Se sube la base del Gestor local a la nube (una nueva o la de siempre).
+
+> **Hágalo con [el botón «Trasladar la JAL»](#el-botón-trasladar-la-jal)**: en el computador se descarga el paquete y en la nube se carga. Si es la nube de siempre (que quedó cerrada cuando se pasó al computador), la acepta porque el paquete trae todos sus radicados. Si el paquete pesa más de 100 MB, use la línea de comandos. Lo de abajo es la alternativa manual: **la copia del equipo no se puede subir tal cual** (es una copia de la carpeta de PostgreSQL de Windows) y ese camino **no se ha ensayado** de punta a punta.
 
 **Respaldo que se usa:** un volcado nuevo (`pg_dump`) de la base local, sacado después de cerrar la emisión. La copia del equipo queda de seguridad.
 **Pérdida máxima:** ninguna si se sigue la regla de oro. En la nube se reemplaza **toda** la base: si alguien emitió en la nube mientras el computador era el oficial, eso se pierde (por eso la regla). Hay que volver a conectar Drive y volver a crear la credencial del programa de respaldo.
@@ -267,11 +345,23 @@ Llenar uno por cada traslado o restauración, y guardarlo con el acta de entrega
 
 ## Limitaciones conocidas
 
-- Los casos B y C **no se han ensayado** de punta a punta. Las piezas sí están probadas por separado (respaldo y restauración de la nube en cada ejecución diaria; copias y recuperación del Gestor local en sus pruebas), pero no el paso de una a la otra, ni nada en un Windows real.
-- El instalador local no trae `pg_dump` ni `pg_restore`: hay que instalar las herramientas de PostgreSQL 17 aparte.
-- Los ZIP del panel no se pueden volver a cargar al Gestor.
-- El ajuste del contador después de una emergencia es manual y lo hace el responsable técnico.
+- El botón **se probó en Linux** (ver abajo), **no en Windows** ni con datos reales. Antes de usarlo con la JAL, haga un ensayo completo con un computador de prueba.
+- Por el navegador, subir a la nube tiene el límite de 100 MB de Cloudflare: más grande, por línea de comandos.
+- Los casos manuales B y C (con `pg_restore`) **no se han ensayado** de punta a punta, y el instalador local no trae `pg_dump` ni `pg_restore`.
+- Los ZIP del panel no se pueden volver a cargar al Gestor; para eso está el paquete de traslado.
+- El ajuste del contador después de una emergencia (caso D) es manual y lo hace el responsable técnico.
+- Los documentos que un celular tenga sin enviar cuando el Gestor viejo se cierra **no se envían** (el Gestor cerrado los rechaza y quedan guardados en ese celular, con un aviso). Por eso se pide enviarlos antes del corte.
+- Al volver a un Gestor que ya tenía los archivos en Drive, se suben otra vez (quedan dos copias iguales en Drive).
 
-## Mejora futura: botón «Trasladar la JAL»
+## Qué se probó del botón (27-11-2026)
 
-Queda pendiente un botón en el Gestor que haga los casos A, B y C con un clic: exportar un paquete de la JAL (base y archivos), cerrar la emisión en el entorno viejo, importarlo en el nuevo, comprobar el libro de radicación y dejar el entorno viejo marcado como «no oficial» para que no pueda emitir. Esfuerzo estimado: **5 a 8 días** ([evaluación de la versión local](https://claude.ai/artifact/Scj2zhrPxFsmprs5NfxEtn)). **Hacerlo antes de entregar el Gestor a la segunda JAL**, porque desde ahí los traslados dejarán de ser una excepción y este manual depende de una persona técnica.
+**Probado de verdad, en Linux, con PostgreSQL real:**
+
+- Pruebas automáticas (`backend/tests/integration/traslado.integration.test.js`, `backend/src/__tests__/paqueteTraslado.test.js`, `frontend/src/__tests__/trasladoService.test.js`): cierre de la emisión, solo lectura (crear documento y cambiar configuración responden 423), cierre que espera al documento en curso, PDF tomado de Drive cuando ya no está en la base, archivos faltantes anotados, paquete cifrado sin datos legibles, clave equivocada, paquete alterado, cortado, reordenado o con datos de más, ensayo que no cambia nada, carga entre **dos bases distintas** (radicados, fechas, consecutivo, PDF y Word idénticos por huella, contraseñas, firma, dos pasos apagado, configuración sin Drive), destino en uso rechazado, **ida y vuelta** (origen → destino → origen con un documento nuevo hecho en el destino) y paquete viejo rechazado.
+- En un navegador real (Chromium), con dos Gestores corriendo a la vez, uno como «nube» y otro como «computador», y LibreOffice real: dos documentos con la plantilla oficial, botón de exportar, aviso de solo lectura, clave equivocada rechazada, revisión, carga, entrada con la contraseña del origen (la del destino ya no sirve), PDF y Word descargados del destino con la misma huella que en el origen, y primer documento del destino con el número siguiente (`…-000003`).
+
+**Falta probar:**
+
+- En **Windows** con el instalador local (PR 60): exportar desde la nube real y cargar en el computador, y al revés.
+- Con **datos reales** y en la **nube real**: Drive conectado de verdad (en las pruebas la descarga de Drive se simuló), Cloudflare con un paquete grande, tiempo de armado con cientos de documentos en el plan gratuito de Render y memoria usada.
+- Esas pruebas son sobre producción o cuentas reales y **las aprueba Albert** antes de hacerlas.

@@ -79,9 +79,13 @@ async function runSync({ onProgress }) {
   } catch (err) {
     console.error('[JAL] Error al sincronizar:', err?.status, err?.message);
     syncStore.setSyncError(
-      err.status >= 400
-        ? 'Error al sincronizar. Se reintentará automáticamente.'
-        : null // error de red sin respuesta del servidor
+      err.data?.code === 'JAL_TRASLADADA'
+        // La JAL se trasladó: los pendientes se quedan en el celular (no se pierden) y
+        // el administrador decide qué hacer con ellos (no se envían a un Gestor cerrado)
+        ? `${err.message} Sus documentos pendientes no se enviaron y siguen guardados en este equipo: avise al administrador.`
+        : err.status >= 400
+          ? 'Error al sincronizar. Se reintentará automáticamente.'
+          : null // error de red sin respuesta del servidor
     );
   } finally {
     syncStore.setSyncing(false);

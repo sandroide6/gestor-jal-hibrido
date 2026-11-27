@@ -36,6 +36,7 @@ const AuditLogsPage = lazy(() => import('./pages/AuditLogsPage'));
 const ProfilePage   = lazy(() => import('./pages/ProfilePage'));
 const JalConfigPage = lazy(() => import('./pages/JalConfigPage'));
 const BackupPage    = lazy(() => import('./pages/BackupPage'));
+const TrasladoPage  = lazy(() => import('./pages/TrasladoPage'));
 const HelpPage      = lazy(() => import('./pages/HelpPage'));
 
 // Mientras llega el código de una pantalla: mensaje discreto, sin destellos.
@@ -165,6 +166,15 @@ export default function App() {
           element={
             <RoleGuard requireAuth roles={['administrador']}>
               <BackupPage />
+            </RoleGuard>
+          }
+        />
+
+        <Route
+          path="/admin/trasladar"
+          element={
+            <RoleGuard requireAuth roles={['administrador']}>
+              <TrasladoPage />
             </RoleGuard>
           }
         />

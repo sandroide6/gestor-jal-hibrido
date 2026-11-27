@@ -16,6 +16,8 @@ const ALLOWED_WHILE_PASSWORD_CHANGE = new Set([
   'GET /v1/users/me',
 ]);
 
+const PERMITIDO_EN_SOLO_LECTURA = /^\/v1\/(auth|traslado|notifications)(\/|$)/;
+
 // Prioriza un header Authorization explícito (clientes que gestionan su propio token,
 // ej. un futuro cliente móvil o scripts) sobre la cookie httpOnly (flujo normal del
 // navegador). Solo la vía cookie está expuesta a CSRF (el navegador la adjunta sola
@@ -76,7 +78,7 @@ async function authenticate(req, res, next) {
   // Verificar que el usuario sigue activo y el token no fue invalidado
   try {
     const user = await User.findByPk(payload.sub, {
-      attributes: ['id', 'active', 'tokens_invalid_before', 'must_change_password'],
+      attributes: ['id', 'jal_id', 'active', 'tokens_invalid_before', 'must_change_password'],
     });
 
     if (!user || !user.active) {
@@ -90,6 +92,18 @@ async function authenticate(req, res, next) {
       // cambio, como los que se reemiten justo al cambiar la contraseña.
       if (tokenIssuedBefore(payload, user.tokens_invalid_before)) {
         return res.status(401).json({ error: true, code: E.AUTH_TOKEN_REVOKED, message: 'Sesión expirada. Inicie sesión nuevamente.' });
+      }
+    }
+
+    // JAL trasladada a otro Gestor: aquí solo se consulta (trasladoService). Se permite
+    // salir, cambiar la propia contraseña y la pantalla de traslado (reabrir, volver a
+    // descargar el paquete).
+    if (MUTATING_METHODS.has(req.method) && user.jal_id && !PERMITIDO_EN_SOLO_LECTURA.test(req.baseUrl + req.path)) {
+      const traslado = require('../services/trasladoService');
+      const cerrada = await traslado.estaEnSoloLectura(user.jal_id);
+      if (cerrada) {
+        const e = traslado.errorSoloLectura(cerrada.cerrado_at);
+        return res.status(423).json({ error: true, code: e.code, message: e.message });
       }
     }
 

@@ -149,11 +149,20 @@ describe('assignNumeroRadicado()', () => {
 
   // ── Contrato de la query atómica ────────────────────────────────────────────
 
-  it('consulta el JAL dentro de la misma transacción recibida', async () => {
+  it('consulta el JAL dentro de la misma transacción recibida, con FOR SHARE', async () => {
     models.Jal.findByPk.mockResolvedValue({ id: 'jal-1', config: {} });
     mockCounterRow(1);
     await assignNumeroRadicado({ jalId: 'jal-1', tipoTramite: 'salida', transaction: FAKE_TRANSACTION });
-    expect(models.Jal.findByPk).toHaveBeenCalledWith('jal-1', { transaction: FAKE_TRANSACTION });
+    // FOR SHARE: si se está cerrando la emisión por un traslado, espera a que termine
+    expect(models.Jal.findByPk).toHaveBeenCalledWith('jal-1', { transaction: FAKE_TRANSACTION, lock: 'SHARE' });
+  });
+
+  it('no da radicado si la JAL se trasladó a otro Gestor (solo lectura)', async () => {
+    models.Jal.findByPk.mockResolvedValue({ id: 'jal-1', config: { traslado: { solo_lectura: true, cerrado_at: '2026-11-27T15:00:00Z' } } });
+    mockCounterRow(1);
+    await expect(assignNumeroRadicado({ jalId: 'jal-1', tipoTramite: 'salida', transaction: FAKE_TRANSACTION }))
+      .rejects.toMatchObject({ status: 423, code: 'JAL_TRASLADADA' });
+    expect(models.Document.sequelize.query).not.toHaveBeenCalled();
   });
 
   it('pasa jalId, year y tipoTramite como replacements nombrados a la query del contador', async () => {
