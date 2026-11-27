@@ -5,6 +5,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Sin publicar] — Instalador de Windows completo
+
+### Agregado
+- El instalador de Windows trae el botón **Trasladar la JAL** (se unieron las ramas del instalador y del traslado)
+- **Copias cifradas en la memoria USB**: el centro de control pide una clave (mínimo 12 caracteres) y deja un solo archivo `.gjalcopia` cifrado con AES-256-GCM (mismo contenedor que el paquete de traslado). Se comprueba al escribir y al recuperar; clave equivocada o archivo dañado no tocan nada. Las carpetas sin cifrar de versiones anteriores se siguen pudiendo recuperar
+- **Copia obligatoria al actualizar**: si cambió la versión, el lanzador hace una copia antes de migrar aunque la última sea reciente; si no puede, no enciende
+- **Bloqueo de versiones más nuevas**: no abre una base con migraciones que el programa no conoce ni recupera una copia de una versión más nueva
+- Portal: sección «¿Sin internet en la sede?» en el inicio con el botón **Descargar para Windows** (Releases del repositorio público `gestor-jal-descargas`) y la guía «Gestor JAL en un computador con Windows» (aviso de Windows, huella SHA-256, copias, actualizar)
+- Flujo `.github/workflows/instalador-windows.yml`: pruebas del lanzador en los PR y armado del `.exe` a mano
+
+### Corregido
+- Al instalar encima se borran las carpetas viejas del programa (no los datos ni LibreOffice): no quedan archivos de la versión anterior
+- En Linux, apagar una base que no llegó a encender ya no se queda esperando para siempre (límite de 15 s y `pg_ctl`)
+- `LICENCIAS-DE-TERCEROS.txt` decía que LibreOffice no se incluía; ahora explica que el asistente lo instala desde el instalador oficial y su licencia MPL 2.0
+
 ## [Sin publicar] — Versión local para Windows
 
 ### Agregado

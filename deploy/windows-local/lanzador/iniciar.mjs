@@ -28,6 +28,10 @@ import {
 } from './lib/respaldos.mjs';
 import { ES_WINDOWS, abrirCarpeta, abrirEnNavegador, buscarLibreOffice, matar, unidadesExtraibles } from './lib/sistema.mjs';
 import { crearPanel } from './lib/panel.mjs';
+import { cifrarRespaldo, descifrarRespaldo, listarCifradas, validarClave } from './lib/copiaCifrada.mjs';
+import {
+  esActualizacion, escribirMarca, mensajeBaseMasNueva, migracionesDelPrograma, migracionesDesconocidas, revisarCopiaParaRecuperar,
+} from './lib/versiones.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const ARGS = new Set(process.argv.slice(2));
@@ -193,6 +197,13 @@ fs.writeFileSync(ARRANCANDO, String(process.pid));
 setInterval(() => { try { const t = new Date(); fs.utimesSync(ARRANCANDO, t, t); } catch { /* nada */ } }, 30_000).unref();
 process.on('exit', () => { try { if (Number(fs.readFileSync(ARRANCANDO, 'utf8')) === process.pid) fs.rmSync(ARRANCANDO); } catch { /* nada */ } });
 
+// Copias de una memoria: las cifradas (.gjalcopia) y, por compatibilidad, carpetas sin cifrar
+// de versiones anteriores.
+function respaldosDeMemoria(raizUnidad) {
+  const dir = path.join(raizUnidad, CARPETA_USB);
+  return [...listarCifradas(dir), ...listarRespaldos(dir)].sort((a, b) => b.creado.localeCompare(a.creado));
+}
+
 // ── El Gestor en este equipo ────────────────────────────────────────────────
 class GestorLocal {
   constructor() {
@@ -272,7 +283,13 @@ class GestorLocal {
   async apagarBase() {
     if (!this.pg) return;
     if (ES_WINDOWS) pgCtlStop();
-    else await this.pg.stop().catch(() => pgCtlStop());
+    else {
+      // Si PostgreSQL no llegó a encender (por ejemplo, una copia que no abre), stop() puede
+      // quedarse esperando para siempre: a los 15 s se apaga con pg_ctl.
+      const limite = new Promise((r) => setTimeout(() => r('limite'), 15_000).unref());
+      const r = await Promise.race([this.pg.stop().then(() => 'ok', () => 'error'), limite]);
+      if (r !== 'ok') pgCtlStop();
+    }
     this.pg = null;
   }
 
@@ -283,9 +300,26 @@ class GestorLocal {
     if (r.status !== 0) throw new Error(`Falló «${args.join(' ')}». Ver ${path.join(DIR_REGISTROS, 'migraciones.log')}`);
   }
 
+  // Una base con migraciones que este programa no trae es de una versión más nueva.
+  async revisarVersionDeLaBase() {
+    const cliente = this.pg.getPgClient(this.cfg.base.nombre, '127.0.0.1');
+    await cliente.connect();
+    let enBase = [];
+    try {
+      const r = await cliente.query('SELECT name FROM "SequelizeMeta"');
+      enBase = r.rows.map((f) => f.name);
+    } catch { /* base nueva: todavía no hay tabla de migraciones */ } finally {
+      await cliente.end();
+    }
+    const desconocidas = migracionesDesconocidas(enBase, migracionesDelPrograma(path.join(BACKEND, 'migrations')));
+    if (desconocidas.length) throw new Error(mensajeBaseMasNueva(desconocidas, VERSION));
+  }
+
   async prepararBase(sembrar) {
     decir('Revisando la estructura de la base…');
+    await this.revisarVersionDeLaBase();
     this.correrCli(['db:migrate']);
+    escribirMarca(DATOS, VERSION);
     if (!sembrar) return;
     this.correrCli(['db:seed:all']);
     // Nombre neutro: la semilla trae el de la instalación de prueba.
@@ -336,7 +370,22 @@ class GestorLocal {
 
   async encenderTodo() {
     const nueva = this.cargarConfig();
-    this.respaldoProgramado('al encender');
+    if (esActualizacion({ dirDatos: DATOS, dirBase: DIR_BASE, version: VERSION })) {
+      // Versión nueva instalada encima: copia obligatoria antes de tocar la estructura.
+      // Si la base quedó mal apagada, se enciende y se apaga en orden para poder copiarla.
+      if (fs.existsSync(path.join(DIR_BASE, 'postmaster.pid'))) {
+        await this.encenderBase();
+        await this.apagarBase();
+      }
+      decir(`Versión ${VERSION} instalada: se hace una copia antes de actualizar la base.`);
+      try {
+        this.respaldoProgramado(`antes de actualizar a ${VERSION}`, { forzar: true });
+      } catch (err) {
+        throw new Error(`No se pudo hacer la copia antes de actualizar, así que la base no se tocó: ${err.message}. Libere espacio en el disco y vuelva a abrir el Gestor.`);
+      }
+    } else {
+      this.respaldoProgramado('al encender');
+    }
     const primeraVez = await this.encenderBase();
     await this.prepararBase(primeraVez || nueva);
     decir(this.libreOffice
@@ -392,16 +441,17 @@ class GestorLocal {
   }
 
   // Copia diaria: antes de encender la base y, si el equipo queda prendido, cada noche.
-  respaldoProgramado(motivo) {
-    if (horasDesdeUltimo(DIR_RESPALDOS) < 20) return null;
+  respaldoProgramado(motivo, { forzar = false } = {}) {
+    if (!forzar && horasDesdeUltimo(DIR_RESPALDOS) < 20) return null;
     if (!fs.existsSync(path.join(DIR_BASE, 'PG_VERSION'))) return null;
     if (fs.existsSync(path.join(DIR_BASE, 'postmaster.pid'))) {
+      if (forzar) throw new Error('la base no se apagó bien');
       decir('Copia diaria pospuesta: la base no se apagó bien la última vez.');
       return null;
     }
     const r = crearRespaldo({ dirBase: DIR_BASE, archivoConfig: CONFIG, destino: DIR_RESPALDOS, version: VERSION });
     const borrados = conservarUltimos(DIR_RESPALDOS, RESPALDOS_A_GUARDAR);
-    decir(`Copia diaria (${motivo}): ${r.nombre}${borrados.length ? `; se retiraron ${borrados.length} antiguas` : ''}.`);
+    decir(`${forzar ? "Copia obligatoria" : "Copia diaria"} (${motivo}): ${r.nombre}${borrados.length ? `; se retiraron ${borrados.length} antiguas` : ''}.`);
     return r;
   }
 
@@ -415,7 +465,9 @@ class GestorLocal {
     return { nombre: r.nombre };
   }
 
-  async copiarAUsb(ruta) {
+  // A la memoria va siempre cifrada (lleva datos personales y las claves de la instalación).
+  async copiarAUsb(ruta, clave) {
+    validarClave(clave);
     const unidad = unidadesExtraibles().find((u) => u.ruta === ruta);
     if (!unidad) throw new Error('Esa memoria ya no está conectada. Pulse «Buscar de nuevo».');
     let [ultimo] = listarRespaldos(DIR_RESPALDOS);
@@ -423,8 +475,8 @@ class GestorLocal {
       await this.respaldarAhora(); // la copia de la memoria debe ser de hoy
       [ultimo] = listarRespaldos(DIR_RESPALDOS);
     }
-    const destino = copiarRespaldo(ultimo.ruta, path.join(unidad.ruta, CARPETA_USB));
-    decir(`Copia ${ultimo.nombre} guardada en ${destino}`);
+    const destino = await cifrarRespaldo({ origen: ultimo.ruta, carpetaDestino: path.join(unidad.ruta, CARPETA_USB), clave });
+    decir(`Copia ${ultimo.nombre} guardada cifrada en ${destino}`);
     return { destino };
   }
 
@@ -432,22 +484,26 @@ class GestorLocal {
     if (!ruta) return { respaldos: listarRespaldos(DIR_RESPALDOS) };
     const unidad = unidadesExtraibles().find((u) => u.ruta === ruta);
     if (!unidad) throw new Error('Esa memoria ya no está conectada.');
-    return { respaldos: listarRespaldos(path.join(unidad.ruta, CARPETA_USB)) };
+    return { respaldos: respaldosDeMemoria(unidad.ruta) };
   }
 
-  async restaurar(ruta) {
+  async restaurar(ruta, clave) {
     // Solo copias que el propio panel lista: las del equipo o las de una memoria conectada.
     const validas = [
       ...listarRespaldos(DIR_RESPALDOS),
-      ...unidadesExtraibles().flatMap((u) => listarRespaldos(path.join(u.ruta, CARPETA_USB))),
+      ...unidadesExtraibles().flatMap((u) => respaldosDeMemoria(u.ruta)),
     ];
     const elegida = validas.find((r) => r.ruta === ruta);
     if (!elegida) throw new Error('No se encontró esa copia.');
+    revisarCopiaParaRecuperar(elegida, VERSION);
+    if (elegida.cifrada) validarClave(clave);
     // Una copia de la memoria se trae primero al equipo: si la memoria falla a mitad, no pasa nada.
     let local = elegida.ruta;
     if (!local.startsWith(DIR_RESPALDOS)) {
       fs.rmSync(path.join(DATOS, 'traidos'), { recursive: true, force: true }); // solo la última traída
-      local = copiarRespaldo(elegida.ruta, path.join(DATOS, 'traidos'));
+      local = elegida.cifrada
+        ? await descifrarRespaldo({ archivo: elegida.ruta, carpetaDestino: path.join(DATOS, 'traidos'), clave })
+        : copiarRespaldo(elegida.ruta, path.join(DATOS, 'traidos'));
     }
     const r = await this.enPausa(
       () => restaurarRespaldo({ origen: local, dirBase: DIR_BASE, archivoConfig: CONFIG, dirDatos: DATOS }),

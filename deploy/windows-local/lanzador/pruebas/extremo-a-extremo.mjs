@@ -62,8 +62,12 @@ if (antes !== await documentos(await sesion())) falla('la copia cambió los dato
 
 const usb = (await panel('estado')).unidades[0];
 if (!usb) falla('no aparece la memoria de prueba');
-const copia = await panel('copiar-usb', { ruta: usb.ruta });
-ok(`copia guardada y verificada en ${copia.destino}`);
+const CLAVE_COPIA = 'clave de la copia en la memoria';
+const copia = await panel('copiar-usb', { ruta: usb.ruta, clave: CLAVE_COPIA });
+if (!copia.destino.endsWith('.gjalcopia')) falla(`la copia de la memoria no quedó cifrada: ${copia.destino}`);
+const crudo = fs.readFileSync(copia.destino);
+if (crudo.includes(Buffer.from('JWT_SECRET')) || crudo.includes(Buffer.from('admin@jal.gov.co'))) falla('la copia de la memoria tiene datos en claro');
+ok(`copia cifrada guardada y verificada en ${copia.destino}`);
 
 // Documento nuevo después de la copia (por el navegador, como lo haría un auxiliar)
 const browser = await chromium.launch();
@@ -96,7 +100,16 @@ await browser.close();
 
 const enUsb = await panel('buscar-respaldos', { ruta: usb.ruta });
 if (!enUsb.respaldos.length) falla('no hay copias en la memoria');
-const rest = await panel('restaurar', { ruta: enUsb.respaldos[0].ruta });
+if (!enUsb.respaldos[0].cifrada) falla('la copia de la memoria no aparece como cifrada');
+const mala = await fetch(`${PANEL}/api/restaurar`, {
+  method: 'POST',
+  headers: { 'X-Panel-Token': await token(), 'Content-Type': 'application/json', Origin: PANEL },
+  body: JSON.stringify({ ruta: enUsb.respaldos[0].ruta, clave: 'clave equivocada!!' }),
+});
+if (mala.ok || !/clave no corresponde/.test((await mala.json()).error)) falla('aceptó una clave equivocada');
+if (await documentos(await sesion()) !== antes + 1) falla('la clave equivocada cambió los datos');
+ok('clave equivocada rechazada sin tocar nada');
+const rest = await panel('restaurar', { ruta: enUsb.respaldos[0].ruta, clave: CLAVE_COPIA });
 ok(`copia recuperada desde la memoria; lo anterior quedó en ${rest.guardado}`);
 
 const final = await documentos(await sesion());

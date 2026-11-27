@@ -1,0 +1,58 @@
+# Versión local para Windows (deploy/windows-local).
+# - En cada pull request que la toque: pruebas del lanzador (copias, copias cifradas,
+#   versiones, centro de control).
+# - A mano (Actions › Instalador de Windows › Run workflow): arma GestorJAL-Instalador.exe
+#   y lo deja, con su huella SHA-256, como artefacto descargable. No publica nada: el .exe
+#   se sube a mano a las Releases de sandroide6/gestor-jal-descargas (ver LEEME.md).
+name: Instalador de Windows
+
+on:
+  pull_request:
+    paths: ['deploy/windows-local/**', 'backend/src/utils/paqueteTraslado.js', '.github/workflows/instalador-windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instalador-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy/windows-local/lanzador
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run prueba
+
+  construir:
+    if: github.event_name == 'workflow_dispatch'
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - run: pip install pillow fonttools brotli
+      - run: deploy/windows-local/construir.sh
+      - run: |
+          cd deploy/windows-local/.build
+          sha256sum GestorJAL-Instalador.exe | tee GestorJAL-Instalador.exe.sha256
+          echo "### GestorJAL-Instalador.exe" >> "$GITHUB_STEP_SUMMARY"
+          echo "SHA-256: \`$(cut -d' ' -f1 GestorJAL-Instalador.exe.sha256)\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GestorJAL-Instalador
+          path: |
+            deploy/windows-local/.build/GestorJAL-Instalador.exe
+            deploy/windows-local/.build/GestorJAL-Instalador.exe.sha256
+          retention-days: 30

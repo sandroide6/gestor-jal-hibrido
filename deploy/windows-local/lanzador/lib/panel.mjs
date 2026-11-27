@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { MIN_CLAVE } from './copiaCifrada.mjs';
 
 const HOSTS = (puerto) => new Set([`localhost:${puerto}`, `127.0.0.1:${puerto}`]);
 
@@ -67,9 +68,9 @@ export function crearPanel({ puerto, gestor, recursos, autor, version }) {
         'abrir-gestor': () => gestor.abrirGestor(),
         'abrir-datos': () => gestor.abrirDatos(),
         respaldar: () => gestor.respaldarAhora(),
-        'copiar-usb': () => gestor.copiarAUsb(cuerpo.ruta),
+        'copiar-usb': () => gestor.copiarAUsb(cuerpo.ruta, cuerpo.clave),
         'buscar-respaldos': () => gestor.respaldosEn(cuerpo.ruta),
-        restaurar: () => gestor.restaurar(cuerpo.ruta),
+        restaurar: () => gestor.restaurar(cuerpo.ruta, cuerpo.clave),
         apagar: () => { setTimeout(() => gestor.apagarTodo(0), 300); return { mensaje: 'Apagando el Gestor JAL…' }; },
       };
       if (!acciones[accion]) return enviar(res, 404, { error: 'Acción desconocida' });
@@ -140,6 +141,8 @@ select, input { font: inherit; padding: 9px 12px; border: 1px solid #CFC9BB; bor
 .aviso.ok { display: block; background: var(--ok-bg); color: var(--ok); }
 .aviso.error { display: block; background: var(--accent-tint); color: var(--accent); }
 .aviso.info { display: block; background: var(--warn-bg); color: var(--warn); }
+.nota { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+input[hidden] { display: none; }
 .lista { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; }
 .lista li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; background: var(--sunken); border-radius: 8px; }
 footer { max-width: 960px; margin: 0 auto; padding: 8px 24px 32px; color: var(--muted); font-size: 14px; }
@@ -164,15 +167,20 @@ footer strong { color: var(--ink); }
 
   <section class="tarjeta" aria-labelledby="t-resp">
     <h2 id="t-resp">Copias de seguridad</h2>
-    <p>Se hace una copia sola cada día. Guarde además una copia en una memoria USB fuera de la oficina, bajo llave: lleva datos personales.</p>
+    <p>Se hace una copia sola cada día en este computador. Guarde además una copia en una memoria USB fuera de la oficina: si el computador se daña o se pierde, esa es la que salva los datos.</p>
     <div class="acciones">
       <button id="b-respaldar">Hacer una copia ahora</button>
     </div>
     <div class="fila">
       <label for="usb">Copiar la última copia a:</label>
       <select id="usb"><option value="">Buscando memorias USB…</option></select>
-      <button class="sec" id="b-usb">Copiar a la memoria</button>
       <button class="sec" id="b-refrescar" title="Volver a buscar memorias USB">Buscar de nuevo</button>
+    </div>
+    <p class="nota">La copia de la memoria va <strong>cifrada</strong> con una clave que usted elige (mínimo ${MIN_CLAVE} caracteres). Sin esa clave nadie puede abrirla, ni siquiera el Gestor: anótela y guárdela en un lugar distinto a la memoria.</p>
+    <div class="fila">
+      <input type="password" id="clave-usb" autocomplete="new-password" placeholder="Clave de la copia" aria-label="Clave de la copia">
+      <input type="password" id="clave-usb2" autocomplete="new-password" placeholder="Repita la clave" aria-label="Repita la clave">
+      <button class="sec" id="b-usb">Copiar a la memoria</button>
     </div>
     <div class="aviso" id="m-resp" role="status"></div>
     <ul class="lista" id="lista-resp"></ul>
@@ -188,6 +196,7 @@ footer strong { color: var(--ink); }
     </div>
     <div class="fila">
       <select id="copia" disabled><option>Primero busque las copias</option></select>
+      <input type="password" id="clave-rest" autocomplete="off" placeholder="Clave de la copia" aria-label="Clave de la copia de la memoria" hidden>
       <button class="peligro" id="b-restaurar" disabled>Recuperar esta copia</button>
     </div>
     <div class="aviso" id="m-rest" role="status"></div>
@@ -206,6 +215,7 @@ footer strong { color: var(--ink); }
 </footer>
 <script>
 const TOKEN = ${JSON.stringify(token)};
+const MIN_CLAVE = ${MIN_CLAVE};
 const $ = (id) => document.getElementById(id);
 async function api(ruta, cuerpo) {
   const r = await fetch('/api/' + ruta, {
@@ -272,27 +282,37 @@ $('b-respaldar').onclick = (ev) => ocupado(ev.target, async () => {
 });
 $('b-usb').onclick = (ev) => ocupado(ev.target, async () => {
   if (!$('usb').value) return aviso('m-resp', 'error', 'Conecte una memoria USB y pulse «Buscar de nuevo».');
-  aviso('m-resp', 'info', 'Copiando y comprobando la copia…');
-  try { const r = await api('copiar-usb', { ruta: $('usb').value }); aviso('m-resp', 'ok', 'Copia guardada y comprobada en ' + r.destino + '. Ya puede retirar la memoria.'); }
-  catch (e) { aviso('m-resp', 'error', e.message); }
+  const clave = $('clave-usb').value;
+  if ([...clave].length < MIN_CLAVE) return aviso('m-resp', 'error', 'La clave debe tener al menos ' + MIN_CLAVE + ' caracteres.');
+  if (clave !== $('clave-usb2').value) return aviso('m-resp', 'error', 'Las dos claves no coinciden.');
+  aviso('m-resp', 'info', 'Cifrando, copiando y comprobando la copia…');
+  try {
+    const r = await api('copiar-usb', { ruta: $('usb').value, clave });
+    $('clave-usb').value = ''; $('clave-usb2').value = '';
+    aviso('m-resp', 'ok', 'Copia cifrada guardada y comprobada en ' + r.destino + '. Ya puede retirar la memoria. Sin la clave no se puede recuperar.');
+  } catch (e) { aviso('m-resp', 'error', e.message); }
 });
 $('b-buscar').onclick = (ev) => ocupado(ev.target, async () => {
   try {
     const r = await api('buscar-respaldos', { ruta: $('origen').value });
     const s = $('copia'); s.replaceChildren();
     if (!r.respaldos.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'No hay copias en ese lugar'; s.append(o); s.disabled = true; }
-    else { for (const x of r.respaldos) { const o = document.createElement('option'); o.value = x.ruta; o.textContent = fecha(x.creado) + (x.version ? ' · versión ' + x.version : ''); s.append(o); } s.disabled = false; }
+    else { for (const x of r.respaldos) { const o = document.createElement('option'); o.value = x.ruta; o.dataset.cifrada = x.cifrada ? '1' : ''; o.textContent = fecha(x.creado) + (x.version ? ' · versión ' + x.version : '') + (x.cifrada ? ' · cifrada' : ''); s.append(o); } s.disabled = false; }
+    mostrarClave();
     $('m-rest').className = 'aviso';
   } catch (e) { aviso('m-rest', 'error', e.message); }
 });
-$('copia').onchange = () => { $('b-restaurar').disabled = !$('copia').value; };
+function mostrarClave() { const o = $('copia').selectedOptions[0]; $('clave-rest').hidden = !(o && o.dataset.cifrada); }
+$('copia').onchange = () => { $('b-restaurar').disabled = !$('copia').value; mostrarClave(); };
 $('b-restaurar').onclick = (ev) => {
   const elegido = $('copia').selectedOptions[0];
   if (!elegido || !elegido.value) return;
+  const clave = elegido.dataset.cifrada ? $('clave-rest').value : undefined;
+  if (elegido.dataset.cifrada && [...clave].length < MIN_CLAVE) return aviso('m-rest', 'error', 'Escriba la clave con la que se cifró esa copia.');
   if (!confirm('¿Recuperar la copia del ' + elegido.textContent + '?\\n\\nEl Gestor volverá a ese día. Lo de hoy queda guardado aparte.')) return;
   ocupado(ev.target, async () => {
     aviso('m-rest', 'info', 'Recuperando la copia. El Gestor se apaga y se vuelve a encender…');
-    try { const r = await api('restaurar', { ruta: elegido.value }); aviso('m-rest', 'ok', 'Listo. Lo que había antes quedó en ' + r.guardado + '. Todos deben volver a entrar.'); }
+    try { const r = await api('restaurar', { ruta: elegido.value, clave }); $('clave-rest').value = ''; aviso('m-rest', 'ok', 'Listo. Lo que había antes quedó en ' + r.guardado + '. Todos deben volver a entrar.'); }
     catch (e) { aviso('m-rest', 'error', e.message); }
     await refrescar();
   });

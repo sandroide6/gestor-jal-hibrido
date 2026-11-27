@@ -6,5 +6,6 @@
   "siteUrl": "https://gestor-jal.pages.dev/portal",
   "repoUrl": "https://github.com/sandroide6/gestor-jal-hibrido",
   "versionApp": "Noviembre de 2026 (rediseño v2 con las correcciones de la auditoría)",
-  "soporte": "Si la ayuda no resuelve tu duda, habla con la persona que administra el Gestor JAL en tu JAL. Ella puede revisar tu usuario, tus permisos y la auditoría."
+  "soporte": "Si la ayuda no resuelve tu duda, habla con la persona que administra el Gestor JAL en tu JAL. Ella puede revisar tu usuario, tus permisos y la auditoría.",
+  "descargaWindows": "https://github.com/sandroide6/gestor-jal-descargas/releases/latest/download/GestorJAL-Instalador.exe"
 }

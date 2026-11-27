@@ -85,6 +85,17 @@ Section "Gestor JAL" SecPrograma
     DetailPrint "Apagando la versión anterior…"
     nsExec::Exec '"$INSTDIR\node\node.exe" "$INSTDIR\lanzador\iniciar.mjs" --detener'
 
+  ; Al instalar encima se borran las carpetas del programa (no los datos, que están en
+  ; %LOCALAPPDATA%\GestorJAL, ni LibreOffice): así no quedan archivos de la versión anterior.
+  ; Antes de tocar la base, el lanzador hace una copia obligatoria al encender.
+  ; Solo si la carpeta elegida ya es una instalación del Gestor (tiene su lanzador).
+  IfFileExists "$INSTDIR\lanzador\iniciar.mjs" 0 limpio
+    RMDir /r "$INSTDIR\backend"
+    RMDir /r "$INSTDIR\frontend"
+    RMDir /r "$INSTDIR\lanzador"
+    RMDir /r "$INSTDIR\node"
+  limpio:
+
   SetOutPath "$INSTDIR"
   File /r "${APP_DIR}\*.*"
   File "/oname=gestor.ico" "${ICONO}"
