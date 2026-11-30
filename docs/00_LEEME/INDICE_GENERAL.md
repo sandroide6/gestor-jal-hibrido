@@ -99,6 +99,7 @@ Usuarios, roles y permisos, plantillas y sus variables, datos de contacto parame
 - [ACTA_DE_VERIFICACION_PREVIA.md](../12_ENTREGA/ACTA_DE_VERIFICACION_PREVIA.md) (lista de chequeo, sin firmas)
 - [PENDIENTES_DE_ENTREGA.md](../12_ENTREGA/PENDIENTES_DE_ENTREGA.md)
 - [GUIA_DE_TRANSFERENCIA_TECNICA.md](../12_ENTREGA/GUIA_DE_TRANSFERENCIA_TECNICA.md)
+- [TRASPASO_DE_CUENTAS_A_LA_JAL.md](../12_ENTREGA/TRASPASO_DE_CUENTAS_A_LA_JAL.md): a nombre de quién quedan las cuentas, pasos de traspaso, plan de salida del desarrollador y plantilla por JAL.
 
 ### Documentos anteriores que se conservan
 - [AUDITORIA_2026-10.md](../AUDITORIA_2026-10.md): auditoría técnica del 26-10-2026 (sus hallazgos se retoman en el estado real).

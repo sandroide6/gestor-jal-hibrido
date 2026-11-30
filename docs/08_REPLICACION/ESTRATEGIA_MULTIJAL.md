@@ -42,7 +42,7 @@
 
 ## 4. Procedimiento para una segunda JAL (Modelo A)
 
-Requisito previo: autorización de uso del software (titularidad resuelta) y responsable del tratamiento designado para la nueva JAL.
+Requisito previo: autorización de uso del software (titularidad resuelta) y responsable del tratamiento designado para la nueva JAL. Cada JAL decide a nombre de quién quedan sus cuentas de servicio y las anota en la [plantilla de cuentas](../12_ENTREGA/TRASPASO_DE_CUENTAS_A_LA_JAL.md#5-plantilla-de-cuentas-para-cada-jal).
 
 1. **Infraestructura:** crear una base PostgreSQL y un backend nuevos (Docker o Render + Supabase) con cuentas institucionales. Guía: [Instalación](../06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md).
 2. **Claves propias:** `node deploy/generar-claves.js`. No reutilizar claves de otra JAL.

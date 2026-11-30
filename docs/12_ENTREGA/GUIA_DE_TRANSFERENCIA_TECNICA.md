@@ -2,6 +2,8 @@
 
 Para pasar el sistema del desarrollador a un responsable técnico institucional. **No contiene contraseñas ni claves**: esas se entregan en persona o por un gestor de contraseñas compartido, nunca por correo, chat ni en este repositorio.
 
+**Decisión (30-11-2026):** las cuentas quedan a nombre de la JAL. Pasos por servicio, plan de salida y plantilla para otras JAL: [Traspaso de cuentas a la JAL](TRASPASO_DE_CUENTAS_A_LA_JAL.md).
+
 ## 1. Inventario de cuentas y servicios
 
 | Servicio | Para qué | Titular actual | Destino propuesto | Qué transferir |
