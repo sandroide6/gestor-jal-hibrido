@@ -1,6 +1,6 @@
 # Runbook de incidentes (producción en la nube)
 
-Pasos concretos para los incidentes más probables de la modalidad nube (Vercel → Render → Supabase). Complementa la sección 4 de [Operación y mantenimiento](OPERACION_Y_MANTENIMIENTO.md), que define severidades y cómo registrar cada incidente. Creado en las correcciones de la auditoría del 05-11-2026.
+Pasos concretos para los incidentes más probables de la modalidad nube (Cloudflare Pages → Render → Supabase; hasta el 16-11-2026 el frontend estaba en Vercel). Complementa la sección 4 de [Operación y mantenimiento](OPERACION_Y_MANTENIMIENTO.md), que define severidades y cómo registrar cada incidente. Creado en las correcciones de la auditoría del 05-11-2026.
 
 **Antes de cualquier paso que cambie datos:** descargar el último respaldo del workflow «Respaldo diario» (GitHub › Actions › Respaldo diario › último run verde › artefacto) o lanzarlo a mano con *Run workflow*.
 
@@ -69,7 +69,7 @@ Después de rotar: comprobar `/health`, iniciar sesión, y lanzar a mano «Respa
 
 ## 6. Volver a una versión anterior
 
-1. **Vercel (frontend):** *Deployments* › despliegue anterior › **Promote to Production** (instantáneo). El service worker de los usuarios se actualiza en la siguiente visita.
+1. **Cloudflare Pages (frontend y portal):** Pages › gestor-jal › *Deployments* › despliegue anterior › **Rollback to this deployment** (instantáneo). El service worker de los usuarios se actualiza en la siguiente visita.
 2. **Render (backend):** *Events* › despliegue anterior › **Rollback**.
 3. **Si la versión nueva tenía migraciones:** el código anterior suele funcionar con columnas nuevas de más (las migraciones de esta entrega, 0027 y 0028, solo agregan columnas e índices). Si no, restaurar el respaldo previo al despliegue (sección 4) en vez de `db:migrate:undo`, que puede borrar columnas con datos.
 4. Registrar el incidente y abrir un PR con la corrección; no editar en caliente.

@@ -1,5 +1,7 @@
 # Inventario de entregables
 
+> **Vigencia (26-11-2026).** Inventario del 31-10-2026. Lo reemplaza el [inventario maestro](../17_PAQUETE_DE_ENTREGA/02_INVENTARIO_MAESTRO_DE_ENTREGABLES.md). Estado vigente y qué leer según quién es usted: [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](../17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md).
+
 > Estado vigente al 17-11-2026: [`13_CIERRE/DELIVERY_CHECKLIST.md`](../13_CIERRE/DELIVERY_CHECKLIST.md). Esta tabla se conserva como registro de octubre.
 
 Estado al 31-10-2026. **Listo**: existe y se verificó · **Parcial**: existe con brechas señaladas · **Pendiente**: no existe o requiere una acción externa · **Bloqueado**: depende de información o acceso que no se tiene.

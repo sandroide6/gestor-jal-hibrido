@@ -26,7 +26,7 @@ Documentación Swagger: **http://localhost:3001/api-docs**
 
 ## Variables de entorno
 
-Crea un archivo `.env` en esta carpeta (ver [`../.env.example`](../.env.example) o el README principal para la lista completa):
+Crea un archivo `.env` en esta carpeta (ver [`.env.example`](.env.example) o el README principal para la lista completa):
 
 ```env
 DATABASE_URL=postgresql://postgres:1234@localhost:5432/gestor_jal

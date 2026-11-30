@@ -1,5 +1,7 @@
 # Manual funcional
 
+**Catálogo actualizado:** 26-11-2026 (se retiró el asistente de chat, eliminado el 19-11-2026, y se agregaron ingreso con Google, anulación y libro de radicación).
+
 Para quien usa el Gestor JAL en la JAL. Describe la versión con el rediseño v2 (PR #10). Dentro de la aplicación, la página **Ayuda** muestra estos pasos según el rol. Los tutoriales paso a paso con capturas (`TUTORIALES.md`) están en la carpeta compartida del proyecto; sus imágenes muestran la interfaz **anterior** al rediseño, pero los pasos son los mismos.
 
 Todos los ejemplos usan datos ficticios.
@@ -9,21 +11,23 @@ Todos los ejemplos usan datos ficticios.
 | Funcionalidad | Menú | Auxiliar | Edil | Administrador | Estado |
 |---|---|---|---|---|---|
 | Entrar y aceptar la política de privacidad | Pantalla de inicio de sesión | ✔ | ✔ | ✔ | Verificado |
+| Entrar con Google (solo cuentas que ya existen) | Pantalla de inicio de sesión | ✔ | ✔ | ✔ | En producción desde el 26-11-2026 (PR #55) |
 | Inicio: documentos disponibles y recientes | Inicio | ✔ | ✔ | ✔ | Verificado |
 | Crear documento (Word y PDF con radicado y firma) | Crear documento | ✔ | ✔ | ✔ | Verificado |
 | Recuperar datos de una persona ya atendida | Dentro de Crear documento | ✔ | ✔ | ✔ | Verificado |
 | Emitir a nombre de un edil | Dentro de Crear documento | ✔ | ✔ | ✔ | Implementado |
 | Buscar y revisar documentos de la JAL | Buscar documentos | | ✔ | ✔ | Verificado |
 | Reportes y Excel | Reportes | | ✔ | ✔ | Verificado |
+| Libro de radicación anual (Excel) | Reportes | | ✔ | ✔ | En producción (PR #54) |
+| Anular un documento con motivo (no se borra) | Buscar documentos › detalle | | | ✔ | En producción (PR #54) |
 | Resumen (tablero) | Resumen | | ✔ | ✔ | Implementado |
 | Auditoría | Auditoría | | ✔ | ✔ | Verificado |
 | Usuarios | Usuarios | | | ✔ | Verificado |
 | Tipos de documento y plantillas | Tipos de documento | | | ✔ | Implementado |
 | Configuración de la JAL | Configuración JAL | | | ✔ | Implementado |
-| Copias de seguridad | Copias de seguridad | | | ✔ | Zip verificado; Drive bloqueado |
+| Copias de seguridad | Copias de seguridad | | | ✔ | Zip verificado; copia en Drive verificada en producción el 17-11-2026 |
 | Perfil, firma, contraseña y verificación en dos pasos | Su nombre › Mi perfil y firma | ✔ | ✔ | ✔ | Implementado |
 | Notificaciones | Campana | ✔ | ✔ | ✔ | Implementado |
-| Asistente de chat | Botón del asistente | ✔ | ✔ | ✔ | Bloqueado (depende de un PC) |
 | Trabajo sin internet | Automático | ✔ | ✔ | ✔ | Sin verificar en navegador real |
 
 ## 2. Primer ingreso

@@ -1,5 +1,7 @@
 # Estado del proyecto — punto de congelamiento
 
+> **Vigencia (26-11-2026).** Foto del 17-11-2026. Cambió después: repositorio privado, respaldo programado verificado, chat y modalidad Windows retirados, ingreso con Google, anulación y libro de radicación, auditoría de seguridad del 26-11 (PR #56) y conteo de pruebas (590 + 154 + 15). Estado vigente y qué leer según quién es usted: [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](../17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md).
+
 **Fecha:** 17-11-2026 · **Versión candidata:** 2.1.0 (PR de cierre; etiqueta prevista `v2.1.0-rc.1`) · **Punto de restauración anterior:** commit `6509256` de `main` (etiqueta prevista `pre-cierre-2026-11-17`) · **Veredicto:** listo para producción con observaciones ([detalle](PRODUCTION_READINESS.md))
 
 El desarrollo queda **en pausa** en esta versión. No hay funcionalidades a medio hacer en `main`. Lo que sigue son decisiones y tareas de operación, no desarrollo.

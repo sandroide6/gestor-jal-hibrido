@@ -1,5 +1,7 @@
 # Estado real del proyecto (auditoría del 29 al 31 de octubre de 2026)
 
+> **Vigencia (26-11-2026).** Auditoría de octubre, conservada como registro. Menciona componentes retirados después (Vercel, chat con Ollama, Tailscale, modalidad Windows local, Docker Compose). Estado vigente y qué leer según quién es usted: [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](../17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md).
+
 Revisión hecha sobre el repositorio `sandroide6/gestor-jal-hibrido`, rama `main` en el commit `91a14ac` (fusión de la PR #10, rediseño), más los documentos del contrato que están en el Google Drive del responsable. Las pruebas se ejecutaron el 29-10-2026 en un contenedor Linux con Node 22.22.0, PostgreSQL 16.15 y LibreOffice. Las evidencias están en [`docs/11_CALIDAD/evidencias/2026-10-29/`](../11_CALIDAD/evidencias/2026-10-29/).
 
 **No se tuvo acceso a la instalación de producción** (Vercel, Render, Supabase): la red del entorno de revisión bloquea esos dominios (`CONNECT tunnel failed, response 403`). Todo lo que se dice sobre producción viene de documentos, no de una comprobación.
