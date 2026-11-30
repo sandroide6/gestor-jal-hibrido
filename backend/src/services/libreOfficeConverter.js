@@ -3,6 +3,14 @@ const { spawn } = require('child_process');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
+const { pathToFileURL } = require('url');
+
+// LibreOffice pide el perfil como URL file:///. En Linux basta anteponer file:// a la ruta;
+// en Windows (versión local, deploy/windows-local) la ruta C:\… necesita la forma
+// file:///C:/…; con la otra forma LibreOffice puede no arrancar y el PDF saldría simple.
+function perfilComoUrl(dir) {
+  return process.platform === 'win32' ? pathToFileURL(dir).href : `file://${dir}`;
+}
 
 // Conversión DOCX → PDF vía LibreOffice headless. LibreOffice no ofrece un modo
 // servidor persistente sencillo: se lanza un proceso `soffice` por conversión.
@@ -64,7 +72,7 @@ class LibreOfficeConverter {
       const proc = spawn('soffice', [
         '--headless',
         '--norestore',
-        `-env:UserInstallation=file://${profileDir}`,
+        `-env:UserInstallation=${perfilComoUrl(profileDir)}`,
         '--convert-to', 'pdf',
         '--outdir', outDir,
         docxPath,
@@ -93,3 +101,4 @@ class LibreOfficeConverter {
 }
 
 module.exports = new LibreOfficeConverter();
+module.exports.perfilComoUrl = perfilComoUrl;

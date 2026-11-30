@@ -66,6 +66,8 @@ Detalle en [respaldo-restauracion.txt](../11_CALIDAD/evidencias/2026-10-29/respa
 | Cifrado | El respaldo diario ya sale cifrado (gpg AES256). Los zip del panel y de Drive: guardarlos en un destino cifrado o cifrarlos antes de moverlos | Ley 1581, principio de seguridad |
 | Responsable | Responsable técnico designado por la Subsecretaría | |
 
+Para pasar el Gestor a otras cuentas de la nube, de la nube a un computador o al revés, y para el plan de emergencia con Excel y Word, ver [Trasladar o restaurar el Gestor JAL en otro entorno](TRASLADO_Y_RESTAURACION_ENTRE_ENTORNOS.md).
+
 ## 5. Mejoras pendientes [Propuesta]
 
 1. Herramienta de restauración para los zip del panel y de Drive, o eliminar esa vía y dejar solo el respaldo diario (`pg_dump`).

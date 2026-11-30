@@ -5,6 +5,47 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Sin publicar] — Instalador de Windows completo
+
+### Agregado
+- El instalador de Windows trae el botón **Trasladar la JAL** (se unieron las ramas del instalador y del traslado)
+- **Copias cifradas en la memoria USB**: el centro de control pide una clave (mínimo 12 caracteres) y deja un solo archivo `.gjalcopia` cifrado con AES-256-GCM (mismo contenedor que el paquete de traslado). Se comprueba al escribir y al recuperar; clave equivocada o archivo dañado no tocan nada. Las carpetas sin cifrar de versiones anteriores se siguen pudiendo recuperar
+- **Copia obligatoria al actualizar**: si cambió la versión, el lanzador hace una copia antes de migrar aunque la última sea reciente; si no puede, no enciende
+- **Bloqueo de versiones más nuevas**: no abre una base con migraciones que el programa no conoce ni recupera una copia de una versión más nueva
+- Portal: sección «¿Sin internet en la sede?» en el inicio con el botón **Descargar para Windows** (Releases del repositorio público `gestor-jal-descargas`) y la guía «Gestor JAL en un computador con Windows» (aviso de Windows, huella SHA-256, copias, actualizar)
+- Flujo `.github/workflows/instalador-windows.yml`: pruebas del lanzador en los PR y armado del `.exe` a mano
+
+### Corregido
+- Al instalar encima se borran las carpetas viejas del programa (no los datos ni LibreOffice): no quedan archivos de la versión anterior
+- En Linux, apagar una base que no llegó a encender ya no se queda esperando para siempre (límite de 15 s y `pg_ctl`)
+- `LICENCIAS-DE-TERCEROS.txt` decía que LibreOffice no se incluía; ahora explica que el asistente lo instala desde el instalador oficial y su licencia MPL 2.0
+
+## [Sin publicar] — Versión local para Windows
+
+### Agregado
+- Versión local completa en `deploy/windows-local/` (desarrollada por Santiago Andrés Echeverri):
+  - Centro de control en `http://127.0.0.1:3010` (solo en el propio equipo, con clave de sesión): estado, copia a pedido, copia verificada a memoria USB o disco externo, recuperar una copia con vuelta atrás automática, apagar
+  - Copias de seguridad con manifiesto SHA-256, copia al encender y nocturna, se guardan las últimas 7
+  - LibreOffice dentro del instalador: usa el instalador oficial que esté junto al .exe (kit USB) o lo descarga, verifica la firma de The Document Foundation y lo extrae sin administrador
+  - Instalador con diseño propio (imágenes con los colores y letras del Gestor) y autoría en la bienvenida, en las propiedades del .exe y en «Aplicaciones instaladas»
+  - Se abre sin ventana negra; un segundo doble clic mientras enciende espera y abre el navegador; la primera vez muestra la clave inicial
+  - 14 pruebas del lanzador (`npm run prueba`) y prueba de extremo a extremo de copias y recuperación
+- `deploy/windows-local/`: prototipo de instalador para Windows (NSIS, por usuario, sin administrador) con Node y PostgreSQL 17 portátiles. Un lanzador crea la base y las claves propias de la instalación, aplica migraciones, enciende el servidor, abre el navegador, hace un respaldo diario en frío y se recupera de un apagado brusco. Informe en `deploy/windows-local/INFORME_DEL_PROTOTIPO.md`
+
+### Cambiado
+- Con `GESTOR_MODO_LOCAL=true` (solo la versión local) no se mandan `upgrade-insecure-requests` ni HSTS: en la red de la sede se entra por http. En la nube no cambia nada
+- LibreOffice recibe su carpeta temporal como `file:///C:/…` en Windows; en Linux, igual que antes
+
+## [Sin publicar] — Botón «Trasladar la JAL»
+
+### Agregado
+- **Administración › Trasladar la JAL**: pasa la JAL completa de un Gestor a otro (nube → computador, computador → nube, nube → nube) con un paquete `.gjal` cifrado con una clave que elige el administrador (AES-256-GCM por registros, clave derivada con scrypt). Lleva usuarios con su contraseña y firma, tipos y plantillas, documentos con su PDF y Word (también los que están en Drive o en el depósito temporal, comprobados por huella), consecutivos del radicado, configuración y auditoría. No lleva tokens de Drive, el secreto de dos pasos ni variables del servidor
+- Al descargar el paquete el Gestor de origen queda en **solo lectura** (423 `JAL_TRASLADADA` en cualquier cambio, radicado bloqueado con `FOR SHARE` sobre la JAL; el cierre espera al documento en curso) y todos ven un aviso. Se puede **reabrir** con motivo, queda en la auditoría
+- Carga en una sola transacción con **ensayo** previo que no cambia nada. Solo reemplaza datos si no se pierde ninguno: destino sin documentos, o cerrado por un traslado y con todos sus radicados en el paquete (volver al entorno anterior)
+- `backend/scripts/trasladar.js` para paquetes de más de 100 MB (límite de Cloudflare) o ensayos entre bases
+- Rutas `GET /v1/traslado/estado`, `GET /v1/traslado/resumen`, `POST /v1/traslado/exportar`, `POST /v1/traslado/importar[?ensayo=1]`, `POST /v1/traslado/reabrir`
+- Manual actualizado: `docs/07_OPERACION/TRASLADO_Y_RESTAURACION_ENTRE_ENTORNOS.md`
+
 ## [Sin publicar] — Tráiler en el portal
 
 ### Agregado

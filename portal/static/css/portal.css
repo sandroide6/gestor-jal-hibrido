@@ -215,6 +215,7 @@ a:hover > .flecha, a:hover .flecha { transform: translateX(3px); }
 .banda-verde .rotulo { color: #F0C9BF; }
 .banda-verde .rotulo::before { background: #F0C9BF; }
 .banda-verde a { color: #fff; }
+.banda-verde a.btn-claro, .banda-verde a.btn-claro:hover { color: var(--accent); }
 .dos-columnas { display: grid; gap: 1.5rem; }
 @media (min-width: 900px) { .dos-columnas { grid-template-columns: 1fr 1.3fr; gap: 3rem; } }
 

@@ -1,0 +1,16 @@
+{
+  "name": "gestor-jal-lanzador-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enciende PostgreSQL portátil y el Gestor JAL en el propio computador, con centro de control",
+  "type": "module",
+  "main": "iniciar.mjs",
+  "scripts": {
+    "iniciar": "node iniciar.mjs",
+    "detener": "node iniciar.mjs --detener",
+    "prueba": "node --test pruebas/*.test.mjs"
+  },
+  "dependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  }
+}

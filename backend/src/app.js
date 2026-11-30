@@ -21,6 +21,7 @@ const adminRouter        = require('./routes/admin');
 const notificationsRouter = require('./routes/notifications');
 const backupRouter        = require('./routes/backup');
 const backupAgentRouter   = require('./routes/backupAgent');
+const trasladoRouter      = require('./routes/traslado');
 const sanitize           = require('./middleware/sanitize');
 const errorHandler       = require('./middleware/errorHandler');
 const requestId          = require('./middleware/requestId');
@@ -39,6 +40,10 @@ app.use(require('./middleware/requireProxy'));
 app.use(metricsMiddleware);
 
 const isDev = process.env.NODE_ENV !== 'production';
+// Versión local en un computador de la JAL (deploy/windows-local): se usa por http en la red
+// de la sede, sin certificado. Ahí «upgrade-insecure-requests» manda el navegador a https y la
+// página queda en blanco en los otros equipos. Solo la enciende el lanzador local.
+const modoLocal = process.env.GESTOR_MODO_LOCAL === 'true';
 // Botón "Continuar con Google" (Google Identity Services): solo se abre la CSP para la
 // ruta /gsi/ de accounts.google.com, que es la que usa el botón. Aplica cuando el backend
 // sirve el frontend (instalación local); en Cloudflare Pages la CSP está en public/_headers.
@@ -54,14 +59,14 @@ app.use(helmet({
       fontSrc:    ["'self'"],
       objectSrc:  ["'none'"],
       frameSrc:   [GOOGLE_GSI],
-      upgradeInsecureRequests: isDev ? null : [],
+      upgradeInsecureRequests: isDev || modoLocal ? null : [],
     },
   },
   crossOriginEmbedderPolicy: false,
   // La ventana emergente de Google necesita comunicarse con la página que la abrió;
   // con 'same-origin' (el valor por defecto de helmet) el ingreso con Google falla.
   crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
-  hsts: { maxAge: 60 * 60 * 24 * 365, includeSubDomains: true, preload: true },
+  hsts: modoLocal ? false : { maxAge: 60 * 60 * 24 * 365, includeSubDomains: true, preload: true },
 }));
 app.disable('x-powered-by');
 
@@ -188,6 +193,7 @@ app.use('/v1/admin',         adminRouter);
 app.use('/v1/notifications', notificationsRouter);
 app.use('/v1/backup/agent', backupAgentRouter);
 app.use('/v1/backup/drive', backupRouter);
+app.use('/v1/traslado',     trasladoRouter);
 
 if (process.env.NODE_ENV !== 'production') {
   // require() adentro del if, no arriba del archivo: en producción (Render) esto nunca

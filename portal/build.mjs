@@ -362,6 +362,23 @@ function paginaInicio(funcs, paginas) {
   </div>
 </section>
 
+<section class="banda-verde" aria-labelledby="windows-t">
+  <div class="contenedor seccion dos-columnas">
+    <div>
+      <p class="rotulo">Versión para Windows · gratis</p>
+      <h2 id="windows-t" class="titulo-seccion">¿Sin internet en la sede? Instálalo en un computador</h2>
+    </div>
+    <div class="prosa">
+      <p>El mismo ${esc(config.nombre)} funciona en un computador con Windows 10 u 11, sin internet. Los demás equipos de la oficina entran por la red local, hace copias de seguridad solas y guarda copias cifradas en una memoria USB. No pide permisos de administrador.</p>
+      <div class="acciones">
+        <a class="btn btn-claro btn-grande" href="${esc(config.descargaWindows)}" rel="noopener">Descargar para Windows <span class="flecha" aria-hidden="true">↓</span></a>
+        <a class="btn btn-linea btn-grande" href="/documentacion/administracion/version-para-windows/">Cómo instalarlo</a>
+      </div>
+      <p>Pesa unos 75 MB. Windows mostrará un aviso porque el instalador no tiene firma comprada: <a href="/documentacion/administracion/version-para-windows/#el-aviso-windows-protegio-su-pc">así se continúa</a>.</p>
+    </div>
+  </div>
+</section>
+
 <section class="banda banda-busqueda" aria-labelledby="ayuda-t">
   <div class="contenedor estrecho">
     <h2 id="ayuda-t">¿Qué necesitas hacer?</h2>
