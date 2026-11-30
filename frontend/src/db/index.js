@@ -95,7 +95,26 @@ export async function updateDocument(localId, updates) {
   const existing = await db.get('documents', localId);
   if (existing) {
     await db.put('documents', { ...existing, ...updates });
+    // Si el documento pasó al id del servidor, se borra el registro con el id local:
+    // antes quedaba duplicado (y con 'pending') para siempre en el navegador.
+    if (updates.id !== undefined && updates.id !== localId) {
+      await db.delete('documents', localId);
+    }
   }
+}
+
+// Minimización de datos (Ley 1581 de 2012, principios de seguridad y circulación
+// restringida): la copia local de un documento ya sincronizado no la lee ninguna
+// pantalla, pero guardaba nombre, cédula y datos del formulario del ciudadano en el
+// navegador sin fecha de borrado. Se eliminan las sincronizadas; las pendientes y en
+// conflicto se conservan porque aún no están (o no se sabe si están) en el servidor.
+export async function purgeSyncedDocuments() {
+  const db = await getDB();
+  const keys = await db.getAllKeysFromIndex('documents', 'by_sync_status', 'synced');
+  if (keys.length === 0) return 0;
+  const tx = db.transaction('documents', 'readwrite');
+  await Promise.all([...keys.map((k) => tx.store.delete(k)), tx.done]);
+  return keys.length;
 }
 
 // ── Templates (caché offline de plantillas DOCX) ──────────
