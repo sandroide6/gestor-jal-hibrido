@@ -5,6 +5,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [Sin publicar] — Cierre y expediente de entrega oficial (30-11-2026)
+
+### Agregado
+- `docs/ENTREGA-OFICIAL/`: expediente de entrega en 15 carpetas (informe ejecutivo, auditoría técnica, jurídico, datos personales, gestión documental, infraestructura, pruebas y evidencias, manuales, capacitación, material audiovisual, distribución, costos, actas y formatos, mantenimiento y cierre), con `INFORME_FINAL_DE_CIERRE.md` y `PENDIENTES_ACCION_HUMANA.md`
+- Se integran los documentos de las PR 64 (traspaso de cuentas), 59 (paquete de entrega) y 58 (plan de distribución)
+- Evidencias del 30-11-2026: backend 618/618, frontend 165/165, portal 15/15, lanzador 21/21, flujo completo en navegador 10/10 y capturas actuales de las 14 pantallas
+
+### Corregido
+- Política de privacidad en pantalla: ya no llama «firma digital» a la imagen escaneada, cita el Decreto 1074 de 2015, informa del alojamiento en proveedores fuera de Colombia y no afirma una base legal que aún no definió el responsable del tratamiento (retomado de la PR 47)
+- El navegador borra al iniciar las copias locales de documentos que ya están en el servidor y no deja duplicado el registro con id local (retomado de la PR 47)
+
 ## [Sin publicar] — Instalador de Windows completo
 
 ### Agregado

@@ -1,0 +1,12 @@
+✓ built in 9.35s
+
+PWA v0.20.5
+mode      generateSW
+precache  47 entries (1672.99 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-6829fd8d.js
+
+added 3 packages in 334ms
+Portal generado en dist/: 55 páginas, 161 entradas de búsqueda (150 KB).
+Portal copiado en dist/portal/
