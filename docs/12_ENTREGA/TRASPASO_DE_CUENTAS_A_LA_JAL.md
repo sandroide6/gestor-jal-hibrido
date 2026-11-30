@@ -47,15 +47,15 @@ Orden recomendado: **respaldo completo primero** ([Respaldo y restauración](../
 ### 3.2 Supabase (base de datos)
 
 1. Con el correo titular, crear la cuenta de Supabase y activar dos pasos.
-2. Opción recomendada: crear una **organización de la JAL** y mover el proyecto (*Project Settings → General → Transfer project*). Opción alterna: invitar al correo titular como **Owner** de la organización actual y, después de comprobar el acceso, retirar al desarrollador.
+2. Opción recomendada: crear una **organización de la JAL** y mover el proyecto (*Project Settings → General → Transfer project*). Opción alterna: invitar al correo titular como **Owner** de la organización actual y, después de comprobar el acceso, retirar al desarrollador. **Corrección del 30-11-2026:** la organización actual tiene otros proyectos, así que la opción alterna no sirve; use solo la transferencia del proyecto ([procedimiento](../ENTREGA-OFICIAL/05-Infraestructura/PROCEDIMIENTO_DE_TRANSFERENCIA.md)).
 3. Comprobar que el proyecto sigue en el mismo plan y región y que la aplicación sigue respondiendo.
 4. Cambiar la **contraseña de la base** (*Database → Settings*) y regenerar las claves del proyecto (3.6). Actualizar `DATABASE_URL`, `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en Render y `SUPABASE_DB_URL` en GitHub.
 
 ### 3.3 Render (backend)
 
 1. Con el correo titular, crear la cuenta de Render y activar dos pasos.
-2. Invitar al correo titular al espacio de trabajo actual con el rol más alto disponible; luego pasarle la propiedad y retirar al desarrollador. Si el panel permite **transferir el servicio** a un espacio de trabajo de la JAL, también sirve.
-3. Si nada de lo anterior es posible: crear el servicio de nuevo desde la cuenta de la JAL con el *Blueprint* (`render.yaml`), cargar las variables (ver [Despliegue híbrido](../DESPLIEGUE_HIBRIDO.md)) y actualizar `BACKEND_URL` en Cloudflare, `ALLOWED_ORIGINS` y `RENDER_DEPLOY_HOOK`.
+2. ~~Invitar al correo titular al espacio de trabajo actual…~~ **Corrección del 30-11-2026:** el plan gratuito (Hobby) de Render no admite miembros y Render no transfiere servicios entre espacios de trabajo; además, el espacio actual tiene servicios personales. Se usa el paso 3 ([procedimiento](../ENTREGA-OFICIAL/05-Infraestructura/PROCEDIMIENTO_DE_TRANSFERENCIA.md)).
+3. Crear el servicio de nuevo desde la cuenta de la JAL con el *Blueprint* (`render.yaml`), cargar las variables (ver [Despliegue híbrido](../DESPLIEGUE_HIBRIDO.md)) y actualizar `BACKEND_URL` (está en `frontend/wrangler.toml`: se cambia con un PR), `ALLOWED_ORIGINS` y `RENDER_DEPLOY_HOOK`.
 4. Comprobar `/health/live` y `/v1/health`.
 
 ### 3.4 Cloudflare (aplicación y portal)
