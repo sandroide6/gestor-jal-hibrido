@@ -91,7 +91,11 @@ export default function LoginPage() {
       handleLoginResult(result);
     } catch (err) {
       const msg = err.status === 423                       ? err.message
+                // Contraseña temporal vencida: el servidor dice qué hacer (pedir una nueva)
+                : err.data?.code === 'AUTH_TEMP_PASSWORD_EXPIRED' ? err.message
                 : err.status === 401 || err.status === 400 ? 'Correo o contraseña incorrectos'
+                // Límite de intentos desde este equipo: antes salía «Error al conectar»
+                : err.status === 429                       ? 'Demasiados intentos desde este equipo. Espera 15 minutos e intenta de nuevo.'
                 : !navigator.onLine                        ? 'Sin conexión. No es posible iniciar sesión en modo offline.'
                 : isWakingError(err)                       ? 'El servidor no terminó de despertar. Espera un momento e intenta de nuevo.'
                 :                                            'Error al conectar con el servidor. Intente de nuevo.';
@@ -111,6 +115,7 @@ export default function LoginPage() {
       const msg = (err.status === 403 || err.status === 423) && err.message ? err.message
                 : err.status === 401 || err.status === 400 ? 'No se pudo comprobar tu cuenta de Google. Intenta de nuevo.'
                 : err.status === 404                       ? 'El ingreso con Google no está disponible. Entra con tu correo y contraseña.'
+                : err.status === 429                       ? 'Demasiados intentos desde este equipo. Espera 15 minutos e intenta de nuevo.'
                 : !navigator.onLine                        ? 'Sin conexión. Necesitas internet para entrar con Google.'
                 : isWakingError(err)                       ? 'El servidor no terminó de despertar. Espera un momento e intenta de nuevo.'
                 :                                            'Error al conectar con el servidor. Intente de nuevo.';

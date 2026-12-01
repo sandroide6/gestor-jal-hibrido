@@ -36,15 +36,19 @@ Figure.propTypes = {
 };
 
 const SHORTCUTS = [
-  { to: '/admin/usuarios', icon: 'usuarios', label: 'Usuarios', sub: 'Crear cuentas y cambiar roles' },
-  { to: '/admin/tipos-documento', icon: 'tipos', label: 'Tipos de documento', sub: 'Plantillas y campos' },
+  { to: '/admin/usuarios', icon: 'usuarios', label: 'Usuarios', sub: 'Crear cuentas y cambiar roles', soloAdmin: true },
+  { to: '/admin/tipos-documento', icon: 'tipos', label: 'Tipos de documento', sub: 'Plantillas y campos', soloAdmin: true },
   { to: '/reportes', icon: 'reportes', label: 'Reportes', sub: 'Cifras y descarga en Excel' },
   { to: '/edil', icon: 'buscar', label: 'Buscar documentos', sub: 'Todo el archivo' },
   { to: '/admin/auditoria', icon: 'auditoria', label: 'Auditoría', sub: 'Quién hizo qué y cuándo' },
 ];
 
 export default function DashboardPage() {
-  const { token } = useAuthStore();
+  const { token, user } = useAuthStore();
+  // El edil también ve el Resumen, pero usuarios, tipos, copias, exportación y traslado
+  // son solo del administrador (la API le responde 403): no se le muestran.
+  const esAdmin = user?.role === 'administrador';
+  const accesos = SHORTCUTS.filter((s) => esAdmin || !s.soloAdmin);
   const { data: stats, loading, error } = useAdminStats(token);
   const [backing, setBacking]       = useState(false);
   const [backupMsg, setBackupMsg]   = useState('');
@@ -137,7 +141,7 @@ export default function DashboardPage() {
           <nav aria-labelledby="titulo-accesos">
             <h2 id="titulo-accesos" className="title-section mb-3">Accesos</h2>
             <ul className="overflow-hidden rounded-lg border border-line bg-surface">
-              {SHORTCUTS.map((s) => (
+              {accesos.map((s) => (
                 <li key={s.to} className="border-t border-line first:border-t-0">
                   <Link to={s.to} className="flex items-center gap-3 px-4 py-3 hover:bg-brand-tint">
                     <Icon name={s.icon} className="text-brand" />
@@ -152,6 +156,7 @@ export default function DashboardPage() {
             </ul>
           </nav>
 
+          {esAdmin && (
           <section aria-labelledby="titulo-copias" className="card space-y-5">
             <h2 id="titulo-copias" className="title-card">Copias y exportación</h2>
             <div>
@@ -178,6 +183,7 @@ export default function DashboardPage() {
               <Link to="/admin/trasladar" className="btn-secondary btn-block">Trasladar la JAL</Link>
             </div>
           </section>
+          )}
         </div>
       </div>
     </AppLayout>
