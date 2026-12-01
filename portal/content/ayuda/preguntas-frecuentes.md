@@ -31,7 +31,7 @@ El sistema limita cuántas acciones se hacen por minuto para protegerse. Espera 
 
 ### ¿Me equivoqué en un documento, qué hago?
 
-Un documento creado no se edita: así el radicado siempre corresponde a lo que se entregó. Crea uno nuevo con los datos correctos. Si el equivocado no se entregó, un edil o quien administra puede eliminarlo; la eliminación queda en la auditoría.
+Un documento creado no se edita: así el radicado siempre corresponde a lo que se entregó. Crea uno nuevo con los datos correctos. Si el equivocado no debe valer, quien administra lo anula con un motivo. Ningún documento se borra: el anulado conserva su radicado y queda marcado así en el libro de radicación y en la auditoría.
 
 ### ¿La firma es una firma digital certificada?
 
