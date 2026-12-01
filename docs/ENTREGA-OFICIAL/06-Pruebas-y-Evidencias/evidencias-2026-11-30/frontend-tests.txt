@@ -1,6 +1,6 @@
 
- Test Files  22 passed (22)
-      Tests  165 passed (165)
-   Start at  20:00:45
-   Duration  20.14s (transform 1.38s, setup 2.62s, import 5.35s, tests 9.53s, environment 33.35s)
+ Test Files  23 passed (23)
+      Tests  167 passed (167)
+   Start at  00:46:20
+   Duration  9.83s (transform 963ms, setup 1.20s, import 2.86s, tests 5.73s, environment 15.60s)
 

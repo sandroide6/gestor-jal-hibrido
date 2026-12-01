@@ -24,7 +24,7 @@ Entorno: contenedor Linux, Node 22.23, PostgreSQL 16, LibreOffice, Chromium (Pla
 | Lint del backend y del frontend | 0 errores | `backend-lint.txt`, `frontend-lint.txt` |
 | Migraciones y datos iniciales en base vacía | OK | `migraciones.txt` |
 | Pruebas del backend (unitarias e integración con base real) | **59 archivos, 618 de 618** | `backend-tests.txt` |
-| Pruebas del frontend | **22 archivos, 165 de 165** (incluye 7 nuevas de privacidad) | `frontend-tests.txt` |
+| Pruebas del frontend | **23 archivos, 167 de 167** (incluye 9 nuevas: privacidad y Resumen por rol; corrida del 01-12-2026 tras las correcciones) | `frontend-tests.txt` |
 | Compilación de producción del frontend y del portal | OK (55 páginas del portal) | `frontend-build.txt` |
 | Pruebas del portal | 15 de 15 | `portal-tests.txt` |
 | Pruebas del lanzador de Windows (en Linux) | 21 de 21 | `lanzador-pruebas.txt` |
@@ -47,10 +47,10 @@ No se ejecutó: Windows real, impresión en papel, ingreso con Google real, copi
 | Recuperación de contraseña | COMPLETADO | No hay recuperación por correo: la pantalla dice «Habla con el administrador de la JAL», que asigna una clave temporal. Es una decisión de diseño, no un error |
 | Ingreso con Google | COMPLETADO; REQUIERE PRUEBA PRESENCIAL | Visible en producción. Solo deja entrar cuentas que ya existen. Validar con cada usuario en la prueba de aceptación |
 | Verificación en dos pasos (TOTP) | COMPLETADO | Solo pruebas unitarias; ningún usuario la tiene activa tras la configuración del 24-11 |
-| Roles y permisos (administrador, edil, auxiliar) | COMPLETADO | Pruebas automáticas de rutas. Validar por rol en la [prueba de aceptación](../06-Pruebas-y-Evidencias/PROTOCOLO_PRUEBAS_DE_ACEPTACION.md) |
+| Roles y permisos (administrador, edil, auxiliar) | COMPLETADO | El 01-12-2026 se dejó de mostrar al edil, en el Resumen, accesos que la API solo permite al administrador (prueba nueva). Pruebas automáticas de rutas. Validar por rol en la [prueba de aceptación](../06-Pruebas-y-Evidencias/PROTOCOLO_PRUEBAS_DE_ACEPTACION.md) |
 | Crear documento en cuatro pasos (Word y PDF con firma) | COMPLETADO CON EVIDENCIA | E2E pasos 5 a 7 (PDF de 118 KB) |
 | Radicado consecutivo por JAL, año en hora de Colombia, anulación sin borrado y libro de radicación (Acuerdo AGN 001 de 2024) | COMPLETADO | Pruebas automáticas. La conformidad archivística **REQUIERE VALIDACIÓN** del Archivo del Distrito ([04-Gestion-Documental](../04-Gestion-Documental/)) |
-| Plantillas vigentes (Certificado de Residencia, Certificado Labor Social, Citación a Sesión, Comunicado Oficial) | COMPLETADO; REQUIERE VALIDACIÓN JURÍDICA | Las plantillas son las que entregó la JAL el 24-11. La competencia para expedir cada documento está en consulta ([matriz](../02-Juridico-y-Legal/MATRIZ_COMPETENCIAS_POR_DOCUMENTO.md)) |
+| Plantillas vigentes (Certificado de Residencia, Certificado Labor Social, Citación a Sesión, Comunicado Oficial) | COMPLETADO; REQUIERE VALIDACIÓN JURÍDICA | Las plantillas son las que entregó la JAL el 24-11. La competencia para expedir cada documento está en consulta ([matriz](../02-Juridico-y-Legal/MATRIZ_COMPETENCIAS_POR_DOCUMENTO.md)). **Alerta:** no se encontró norma que faculte a la JAL para certificar residencia, y la plantilla cita normas que no tratan de eso (riesgo alto, PJ-06 y PJ-07) |
 | Impresión de cada tipo de documento | REQUIERE PRUEBA PRESENCIAL | V-02: imprimir uno de cada tipo en la JAL |
 | Buscar documentos y personas por cédula | COMPLETADO | Límite de 60 consultas por cédula cada 10 minutos (probado) |
 | Revisión por edil | COMPLETADO | Solo «marcar como revisado»; no hay flujo de aprobación (P-11) |

@@ -1,0 +1,62 @@
+# Pendientes que requieren acción humana
+
+Corte: 01-12-2026. Aquí están **solo** las actividades que no se pueden resolver de forma autónoma: decisiones, firmas, accesos a cuentas, pruebas presenciales y trámites ante entidades. Lo técnico que sí se podía hacer ya está hecho o descrito en el [informe final](INFORME_FINAL_DE_CIERRE.md).
+
+Columna **¿Bloquea?**: **Sí** = no se debe firmar la entrega sin esto · **Uso** = no bloquea entregar el software, pero sí seguir usando esa parte con ciudadanos · **No** = se puede hacer después.
+
+Orden: primero lo que bloquea.
+
+## A. Lo que debe hacer Santiago (desarrollador)
+
+| # | Qué hacer | Por qué | Documento | Cómo | Evidencia a conservar | ¿Bloquea? |
+|---|---|---|---|---|---|---|
+| H-01 | Revisar y fusionar la PR del cierre; cerrar las PR 64, 59, 58 (incluidas) y 47 (retomada), y decidir 42, 45 y 46 | Deja un solo `main` vigente con el expediente | [Estado, sección 4](01-Auditoria-Tecnica/ESTADO_FUNCIONAL_Y_TECNICO.md#4-pr-abiertas-qué-hacer-con-cada-una) | En GitHub. **No fusionar la 46 (licencia MIT)** hasta el concepto jurídico | Enlaces de las PR | Sí |
+| H-02 | Crear la etiqueta `v2.1.0` en `main` después de fusionar | El instalador publicado se llama 2.1.0 pero el repositorio no tiene etiquetas | — | GitHub › Releases › *Draft a new release* sobre `main` (repositorio privado) | Enlace de la etiqueta | No |
+| H-03 | Revisar en los paneles de Render, Supabase, GitHub, Cloudflare y Google Cloud que **no haya tarjeta registrada, plan de pago ni facturación vinculada** | Es lo único que garantiza costo cero; no se pudo ver desde aquí | [Auditoría de costo cero](11-Limitaciones-y-Costos/AUDITORIA_COSTO_CERO.md) (C-1 a C-7) | Sección *Billing* de cada servicio | Captura de cada panel con fecha | Sí |
+| H-04 | Llevar a la JAL las dos consultas jurídicas y la consulta al Archivo, con los anexos | Sin respuesta no se resuelven titularidad, competencia ni retención | [Consulta de titularidad](02-Juridico-y-Legal/CONSULTA_JURIDICA_TITULARIDAD_Y_LICENCIA.md), [consulta de competencias](02-Juridico-y-Legal/CONSULTA_JURIDICA_COMPETENCIAS_Y_CERTIFICADOS.md), [consulta al Archivo](04-Gestion-Documental/CONSULTA_ARCHIVO_DISTRITO.md) | Completar los campos en blanco; entregar a la presidencia de la JAL para que radique. Adjuntar el Anexo privado de titularidad **solo** a Jurídica | Copia radicada con número y fecha | Sí (la licencia de uso PJ-05) |
+| H-05 | Obtener copia del contrato PS 2779 y del convenio interadministrativo | Base para decidir la titularidad | Consulta de titularidad, preguntas 1 y 9 | Solicitud al supervisor del contrato | Copia de los contratos (fuera del repositorio) | Sí |
+| H-06 | Desactivar o renombrar el instalador viejo del Escritorio (`Desktop/GestorJAL-Instalador`, huella `a14c…`) | Es una versión distinta de la publicada y sin el traslado | [Inventario de seguridad, 4.2](01-Auditoria-Tecnica/INVENTARIO_SEGURIDAD_Y_LIMPIEZA.md) | Renombrar la carpeta a `ANTIGUO-no-instalar` | Ninguna | No |
+| H-07 | Plan de salida: borrar las copias personales de datos de la JAL y firmar la constancia | Datos reales fuera del control de la entidad (33 documentos de prueba con datos de ciudadanos, exportes de usuarios, dos certificados reales subidos al chat del proyecto) | [Inventario de seguridad, 4.1](01-Auditoria-Tecnica/INVENTARIO_SEGURIDAD_Y_LIMPIEZA.md), [traspaso, sección 4](../12_ENTREGA/TRASPASO_DE_CUENTAS_A_LA_JAL.md#4-plan-de-salida-al-terminar-el-contrato-del-desarrollador) | **Solo después** de que la JAL y el Archivo digan qué se conserva. Entregar lo que se conserve; borrar el resto con el procedimiento de la sección 6 del inventario | Constancia de borrado firmada | Sí |
+| H-08 | Revisar los dos proyectos viejos del Gestor en Supabase («Gestor Jal» y «Proyecto_Jal», pausados) | Pueden tener datos de prueba o reales | [Inventario de infraestructura](05-Infraestructura/INVENTARIO_DE_INFRAESTRUCTURA.md) | Restaurar solo si hace falta ver el contenido; decidir con la JAL si se exporta o se borra | Anotación en la constancia de borrado | No |
+
+## B. Lo que debe hacer la JAL Comuna 12
+
+| # | Qué hacer | Por qué | Documento | Cómo | Evidencia a conservar | ¿Bloquea? |
+|---|---|---|---|---|---|---|
+| H-10 | Designar por escrito: administrador del aplicativo, suplente, responsable técnico y dos custodios de claves | Sin personas designadas nadie opera ni recupera el sistema | [Delimitación de responsabilidades](14-Cierre-del-Proyecto/DELIMITACION_DE_RESPONSABILIDADES.md) | Acta o constancia de la mesa directiva | Acta firmada | Sí |
+| H-11 | Crear el correo titular de la JAL (solo para el Gestor) con dos pasos y datos de recuperación de la JAL | Será el dueño de todas las cuentas | [Traspaso de cuentas, sección 2](../12_ENTREGA/TRASPASO_DE_CUENTAS_A_LA_JAL.md#2-lo-que-la-jal-debe-tener-antes-de-empezar) | Crear la cuenta en presencia de los dos custodios | Plantilla de la sección 5 diligenciada (impresa, fuera del repositorio) | Sí |
+| H-12 | Ejecutar con el desarrollador el traspaso de cuentas y la rotación de secretos | Independencia del desarrollador | [Procedimiento de transferencia](05-Infraestructura/PROCEDIMIENTO_DE_TRANSFERENCIA.md) | En horario de poco uso, por fases, con prueba de humo y restauración de ensayo hecha por el receptor | Lista de evidencias del procedimiento; [acta de transferencia](12-Actas-y-Formatos/ACTA_DE_TRANSFERENCIA_TECNOLOGICA.md) | Sí |
+| H-13 | Confirmar los datos institucionales: dirección, teléfonos (incluidos los celulares escritos en las plantillas de Labor Social y Liderazgo), correo, número y nombres de ediles, cargos, firmantes, código `JALC12`, logo y textos | No se deben usar datos antiguos como vigentes | [Formato de validación](12-Actas-y-Formatos/FORMATO_VALIDACION_DATOS_INSTITUCIONALES.md) | Llenar la columna «valor confirmado» y firmar | Formato firmado | Sí |
+| H-14 | Verificar que los radicados nuevos salen con `JALC12` en producción | Las pruebas locales muestran el código por defecto `JAL` | [Cómo funciona el radicado](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md) | Crear un documento de prueba y anularlo | Captura del radicado | Sí |
+| H-15 | Decidir qué hacer con el Certificado de Residencia mientras responde Jurídica | No se encontró norma que faculte a la JAL; la plantilla cita normas que no tratan de residencia | [Matriz de competencias](02-Juridico-y-Legal/MATRIZ_COMPETENCIAS_POR_DOCUMENTO.md) (cuatro opciones) | Decisión de la mesa directiva. Desactivar el tipo es reversible desde *Tipos de documento* | Acta con la decisión | Uso |
+| H-16 | Corregir las citas inexactas de las plantillas (Decreto 767 de 2013, Ley 599 de 2002, «firma digital», delegación «directivo o asesor», «falta disciplinaria») con asesoría | Exactitud de documentos oficiales | Matriz de competencias, PJ-07 | Editar el Word y subirlo en *Tipos de documento* | Plantilla nueva y fecha | Uso |
+| H-17 | Hacer la prueba de aceptación con cada usuario | Nunca se ha hecho con las personas de la JAL | [Protocolo de aceptación](06-Pruebas-y-Evidencias/PROTOCOLO_PRUEBAS_DE_ACEPTACION.md), [registro](06-Pruebas-y-Evidencias/FORMATO_REGISTRO_DE_RESULTADOS.md) | En la sede, con datos ficticios, un caso por fila | Formatos llenos y [acta de aceptación](12-Actas-y-Formatos/ACTA_DE_ACEPTACION_DE_USUARIOS.md) | Sí |
+| H-18 | Imprimir un documento de cada tipo y revisar márgenes, firma y radicado | V-02, nunca probado | Protocolo de aceptación | En la impresora de la sede | Foto de cada hoja | Sí |
+| H-19 | Probar el instalador de Windows en 2 o 3 equipos reales (incluido uno con usuario con tilde o ñ) | Solo se probó en Linux; **no se declara compatible** | [Protocolo presencial Windows](06-Pruebas-y-Evidencias/PROTOCOLO_PRESENCIAL_WINDOWS.md) | Seguir los 11 casos | Fichas firmadas, capturas, versión de Windows | No para la nube; sí para ofrecer la versión local |
+| H-20 | Recibir la capacitación | Uso sin el desarrollador | [Plan de capacitación](08-Capacitacion/PLAN_DE_CAPACITACION.md) | Sesiones S1 a S6 y la del técnico | [Lista de asistencia](08-Capacitacion/LISTA_DE_ASISTENCIA.md), [evaluación](08-Capacitacion/FORMATO_DE_EVALUACION.md), [acta](12-Actas-y-Formatos/ACTA_DE_CAPACITACION.md) | Sí |
+| H-21 | Agregar los 3 ediles faltantes y tener dos administradores | P-01 y recuperación del único administrador | [Manual de administrador](07-Manuales/MANUAL_DE_ADMINISTRADOR.md) | *Usuarios › Nuevo usuario* | Ninguna | No |
+| H-22 | Aprobar el RPO y el RTO propuestos | Saber cuánto se puede perder y en cuánto se vuelve | [Plan de continuidad](13-Mantenimiento/PLAN_DE_CONTINUIDAD_OPERATIVA.md) | Revisión y firma | Plan firmado | No |
+| H-23 | Firmar el acta de entrega y recepción | Cierre formal | [Acta](12-Actas-y-Formatos/ACTA_DE_ENTREGA_Y_RECEPCION.md) | Cuando H-01, H-03, H-10 a H-14, H-17, H-18 y H-20 estén hechos | Acta firmada | — |
+
+## C. Lo que deben decidir terceros
+
+| # | Qué | Quién | Por qué | Documento | ¿Bloquea? |
+|---|---|---|---|---|---|
+| H-30 | Titularidad de los derechos patrimoniales y licencia | Jurídica de la I.U. Pascual Bravo y/o del Distrito | Sin titular definido no se puede licenciar ni replicar | [Informe de propiedad intelectual](02-Juridico-y-Legal/INFORME_PROPIEDAD_INTELECTUAL.md) | No bloquea la entrega a la Comuna 12 si se otorga la licencia de uso (variante D); **sí** bloquea publicar y replicar |
+| H-31 | Licencia de uso mínima a favor de la JAL | Titular(es) | Que la JAL use y mantenga el software con seguridad | [Propuesta de autorización, variante D](02-Juridico-y-Legal/PROPUESTA_AUTORIZACION_DISTRIBUCION.md) | Sí |
+| H-32 | Competencia para expedir cada tipo de documento, en especial residencia | Jurídica del Distrito | Riesgo jurídico alto en residencia | [Consulta de competencias](02-Juridico-y-Legal/CONSULTA_JURIDICA_COMPETENCIAS_Y_CERTIFICADOS.md) | Uso |
+| H-33 | Designar el responsable del tratamiento de datos | Distrito de Medellín | Casi todas las obligaciones de la Ley 1581 son suyas | [Responsabilidades de datos](03-Proteccion-de-Datos/RESPONSABILIDADES_INSTITUCIONALES_DATOS.md) | Uso |
+| H-34 | Adoptar la política, el aviso y, si aplica, la autorización; decidir la base legal por tipo de documento | Responsable del tratamiento | Deber de informar y legitimar | [Política](03-Proteccion-de-Datos/POLITICA_DE_TRATAMIENTO.md), [aviso](03-Proteccion-de-Datos/AVISO_DE_PRIVACIDAD.md), [autorización](03-Proteccion-de-Datos/FORMATO_DE_AUTORIZACION.md) | Uso |
+| H-35 | Inscribir o actualizar la base en el RNBD y firmar los acuerdos de transmisión con los proveedores (servidores en EE. UU.) | Distrito | Obligación vigente de la entidad pública | [Análisis RNBD](03-Proteccion-de-Datos/ANALISIS_RNBD_Y_TRANSFERENCIAS.md) | No para entregar; sí para operar conforme |
+| H-36 | TRD, series, radicado propio o ventanilla única, acta de anulación | Archivo del Distrito | Conservación y eliminación legales | [Consulta al Archivo](04-Gestion-Documental/CONSULTA_ARCHIVO_DISTRITO.md) | No |
+| H-37 | Autorización para usar el escudo y la marca del Distrito en las plantillas | Secretaría de Comunicaciones del Distrito | Lo exige el Manual de Identidad | Matriz de competencias, PJ-11 | Uso |
+| H-38 | Decidir si el Gestor se replica en otras JAL | Distrito / cada JAL | Requiere licencia y cuentas propias por JAL | [Plan de distribución](10-Distribucion/PLAN_DE_DISTRIBUCION_ACTUALIZADO.md) | No |
+
+## D. Material audiovisual
+
+| # | Qué | Quién | Documento | ¿Bloquea? |
+|---|---|---|---|---|
+| H-40 | Grabar la narración de los tutoriales con voz humana (o aprobar una herramienta gratuita) y regrabar los videos con la interfaz actual | JAL o desarrollador | [09-Material-Audiovisual](09-Material-Audiovisual/) (guiones y subtítulos listos) | No |
+| H-41 | Confirmar el plan de ElevenLabs con que se generaron las voces, si permite uso público e institucional y si exige atribución; mientras tanto no difundir los videos como material institucional | Desarrollador | [Inventario audiovisual](09-Material-Audiovisual/INVENTARIO_AUDIOVISUAL.md) | No |
+| H-42 | Anular en producción los documentos de prueba creados para grabar el tráiler | Administrador de la JAL | Inventario audiovisual; [manual de administrador](07-Manuales/MANUAL_DE_ADMINISTRADOR.md) | Sí (son registros que no corresponden a trámites reales) |
+| H-43 | Archivar los 7 borradores y duplicados de video (unos 45 MB) y reemplazar «PENDIENTE — correo de contacto» en el video de Desde el Código | Desarrollador | Inventario audiovisual | No |

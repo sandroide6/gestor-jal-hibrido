@@ -1,0 +1,96 @@
+1
+00:00:00,000 --> 00:00:04,987
+En este video verá cómo crear un documento, paso
+a paso.
+
+2
+00:00:04,987 --> 00:00:06,800
+Usamos una persona inventada.
+
+3
+00:00:07,600 --> 00:00:13,067
+En el inicio, o en «Crear documento», toque el
+documento que necesita.
+
+4
+00:00:13,067 --> 00:00:15,800
+Por ejemplo, un certificado de residencia.
+
+5
+00:00:16,600 --> 00:00:25,223
+Si el documento sale a nombre de un edil,
+elíjalo en «¿A nombre de qué edil sale el documento?».
+
+6
+00:00:25,223 --> 00:00:28,400
+Si sale a su nombre, deje «Ninguno».
+
+7
+00:00:29,200 --> 00:00:31,950
+Escriba los datos de la persona.
+
+8
+00:00:31,950 --> 00:00:34,700
+Los campos con asterisco son obligatorios.
+
+9
+00:00:35,500 --> 00:00:42,796
+Al escribir la cédula, si la persona ya vino
+antes, aparece el aviso «Ya atendimos a…».
+
+10
+00:00:42,796 --> 00:00:46,900
+Pulse «Usar sus datos» y revise que sigan
+vigentes.
+
+11
+00:00:47,700 --> 00:00:52,716
+Complete los datos del documento y pulse
+«Revisar antes de crear».
+
+12
+00:00:52,716 --> 00:00:59,100
+Si falta algo, el campo se pone en rojo y le
+dice qué corregir.
+
+13
+00:00:59,900 --> 00:01:02,183
+Lea el resumen con calma.
+
+14
+00:01:02,183 --> 00:01:04,009
+Así saldrá el documento.
+
+15
+00:01:04,009 --> 00:01:08,117
+Si todo está bien, pulse «Sí, crear el
+documento».
+
+16
+00:01:08,117 --> 00:01:10,400
+Si no, pulse «Corregir datos».
+
+17
+00:01:11,200 --> 00:01:17,600
+Espere unos segundos. El documento queda creado y guardado, con su
+número de radicado.
+
+18
+00:01:18,400 --> 00:01:22,926
+Pulse «Descargar PDF (para imprimir)» o
+«Descargar Word (para editar)».
+
+19
+00:01:22,926 --> 00:01:27,000
+Luego puede crear otro documento o volver al
+inicio.
+
+20
+00:01:27,800 --> 00:01:31,871
+Si se cae el internet, el Gestor le avisará.
+
+21
+00:01:31,871 --> 00:01:37,300
+No cierre la página y vuelva a intentarlo cuando
+regrese la conexión.
+
