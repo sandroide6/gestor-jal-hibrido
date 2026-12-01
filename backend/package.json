@@ -25,7 +25,7 @@
     "docx": "^9.6.1",
     "docxtemplater": "^3.47.0",
     "docxtemplater-image-module-free": "^1.1.1",
-    "dotenv": "^16.4.5",
+    "dotenv": "^18.0.10",
     "exceljs": "^4.4.0",
     "express": "^4.19.2",
     "express-rate-limit": "^7.3.1",
