@@ -35,9 +35,9 @@ Detalle por funcionalidad: [Estado funcional y técnico](01-Auditoria-Tecnica/ES
 4. Correcciones técnicas seguras (sección 4).
 5. Investigación jurídica con fuentes oficiales: propiedad intelectual, competencias por documento, protección de datos, gestión documental.
 6. Verificación en la documentación oficial de los límites de los planes gratuitos y consulta de solo lectura a Render y Supabase.
-7. Inventario de seguridad del repositorio, la carpeta compartida y el equipo del desarrollador (sin borrar nada).
+7. Inventario de seguridad del repositorio, la carpeta compartida y el equipo del desarrollador (sin borrar nada), entregado aparte por contener rutas de archivos internos.
 8. Manuales, capacitación, protocolos de prueba, actas y formatos, mantenimiento, continuidad, distribución, material audiovisual.
-9. Expediente `docs/ENTREGA-OFICIAL/` en 15 carpetas con este informe y los [pendientes de acción humana](PENDIENTES_ACCION_HUMANA.md).
+9. Expediente `docs/ENTREGA-OFICIAL/` en 15 carpetas con este informe. Los pendientes de acción humana (H-01 a H-43) están en un registro interno de pendientes (se entrega aparte, fuera del repositorio).
 
 ## 4. Correcciones implementadas
 
@@ -75,7 +75,7 @@ Evidencias: [evidencias-2026-11-30](06-Pruebas-y-Evidencias/evidencias-2026-11-3
 | Carpeta | Contenido principal |
 |---|---|
 | [00-Informe-Ejecutivo](00-Informe-Ejecutivo/) | Informe ejecutivo para la JAL y el Distrito |
-| [01-Auditoria-Tecnica](01-Auditoria-Tecnica/) | Estado funcional y técnico; inventario de seguridad y limpieza |
+| [01-Auditoria-Tecnica](01-Auditoria-Tecnica/) | Estado funcional y técnico |
 | [02-Juridico-y-Legal](02-Juridico-y-Legal/) | Informe de propiedad intelectual y matriz de escenarios; propuesta de licencia y de autorización; matriz de competencias por documento; dos consultas formales a Jurídica |
 | [03-Proteccion-de-Datos](03-Proteccion-de-Datos/) | Política, aviso, autorización, inventario de datos, matriz de riesgos, consultas y reclamos, incidentes, conservación y eliminación, responsabilidades, lista de cumplimiento, análisis RNBD y transmisiones |
 | [04-Gestion-Documental](04-Gestion-Documental/) | Análisis archivístico, consulta al Archivo del Distrito, propuesta técnica de adaptación |
@@ -111,15 +111,15 @@ Detalle: [02-Juridico-y-Legal, sección 5](02-Juridico-y-Legal/README.md) (PJ-01
 
 ## 9. Pendientes institucionales
 
-Designaciones, correo titular, traspaso de cuentas y rotación de secretos, validación de datos institucionales, prueba de aceptación, impresión, capacitación, RPO/RTO y firma de actas. Lista completa: [PENDIENTES_ACCION_HUMANA.md, sección B](PENDIENTES_ACCION_HUMANA.md#b-lo-que-debe-hacer-la-jal-comuna-12).
+Designaciones, correo titular, traspaso de cuentas y rotación de secretos, validación de datos institucionales, prueba de aceptación, impresión, capacitación, RPO/RTO y firma de actas. Lista completa: sección B del registro interno de pendientes (se entrega aparte, fuera del repositorio).
 
 ## 10. Actividades que requieren intervención del desarrollador
 
-[PENDIENTES_ACCION_HUMANA.md, sección A](PENDIENTES_ACCION_HUMANA.md#a-lo-que-debe-hacer-santiago-desarrollador): fusionar la PR del cierre y decidir las otras PR (H-01), etiquetar `v2.1.0` (H-02), **revisar que ninguna cuenta tenga tarjeta o plan de pago** (H-03), llevar las consultas (H-04), conseguir los contratos (H-05), retirar el instalador viejo del Escritorio (H-06), plan de salida con constancia de borrado (H-07) y revisar los proyectos viejos de Supabase (H-08).
+Sección A del registro interno de pendientes: fusionar la PR del cierre y decidir las otras PR (H-01), etiquetar `v2.1.0` (H-02), **revisar que ninguna cuenta tenga tarjeta o plan de pago** (H-03), llevar las consultas (H-04), conseguir los contratos (H-05), retirar el instalador viejo del Escritorio (H-06), plan de salida con constancia de borrado (H-07) y revisar los proyectos viejos de Supabase (H-08).
 
 ## 11. Actividades que requieren intervención de terceros
 
-[Sección C](PENDIENTES_ACCION_HUMANA.md#c-lo-que-deben-decidir-terceros): Jurídica de la I.U. Pascual Bravo y del Distrito, responsable del tratamiento, Archivo del Distrito y Secretaría de Comunicaciones.
+Sección C del registro interno de pendientes: Jurídica de la I.U. Pascual Bravo y del Distrito, responsable del tratamiento, Archivo del Distrito y Secretaría de Comunicaciones.
 
 ## 12. Limitaciones del funcionamiento gratuito
 

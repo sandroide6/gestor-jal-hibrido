@@ -31,7 +31,7 @@ Corte: 01-12-2026. Lista lo que se entrega, dónde está y en qué estado. «Ubi
 | Plan de mantenimiento | [PLAN_DE_MANTENIMIENTO.md](../13-Mantenimiento/PLAN_DE_MANTENIMIENTO.md) | BORRADOR |
 | Plan de continuidad operativa | [PLAN_DE_CONTINUIDAD_OPERATIVA.md](../13-Mantenimiento/PLAN_DE_CONTINUIDAD_OPERATIVA.md) | BORRADOR (RPO/RTO por aprobar) |
 | Plan de distribución | [PLAN_DE_DISTRIBUCION_ACTUALIZADO.md](../10-Distribucion/PLAN_DE_DISTRIBUCION_ACTUALIZADO.md) | BORRADOR |
-| Registro de pendientes institucionales | [PENDIENTES_ACCION_HUMANA.md](../PENDIENTES_ACCION_HUMANA.md) | Vigente al corte |
+| Registro de pendientes institucionales | Documento interno, se entrega aparte (no está en el repositorio) | Vigente al corte |
 | Consultas formales a Jurídica | [Titularidad y licencia](../02-Juridico-y-Legal/CONSULTA_JURIDICA_TITULARIDAD_Y_LICENCIA.md), [competencias y certificados](../02-Juridico-y-Legal/CONSULTA_JURIDICA_COMPETENCIAS_Y_CERTIFICADOS.md) | BORRADOR para radicar |
 | Consulta formal al Archivo del Distrito | [CONSULTA_ARCHIVO_DISTRITO.md](../04-Gestion-Documental/CONSULTA_ARCHIVO_DISTRITO.md) | BORRADOR para radicar |
 | Delimitación de responsabilidades | [DELIMITACION_DE_RESPONSABILIDADES.md](DELIMITACION_DE_RESPONSABILIDADES.md) | BORRADOR |

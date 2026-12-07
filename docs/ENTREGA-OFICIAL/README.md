@@ -6,7 +6,7 @@ Corte: 01-12-2026. Esta carpeta es la **fuente vigente** para la entrega. Si un 
 
 | Si usted es… | Lea |
 |---|---|
-| Presidencia o mesa directiva de la JAL, Distrito | [Informe ejecutivo](00-Informe-Ejecutivo/INFORME_EJECUTIVO.md) y [pendientes de acción humana](PENDIENTES_ACCION_HUMANA.md) |
+| Presidencia o mesa directiva de la JAL, Distrito | [Informe ejecutivo](00-Informe-Ejecutivo/INFORME_EJECUTIVO.md) |
 | Supervisión del contrato | [Informe final de cierre](INFORME_FINAL_DE_CIERRE.md) y [relación de entregables](14-Cierre-del-Proyecto/RELACION_DE_ENTREGABLES.md) |
 | Área jurídica | [02-Juridico-y-Legal](02-Juridico-y-Legal/README.md), [03-Proteccion-de-Datos](03-Proteccion-de-Datos/README.md), [delimitación de responsabilidades](14-Cierre-del-Proyecto/DELIMITACION_DE_RESPONSABILIDADES.md) |
 | Archivo del Distrito | [04-Gestion-Documental](04-Gestion-Documental/README.md) |
@@ -20,7 +20,7 @@ Corte: 01-12-2026. Esta carpeta es la **fuente vigente** para la entrega. Si un 
 | Carpeta | Para qué |
 |---|---|
 | [00-Informe-Ejecutivo](00-Informe-Ejecutivo/) | Resumen para quien decide |
-| [01-Auditoria-Tecnica](01-Auditoria-Tecnica/) | Estado real de cada función e inventario de seguridad y limpieza |
+| [01-Auditoria-Tecnica](01-Auditoria-Tecnica/) | Estado real de cada función |
 | [02-Juridico-y-Legal](02-Juridico-y-Legal/) | Propiedad intelectual, licencia, competencias por documento, consultas |
 | [03-Proteccion-de-Datos](03-Proteccion-de-Datos/) | Ley 1581 de 2012: política, aviso, inventario, riesgos, procedimientos |
 | [04-Gestion-Documental](04-Gestion-Documental/) | Archivo, radicación, retención, consulta al Archivo del Distrito |
@@ -35,7 +35,6 @@ Corte: 01-12-2026. Esta carpeta es la **fuente vigente** para la entrega. Si un 
 | [13-Mantenimiento](13-Mantenimiento/) | Mantenimiento y continuidad operativa |
 | [14-Cierre-del-Proyecto](14-Cierre-del-Proyecto/) | Responsabilidades y relación de entregables |
 | [INFORME_FINAL_DE_CIERRE.md](INFORME_FINAL_DE_CIERRE.md) | Informe final con los 16 puntos pedidos |
-| [PENDIENTES_ACCION_HUMANA.md](PENDIENTES_ACCION_HUMANA.md) | Solo lo que deben hacer personas |
 
 ## Reglas del expediente
 

@@ -27,7 +27,7 @@ El Gestor JAL es un programa en internet que ayuda a la JAL a **hacer sus docume
 7. **Recibir la capacitación**, probar el sistema con cada usuario e imprimir un documento de cada tipo.
 8. **Firmar** las actas.
 
-La lista completa, con quién, cómo y qué evidencia guardar: [Pendientes de acción humana](../PENDIENTES_ACCION_HUMANA.md).
+La lista completa, con quién, cómo y qué evidencia guardar, está en el registro interno de pendientes (se entrega aparte, fuera del repositorio).
 
 ## Alerta
 

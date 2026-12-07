@@ -29,7 +29,7 @@ Entorno: contenedor Linux, Node 22.23, PostgreSQL 16, LibreOffice, Chromium (Pla
 | Pruebas del portal | 15 de 15 | `portal-tests.txt` |
 | Pruebas del lanzador de Windows (en Linux) | 21 de 21 | `lanzador-pruebas.txt` |
 | Flujo completo en navegador real: ingreso, política, cambio obligatorio de clave, Certificado de Residencia con radicado, PDF con LibreOffice, perfil, reportes, clave vieja rechazada | **10 de 10** | `e2e-flujo-principal.txt` |
-| `npm audit --omit=dev` | Frontend 0; backend 5 moderadas en `sequelize-cli` (riesgo aceptado, ver [inventario de seguridad](INVENTARIO_SEGURIDAD_Y_LIMPIEZA.md)) | `npm-audit*.txt` |
+| `npm audit --omit=dev` | Frontend 0; backend 5 moderadas en `sequelize-cli` (riesgo aceptado: herramienta que solo corre migraciones al desplegar; `npm audit fix` falla y no hay versión corregida compatible) | `npm-audit*.txt` |
 | Huella del instalador publicado | Coincide con el archivo de la carpeta del proyecto: `664fa96f…c782c` | `00-entorno-y-verificaciones.txt` |
 | Producción | La página de ingreso responde en `gestor-jal.pages.dev` (30-11-2026). No se pudo leer el estado del backend ni entrar con una cuenta | `00-entorno-y-verificaciones.txt` |
 | GitHub Actions | Últimas 15 ejecuciones en verde; respaldo diario del 28, 29 y 30-11 | `00-entorno-y-verificaciones.txt` |
