@@ -145,7 +145,7 @@ const GUIDES = [
 
 const FAQ = [
   ['La página dice «El servidor se está despertando».', 'Es normal si nadie lo usó en un rato. Espera hasta un minuto sin cerrar la página.'],
-  ['Me equivoqué en un dato y ya creé el documento.', 'Crea uno nuevo con los datos correctos. Si el malo no debe quedar, pídele al administrador que lo elimine.'],
+  ['Me equivoqué en un dato y ya creé el documento.', 'Crea uno nuevo con los datos correctos. Si el equivocado no debe valer, pídele al administrador que lo anule: queda anulado con el motivo, no se borra.'],
   ['Olvidé mi contraseña.', 'Habla con el administrador de la JAL para que te ayude a recuperar el acceso.'],
   ['No me deja crear el documento: dice que falta la firma.', 'Sube tu firma en «Mi perfil y firma». Si el documento va a nombre de un edil, es él quien debe subirla.'],
   ['Dice «Demasiadas solicitudes».', 'Espera un minuto y vuelve a intentarlo.'],

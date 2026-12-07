@@ -1,0 +1,35 @@
+# Matriz de riesgos de datos personales
+
+> **BORRADOR — sujeto a aprobación de ______________________________** (responsable del tratamiento).
+> Versión 1.0 · 30-11-2026 · Escala: probabilidad e impacto Bajo / Medio / Alto. La valoración es una propuesta técnica; el responsable la ajusta con su metodología (por ejemplo, la del MSPI del Distrito).
+
+Parte de la [Revisión de seguridad](../../09_SEGURIDAD_Y_PRIVACIDAD/REVISION_DE_SEGURIDAD.md), de `SECURITY-POLICY.md` del paquete jurídico y del [Inventario](INVENTARIO_DE_DATOS_PERSONALES.md).
+
+| # | Riesgo | Causa | Prob. | Impacto | Nivel | Control actual | Tratamiento propuesto | Dueño sugerido | Estado |
+|---|---|---|---|---|---|---|---|---|---|
+| R-01 | Tratar datos sin responsable designado | No hay acto que designe responsable; las cuentas fueron del desarrollador | Alta | Alto | **Alto** | Traspaso de cuentas a la JAL decidido (DJ-10) | Acto de designación ([Responsabilidades](RESPONSABILIDADES_INSTITUCIONALES_DATOS.md)) | Distrito | PENDIENTE INSTITUCIONAL |
+| R-02 | Tratar datos de ciudadanos sin base legal (sin autorización y sin función legal) | Certificado de residencia sin norma de competencia identificada | Alta | Alto | **Alto** | Ninguno | Decidir vía; formato de autorización ([Formato](FORMATO_DE_AUTORIZACION.md)) | Responsable y jurídica | REQUIERE VALIDACIÓN JURÍDICA |
+| R-03 | No informar al titular | El aviso no se muestra ni se entrega | Alta | Medio | **Alto** | Ninguno | [Aviso](AVISO_DE_PRIVACIDAD.md) en sede y en pantalla (PT-02) | Responsable, JAL | PENDIENTE INSTITUCIONAL |
+| R-04 | Lectura de firmas o datos en un equipo compartido | IndexedDB conserva datos si la sesión vence o se cierra sin "Salir" | Media | Alto | **Alto** | Limpieza al cerrar sesión (M-6) | Limpieza también al vencer la sesión y al iniciar con otro usuario (PT-04); cuentas de Windows separadas | Desarrollador; JAL | PENDIENTE TÉCNICO |
+| R-05 | Pérdida de un archivo exportado o de una copia sin cifrar | Zip y Excel del panel, copias del PC del instalador local y del equipo de la sede sin cifrar | Media | Alto | **Alto** | Advertencia en la documentación | Guardar solo en medios cifrados; borrar descargas; cifrar exportaciones (PT-11) | JAL; desarrollador | PENDIENTE INSTITUCIONAL |
+| R-06 | Exposición de cédulas en la auditoría | `document.person_lookup` guarda la cédula consultada en claro | Media | Medio | Medio | Acceso a auditoría solo edil y administrador | Guardar huella con sal o solo los últimos dígitos (PT-05) | Desarrollador | PENDIENTE TÉCNICO |
+| R-07 | Uso indebido de la firma escaneada de un edil | Un auxiliar puede emitir a nombre de un edil con su firma | Media | Alto | **Alto** | Auditoría de quién emitió | Aprobación del edil por documento o firma electrónica ([Propuesta técnica 04](../04-Gestion-Documental/PROPUESTA_TECNICA_ADAPTACION.md)); decisión DJ-09 | JAL | REQUIERE VALIDACIÓN JURÍDICA |
+| R-08 | Tratamiento de datos de menores sin reglas | Plantillas aceptan tarjeta de identidad | Media | Alto | **Alto** | Ninguno | Regla del responsable; bloque de representante legal en el formato; marca "menor" (PT-10) | Responsable | REQUIERE VALIDACIÓN JURÍDICA |
+| R-09 | Pedir datos que no se necesitan | Celular y correo obligatorios en labor social; tipos de ejemplo con pareja o estrato | Media | Medio | Medio | Revisión de plantillas del 24-11-2026 | Revisar cada plantilla con el principio de finalidad; hacer opcionales los datos de contacto | JAL y responsable | PENDIENTE INSTITUCIONAL |
+| R-10 | Transmisión internacional sin contrato | Proveedores en EE. UU. con términos aceptados, sin contrato del responsable | Alta | Medio | **Alto** | EE. UU. está en la lista de la SIC (Circular Externa 005 de 2017) | Contrato o adhesión a los acuerdos de tratamiento de cada proveedor, a nombre de la entidad ([Análisis](ANALISIS_RNBD_Y_TRANSFERENCIAS.md)) | Responsable | REQUIERE VALIDACIÓN JURÍDICA |
+| R-11 | Base no inscrita en el RNBD | No se ha definido quién inscribe | Alta | Medio | **Alto** | Ninguno | Inscripción por el Distrito o incorporación a una base ya inscrita | Distrito | PENDIENTE INSTITUCIONAL |
+| R-12 | Respaldos y documentos reales fuera del control de la entidad | Respaldos JSON de producción y documentos reales en la carpeta compartida del proyecto; copias de prueba | Alta | Alto | **Alto** | Constancia de borrado prevista en el plan de salida | Inventario y eliminación segura con acta ([Procedimiento](PROCEDIMIENTO_CONSERVACION_Y_ELIMINACION.md#5-eliminación-de-respaldos-y-copias-con-datos-reales-fuera-del-sistema)) | Responsable, desarrollador | PENDIENTE INSTITUCIONAL |
+| R-13 | Respaldo de la base descargable por terceros | Artefactos de GitHub Actions en repositorio público | Media | Alto | **Alto** | Cifrado gpg AES-256; frase fuera del repositorio | Repositorio privado o respaldos fuera de artefactos públicos; frase larga y custodiada por dos personas | Titular de la cuenta GitHub | PENDIENTE INSTITUCIONAL |
+| R-14 | Acceso no autorizado con contraseña robada | Segundo factor disponible pero no obligatorio | Media | Alto | **Alto** | Límite de intentos, bloqueo, cookies seguras | 2FA obligatoria para administradores (decisión de política) | JAL | PENDIENTE INSTITUCIONAL |
+| R-15 | Incidente sin reporte a tiempo | Sin canal ni responsable definido | Media | Alto | **Alto** | Avisos técnicos por webhook | [Protocolo de incidentes](PROTOCOLO_DE_INCIDENTES.md) | Responsable | PENDIENTE INSTITUCIONAL |
+| R-16 | Conservación indefinida | Sin TRD; auditoría, notificaciones y usuarios sin plazo | Alta | Medio | **Alto** | Borrado lógico; Storage temporal 7 días | Plazos parametrizables ([Procedimiento](PROCEDIMIENTO_CONSERVACION_Y_ELIMINACION.md)) | Archivo del Distrito | PENDIENTE INSTITUCIONAL |
+| R-17 | No poder atender una supresión o un reclamo | Sin función de supresión ni marca "reclamo en trámite" | Media | Medio | Medio | Consulta por cédula y exportación | [Procedimiento](PROCEDIMIENTO_CONSULTAS_Y_RECLAMOS.md); PT-07 y PT-08 | Responsable; desarrollador | PENDIENTE TÉCNICO |
+| R-18 | Datos de terceros en el texto libre | "Comunicado Oficial" y "motivo de anulación" aceptan cualquier texto | Baja | Medio | Bajo | Ninguno | Indicación en pantalla de no incluir datos innecesarios | JAL | PENDIENTE INSTITUCIONAL |
+| R-19 | Instalador local: equipo robado o compartido | Base en el disco del PC; red local sin cifrar | Media | Alto | **Alto** | Copias USB cifradas; uso solo en red de la sede | Cifrado de disco (BitLocker), cuenta de Windows con clave | JAL | REQUIERE PRUEBA PRESENCIAL |
+| R-20 | Desarrollador con acceso después de la entrega | Cuentas personales y copias locales | Media | Alto | **Alto** | [Plan de salida](../../12_ENTREGA/TRASPASO_DE_CUENTAS_A_LA_JAL.md#4-plan-de-salida-al-terminar-el-contrato-del-desarrollador) | Ejecutar plan de salida con constancia | JAL y desarrollador | EN PROCESO |
+
+## Revisión
+
+Revisar esta matriz cada año, después de un incidente o al cambiar de proveedor.
+
+Revisó: ________________ Cargo: ________________ Fecha: ________ Firma: ________________

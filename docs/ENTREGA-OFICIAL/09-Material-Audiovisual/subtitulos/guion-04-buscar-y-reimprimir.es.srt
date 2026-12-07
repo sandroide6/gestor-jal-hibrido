@@ -1,0 +1,40 @@
+1
+00:00:00,000 --> 00:00:06,400
+En este video verá cómo encontrar un documento
+ya creado y volver a imprimirlo.
+
+2
+00:00:07,200 --> 00:00:10,382
+En el inicio está «Mis documentos recientes».
+
+3
+00:00:10,382 --> 00:00:13,564
+Ahí aparece todo lo que usted creó.
+
+4
+00:00:13,564 --> 00:00:17,200
+Desde allí lo vuelve a descargar o imprimir.
+
+5
+00:00:18,000 --> 00:00:25,700
+Si su cuenta tiene la opción «Buscar
+documentos», puede buscar en todo el archivo de la Junta.
+
+6
+00:00:26,500 --> 00:00:36,500
+Busque por nombre o cédula de la persona, por
+número de radicado, por tipo de documento o por fechas. Luego pulse «Buscar».
+
+7
+00:00:37,300 --> 00:00:42,282
+En el resultado, pulse «PDF» para imprimir o
+«Word» para editar.
+
+8
+00:00:42,282 --> 00:00:45,000
+El número de radicado no cambia.
+
+9
+00:00:45,800 --> 00:00:49,000
+Para empezar de nuevo, pulse «Limpiar filtros».
+

@@ -1,0 +1,11 @@
+[e2e] OK  1. entrada con la contraseña inicial; pide aceptar la política de datos
+[e2e] OK  2. la ventana de cambio de contraseña aparece y no se puede cerrar
+[e2e] OK  3. la API responde 403 a otras rutas mientras no cambie la contraseña
+[e2e] OK  4. contraseña cambiada; la ventana se cierra
+[e2e] OK  5. formulario del Certificado de Residencia lleno
+[e2e] OK  6. documento creado con número de radicado
+[e2e] OK  7. PDF descargado (118419 bytes, cabecera %PDF-)
+[e2e] OK  8. Mi perfil muestra la firma y Reportes muestra las cifras del documento
+[e2e] OK  9. la contraseña inicial ya no sirve
+[e2e] OK  10. entrada con la contraseña nueva, sin cambio obligatorio
+[e2e] flujo principal verificado

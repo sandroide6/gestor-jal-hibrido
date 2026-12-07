@@ -1,5 +1,7 @@
 # Lista de entrega institucional — Gestor JAL 2.1.0
 
+> **Vigencia (26-11-2026).** Lista del 17-11-2026. La vigente es la [lista de verificación de entrega](../17_PAQUETE_DE_ENTREGA/12_LISTA_DE_VERIFICACION_DE_ENTREGA.md). Estado vigente y qué leer según quién es usted: [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](../17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md).
+
 **Fecha:** 17-11-2026. Estado actualizado del [inventario de entregables](../12_ENTREGA/INVENTARIO_ENTREGABLES.md) (31-10) y de los [pendientes de entrega](../12_ENTREGA/PENDIENTES_DE_ENTREGA.md).
 
 ✅ listo · ⚠️ listo con observación · ❌ falta · 🔒 depende de una decisión

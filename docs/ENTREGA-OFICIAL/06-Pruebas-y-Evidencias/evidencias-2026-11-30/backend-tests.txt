@@ -1,0 +1,25 @@
+ ✓ tests/integration/bloqueo-cuenta.integration.test.js > Bloqueo de cuenta por terceros (integración, base real) > un ataque desde muchos equipos sí bloquea la cuenta 240ms
+ ✓ src/__tests__/templateVars.test.js > validateTemplateVars() con las plantillas reales ({variable}) > avisa cuando la plantilla usa variables sin campo definido 16ms
+ ✓ src/__tests__/templateVars.test.js > validateTemplateVars() con las plantillas reales ({variable}) > empareja sin distinguir mayúsculas ni tildes, igual que al generar 4ms
+ ✓ src/__tests__/templateVars.test.js > validateTemplateVars() con las plantillas reales ({variable}) > no avisa cuando todos los campos existen 2ms
+ ✓ src/__tests__/templateVars.test.js > validateTemplateVars() con las plantillas reales ({variable}) > cada tipo sembrado con plantilla tiene un campo para cada variable 12ms
+ ✓ src/__tests__/requestId.test.js > requestId middleware — PT-19 > genera un UUID cuando no viene X-Request-ID 2ms
+ ✓ src/__tests__/requestId.test.js > requestId middleware — PT-19 > reutiliza el ID entrante si es un UUID válido 0ms
+ ✓ src/__tests__/requestId.test.js > requestId middleware — PT-19 > ignora un ID entrante que no es UUID 1ms
+ ✓ src/__tests__/requestId.test.js > requestId middleware — PT-19 > ignora un ID entrante con formato parecido pero inválido 0ms
+ ✓ src/__tests__/requestId.test.js > requestId middleware — PT-19 > llama next() 1ms
+ ✓ src/__tests__/driveBackupService.test.js > decryptTokens() > descifra un valor cifrado con encryptJSON() y devuelve el objeto original 3ms
+ ✓ src/__tests__/driveBackupService.test.js > decryptTokens() > devuelve null si no hay nada guardado 0ms
+ ✓ src/__tests__/driveBackupService.test.js > decryptTokens() > tolera registros previos a la migración a cifrado: objeto plano ya deserializado 0ms
+ ✓ src/__tests__/driveBackupService.test.js > decryptTokens() > tolera registros previos a la migración a cifrado: JSON en texto plano 0ms
+ ✓ src/__tests__/driveBackupService.test.js > decryptTokens() > devuelve null ante un valor corrupto/irreconocible en vez de lanzar 1ms
+ ✓ tests/integration/consulta-cedula.integration.test.js > Consulta por cédula (integración, base real) > a partir de la consulta 61 en 10 minutos responde 429; otro usuario no se ve afectado 474ms
+ ✓ src/__tests__/zonaHoraria.test.js > zonaHoraria: fecha y año del radicado en hora de Colombia > el 31 de diciembre a las 11 p. m. de Colombia sigue siendo ese año (en UTC ya es 1 de enero) 29ms
+ ✓ src/__tests__/zonaHoraria.test.js > zonaHoraria: fecha y año del radicado en hora de Colombia > se puede cambiar con JAL_ZONA_HORARIA y una zona inválida vuelve a Bogotá 1ms
+ ✓ tests/health.test.js > GET /health > responde con status ok, timestamp y checks de BD 62ms
+
+ Test Files  59 passed (59)
+      Tests  618 passed (618)
+   Start at  19:54:49
+   Duration  74.12s (transform 567ms, setup 0ms, import 12.46s, tests 54.32s, environment 7ms)
+

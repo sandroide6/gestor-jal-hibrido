@@ -1,0 +1,28 @@
+1
+00:00:00,000 --> 00:00:06,400
+También puede entrar con su cuenta de Google, si
+el administrador activó esta opción.
+
+2
+00:00:07,200 --> 00:00:12,635
+Debajo del formulario de inicio de sesión
+aparece el botón de Google.
+
+3
+00:00:12,635 --> 00:00:14,900
+Púlselo y elija su cuenta.
+
+4
+00:00:15,700 --> 00:00:24,300
+Solo funciona si su cuenta de Google usa el
+mismo correo que el administrador registró en el Gestor JAL.
+
+5
+00:00:25,100 --> 00:00:27,818
+Necesita internet para entrar con Google.
+
+6
+00:00:27,818 --> 00:00:32,800
+Si no funciona, entre con su correo y contraseña
+de siempre.
+

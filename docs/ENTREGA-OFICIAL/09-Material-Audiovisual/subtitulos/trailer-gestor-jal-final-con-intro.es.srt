@@ -1,0 +1,52 @@
+1
+00:00:04,070 --> 00:00:07,750
+Cada día llegan vecinos
+que necesitan un documento oficial.
+
+2
+00:00:08,290 --> 00:00:11,330
+Y tú quieres atenderlos
+rápido y sin errores.
+
+3
+00:00:11,650 --> 00:00:15,100
+Entras con tu cuenta y eliges
+el documento que necesitas.
+
+4
+00:00:15,100 --> 00:00:20,380
+Escribes la cédula y, si la persona ya vino antes,
+sus datos aparecen solos.
+
+5
+00:00:20,650 --> 00:00:26,430
+Revisas la información, confirmas y el documento
+queda creado con su número de radicado.
+
+6
+00:00:26,760 --> 00:00:30,180
+Se guarda automáticamente
+y queda listo para imprimir.
+
+7
+00:00:30,500 --> 00:00:34,850
+Quien debe revisarlo lo ve desde su propia cuenta
+y lo marca como revisado.
+
+8
+00:00:35,210 --> 00:00:39,460
+Además, tienes reportes claros
+y un registro de todo lo que pasa:
+
+9
+00:00:39,780 --> 00:00:42,370
+qué se hizo, quién lo hizo y cuándo.
+
+10
+00:00:42,730 --> 00:00:44,030
+Gestor documental.
+
+11
+00:00:44,420 --> 00:00:47,300
+Todo en orden, todo en un solo lugar.
+

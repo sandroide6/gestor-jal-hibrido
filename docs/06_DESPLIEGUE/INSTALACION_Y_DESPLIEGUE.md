@@ -4,7 +4,7 @@ Producción corre en la nube (Cloudflare Pages + Render + Supabase). La instalac
 
 | Modalidad | Cuándo usarla | Guía detallada | Probada en esta revisión |
 |---|---|---|---|
-| Nube: Cloudflare Pages + Render + Supabase (antes Vercel) | Uso desde cualquier lugar sin servidor propio | Sección 3 y [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md) | No (sin acceso) |
+| Nube: Cloudflare Pages + Render + Supabase (antes Vercel) | Uso desde cualquier lugar sin servidor propio | Sección 3 y [CLOUDFLARE_PAGES.md](CLOUDFLARE_PAGES.md) | En producción desde el 16-11-2026; salud verificada el 26-11-2026 (solo lectura). Instalación desde cero en cuentas nuevas: **pendiente de validación** |
 | Desarrollo o verificación (Linux) | Pruebas | Sección 2 | **Sí** |
 
 ## 1. Requisitos
@@ -69,7 +69,12 @@ La modalidad Windows local (`.bat`, `gestor.py`, ngrok, Word), Docker Compose co
 | `JWT_SECRET` | Sí en producción | Distinta a la de ejemplo |
 | `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` | Sí en producción | Par RSA en una línea con `\n` (usar `deploy/generar-claves.js`) |
 | `ENCRYPTION_KEY` | Sí en producción | 32 bytes en hexadecimal; cifra los tokens de Drive. **Si se pierde, hay que volver a conectar Drive** |
-| `ALLOWED_ORIGINS` | Sí si el frontend está en otro origen | Lista separada por comas. Las peticiones del mismo origen (Vercel reenviando `/v1`) se aceptan sin estar en la lista |
+| `ALLOWED_ORIGINS` | Sí si el frontend está en otro origen | Lista separada por comas. Las peticiones del mismo origen (Cloudflare Pages reenviando `/v1`) se aceptan sin estar en la lista |
+| `PROXY_SHARED_SECRET` | Recomendada en producción | Clave compartida con el proxy de Cloudflare Pages (misma variable en Pages). Con ella el backend rechaza con 403 lo que no llegue por el proxy, salvo `/health/live`, el agente de respaldo y el regreso de Google. Rotarla en ambos lados a la vez |
+| `GOOGLE_LOGIN_CLIENT_ID` | No | Activa «Continuar con Google» (solo cuentas existentes). Guía: [INGRESO_CON_GOOGLE.md](INGRESO_CON_GOOGLE.md) |
+| `DOCS_PER_10_MIN` | No | Documentos por usuario cada 10 minutos (por defecto 120) |
+| `JAL_ZONA_HORARIA` | No | Zona del año del radicado y la fecha de expedición (por defecto `America/Bogota`) |
+| `TEMP_RETENTION_DAYS`, `STORAGE_BUDGET_MB`, `STORAGE_INBOX_MAX` | No | Depósito temporal: días de retención (7), presupuesto (80 % de 1 GB) y documentos que pueden quedar en la base si no llegan a ningún destino (25) |
 | `ALLOW_TUNNEL_ORIGINS` | No | `true` acepta orígenes de túneles públicos (ngrok, trycloudflare, loca.lt, serveo). Por defecto **no** (cualquiera puede crear un túnel de esos) |
 | `COOKIE_SAMESITE` | No | `lax` (por defecto), `strict` o `none` (solo si el frontend está en otro dominio sin reenvío) |
 | `RATE_LIMIT_PER_MIN` | No | Peticiones por minuto por usuario autenticado (o por IP si no hay sesión). Por defecto 300 |

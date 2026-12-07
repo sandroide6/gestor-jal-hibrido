@@ -1,0 +1,39 @@
+# Verificaciones no destructivas — 26-11-2026 (hora UTC indicada)
+Sin credenciales, sin datos personales, sin escrituras en producción.
+
+## 1. Producción, solo lectura (navegador, 19:34 UTC)
+GET https://gestor-jal.pages.dev/            -> 200 (112 ms)
+GET https://gestor-jal.pages.dev/portal/     -> 200 (137 ms)
+GET https://gestor-jal.pages.dev/v1/health   -> 200 {"status":"ok","checks":{"db":{"status":"ok","latency_ms":4}}}
+Portal: 53 páginas del sitemap.txt, 86 enlaces y recursos internos revisados, 0 con error (>= 400). 0 enlaces externos.
+
+## 2. Respaldo diario programado (GitHub Actions, respaldo-diario.yml)
+21 ejecuciones en total. Las 8 más recientes (22-11 a 26-11-2026) son por horario ("schedule") y terminaron en "success".
+Horarios configurados: 02:47 y 13:13 de Colombia. Horas reales de inicio (UTC): 23:35, 19:30, 03:57, 19:06, 02:22, 18:12, 01:46, 17:54.
+GitHub las retrasa entre 1 y 5 horas; ninguna se perdió en ese periodo.
+
+## 3. Límites de proveedores leídos en la fuente oficial
+https://render.com/docs/free (26-11-2026): "750 Free instance hours to each workspace per calendar month";
+  "spins down a Free web service that goes 15 minutes without receiving any inbound traffic";
+  si se agotan las horas "Render suspends all of your Free web services until the start of the next month";
+  "Do not use them for production applications".
+https://supabase.com/pricing (26-11-2026), plan Free $0/mes: "paused after 1 week of inactivity", "Limit of 2 active projects",
+  500 MB database size, 5 GB egress, 5 GB cached egress, 1 GB file storage, 50,000 monthly active users.
+Los demás límites (Cloudflare, GitHub, Google Drive) se toman de docs/15_DISTRIBUCION/05_INFRAESTRUCTURA_GRATUITA.md (PR #58), leídos el mismo día.
+
+## 4. Licencias de dependencias de producción (license-checker 25.0.1 --production)
+backend: MIT 294, ISC 44, Apache-2.0 14, BSD-3-Clause 11, BlueOak-1.0.0 10, BSD-2-Clause 7, MIT* 2, BSD* 2, (MIT AND Zlib) 2,
+  Python-2.0 1 (argparse), Unlicense 1, Custom 1 (buffers@0.1.1), (MIT OR GPL-3.0-or-later) 1 (jszip), (MIT OR GPL-3.0) 1 (pizzip),
+  Apache* 1, 0BSD 1, UNLICENSED 1 (= el propio gestor-jal-backend: su package.json no declara licencia).
+frontend: MIT 76, ISC 14, OFL-1.1 2 (tipografías), (MIT AND Zlib) 2, BSD-3-Clause 1, (MIT OR GPL-3.0-or-later) 1, (MIT OR GPL-3.0) 1,
+  BlueOak-1.0.0 1, 0BSD 1, MIT AND ISC 1, Apache-2.0 1, UNLICENSED 1 (= el propio gestor-jal-frontend).
+Ninguna dependencia obliga a usar una licencia recíproca: jszip y pizzip ofrecen MIT como opción.
+Revisión manual pendiente: buffers@0.1.1 (licencia "Custom", dependencia transitiva).
+
+## 5. Vulnerabilidades (npm audit --omit=dev)
+backend: 5 moderadas (cadena de sequelize-cli, ya reportadas el 17-11-2026). frontend: 0.
+
+## 6. Licencia en main (commit f983d77)
+No existe archivo LICENSE. README: "Copyright © 2026 Santiago Echeverri. Todos los derechos reservados".
+package.json raíz: "private": true, sin campo "license". Repositorio privado en GitHub.
+PR #46 (licencia MIT a nombre del autor) abierta, sin fusionar.

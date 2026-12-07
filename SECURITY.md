@@ -6,7 +6,7 @@ Gestor JAL maneja datos personales de ciudadanos (nombres, cédulas, direcciones
 
 - Usa **Security › Report a vulnerability** en este repositorio de GitHub (reporte privado). No abras un issue público ni publiques el detalle.
 - Incluye qué encontraste, cómo reproducirlo y qué impacto crees que tiene.
-- No pruebes contra la instalación de producción (`gestor-jal.pages.dev`) ni uses datos reales. Usa una instalación local o de staging con datos ficticios.
+- No pruebes contra la instalación de producción (`gestor-jal.pages.dev`) ni uses datos reales. Usa una instalación local con datos ficticios.
 
 ## Qué esperar
 
@@ -18,4 +18,6 @@ Solo la última versión publicada en `main`.
 
 ## Referencias
 
-Informe de seguridad vigente: [`docs/13_CIERRE/SECURITY_REPORT.md`](docs/13_CIERRE/SECURITY_REPORT.md).
+Informe de seguridad del 17-11-2026: [`docs/13_CIERRE/SECURITY_REPORT.md`](docs/13_CIERRE/SECURITY_REPORT.md). Correcciones de la auditoría del 26-11-2026 (todas menos A-3): PR #56. Estado y limitaciones de seguridad vigentes: [`docs/17_PAQUETE_DE_ENTREGA/04_ALCANCE_Y_LIMITACIONES.md`](docs/17_PAQUETE_DE_ENTREGA/04_ALCANCE_Y_LIMITACIONES.md) §3 E.
+
+Para que el reporte privado funcione, la opción *Settings › Code security › Private vulnerability reporting* debe estar activada (pendiente al 26-11-2026: **pendiente de validación**).

@@ -1,6 +1,6 @@
 # Índice general de la documentación del Gestor JAL
 
-Versión documental: 2026-10-31 · Código base revisado: rama `main`, commit `91a14ac` (29-10-2026) más los cambios de esta entrega.
+Versión documental: 2026-10-31, con secciones agregadas el 26-11-2026 · Código base revisado: rama `main`, commit `91a14ac` (29-10-2026) más los cambios de esta entrega.
 
 Esta carpeta es el punto de entrada para quien recibe el aplicativo: la Subsecretaría, la JAL o la persona que lo mantenga. Todos los documentos describen el sistema **tal como está en el código**; lo que no se pudo comprobar está marcado como tal.
 
@@ -17,13 +17,21 @@ Esta carpeta es el punto de entrada para quien recibe el aplicativo: la Subsecre
 
 Las fuentes se distinguen así: **[Código]** archivo del repositorio · **[Prueba]** evidencia en `docs/11_CALIDAD/evidencias/` · **[Acta]** acta o informe del contrato (en el Drive del responsable, no en el repositorio) · **[Suministrado]** dicho por el responsable, sin documento · **[Supuesto]** hipótesis de trabajo · **[Propuesta]** recomendación pendiente de aprobación.
 
-## Cierre de noviembre de 2026 (estado vigente)
+## Paquete de entrega (26-11-2026, estado vigente)
+
+El índice maestro, que dice qué documento debe leer cada tipo de persona, y los 14 documentos de la auditoría final (alcance y limitaciones, gratuidad, licenciamiento, riesgos, hoja de ruta, responsabilidades, resumen ejecutivo, lista de verificación e informe final de preparación) están en [`17_PAQUETE_DE_ENTREGA/`](../17_PAQUETE_DE_ENTREGA/): empiece por [14_INDICE_MAESTRO.md](../17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md). El plan de distribución a otras JAL está en `15_DISTRIBUCION/` (PR #58). Si un documento anterior contradice a estos, valen estos.
+
+## Cierre de noviembre de 2026 (estado del 17-11-2026)
 
 El estado actual, la auditoría integral del 17-11-2026, la preparación para producción, la seguridad, lo legal, el mantenimiento, la lista de entrega y las pruebas están en [`13_CIERRE/`](../13_CIERRE/): empiece por [PROJECT_STATUS.md](../13_CIERRE/PROJECT_STATUS.md). Si algo de esta carpeta contradice a un documento de octubre, vale lo de `13_CIERRE`.
 
 ## Configuración institucional (24-11-2026)
 
 Usuarios, roles y permisos, plantillas y sus variables, datos de contacto parametrizables, el script `configurar-jal.js` y cómo replicar en otra JAL: [`14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md`](../14_CONFIGURACION_INSTITUCIONAL/CONFIGURACION_INSTITUCIONAL.md). Cómo se arma el número de radicado y cómo configurarlo en otra comuna: [`RADICADOS.md`](../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md). Dudas y pendientes, en un solo lugar: [`PENDIENTES_Y_DUDAS.md`](../14_CONFIGURACION_INSTITUCIONAL/PENDIENTES_Y_DUDAS.md).
+
+## Distribución e implementación institucional (26-11-2026)
+
+Plan maestro para llevar el Gestor JAL a otras JAL de Medellín y de Colombia: diagnóstico, modelo de distribución (cada JAL con su propia instalación), infraestructura gratuita y su capacidad, protocolo de incorporación, manuales, formatos, licenciamiento, transferencia y decisiones pendientes: [`15_DISTRIBUCION/`](../15_DISTRIBUCION/README.md). Empiece por el [plan maestro](../15_DISTRIBUCION/01_PLAN_MAESTRO_DE_DISTRIBUCION.md).
 
 ## Por dónde empezar
 
@@ -69,8 +77,10 @@ Usuarios, roles y permisos, plantillas y sus variables, datos de contacto parame
 - [INVENTARIO_Y_CAPACITACION.md](../05_TUTORIALES/INVENTARIO_Y_CAPACITACION.md): los 12 videos, su estado, guía de capacitación y pendientes.
 
 ### 06 · Despliegue
-- [INSTALACION_Y_DESPLIEGUE.md](../06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md): requisitos, instalación desde cero (tres modalidades), variables, verificación, actualización, rollback y diagnóstico.
-- Detalle del despliegue en la nube: [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md).
+- [INSTALACION_Y_DESPLIEGUE.md](../06_DESPLIEGUE/INSTALACION_Y_DESPLIEGUE.md): requisitos, instalación desde cero, variables, verificación, actualización, rollback y diagnóstico (la modalidad Windows local y Docker Compose se retiraron el 19-11-2026).
+- [CLOUDFLARE_PAGES.md](../06_DESPLIEGUE/CLOUDFLARE_PAGES.md): frontend, portal y proxy `/v1` en Cloudflare Pages.
+- [INGRESO_CON_GOOGLE.md](../06_DESPLIEGUE/INGRESO_CON_GOOGLE.md): configuración del ingreso con Google.
+- Histórico (Vercel, agosto de 2026): [DESPLIEGUE_HIBRIDO.md](../DESPLIEGUE_HIBRIDO.md).
 
 ### 07 · Operación
 - [OPERACION_Y_MANTENIMIENTO.md](../07_OPERACION/OPERACION_Y_MANTENIMIENTO.md): tareas periódicas, RACI, incidentes y continuidad.
@@ -99,6 +109,7 @@ Usuarios, roles y permisos, plantillas y sus variables, datos de contacto parame
 - [ACTA_DE_VERIFICACION_PREVIA.md](../12_ENTREGA/ACTA_DE_VERIFICACION_PREVIA.md) (lista de chequeo, sin firmas)
 - [PENDIENTES_DE_ENTREGA.md](../12_ENTREGA/PENDIENTES_DE_ENTREGA.md)
 - [GUIA_DE_TRANSFERENCIA_TECNICA.md](../12_ENTREGA/GUIA_DE_TRANSFERENCIA_TECNICA.md)
+- [TRASPASO_DE_CUENTAS_A_LA_JAL.md](../12_ENTREGA/TRASPASO_DE_CUENTAS_A_LA_JAL.md): a nombre de quién quedan las cuentas, pasos de traspaso, plan de salida del desarrollador y plantilla por JAL.
 
 ### 14 · Investigación territorial (noviembre de 2026)
 - [README](../14_INVESTIGACION_TERRITORIAL/README.md): investigación documental, diagnóstico y plan para llevar el Gestor JAL a las 21 JAL de Medellín. Empiece por su [resumen ejecutivo](../14_INVESTIGACION_TERRITORIAL/RESUMEN_EJECUTIVO.md).

@@ -1,5 +1,7 @@
 # Preparación para producción — Gestor JAL 2.1.0
 
+> **Vigencia (26-11-2026).** Veredicto del 17-11-2026. El veredicto vigente está en el [informe final de preparación](../17_PAQUETE_DE_ENTREGA/13_INFORME_FINAL_DE_PREPARACION.md). El requisito A-01 (respaldo programado) quedó verificado entre el 22 y el 26-11-2026. Estado vigente y qué leer según quién es usted: [`docs/17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md`](../17_PAQUETE_DE_ENTREGA/14_INDICE_MAESTRO.md).
+
 **Fecha:** 17-11-2026 · Evidencia de producción: [`evidencias/2026-11-17/produccion-solo-lectura.txt`](../11_CALIDAD/evidencias/2026-11-17/produccion-solo-lectura.txt)
 
 ## 1. Veredicto

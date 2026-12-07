@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:07,700
+Si usted es edil, en este video verá cómo
+revisar los documentos que salen a su nombre.
+
+2
+00:00:08,500 --> 00:00:15,300
+En el inicio, un aviso le dice cuántos
+documentos esperan su revisión. Pulse «Revisarlos ahora».
+
+3
+00:00:16,100 --> 00:00:19,300
+Se abre «Buscar documentos» con los pendientes.
+
+4
+00:00:19,300 --> 00:00:22,500
+Descargue el PDF y léalo con calma.
+
+5
+00:00:23,300 --> 00:00:25,563
+Si está bien, pulse «Revisado».
+
+6
+00:00:25,563 --> 00:00:31,900
+El estado cambia y queda registrado con su
+nombre, la fecha y la hora.
+
+7
+00:00:32,700 --> 00:00:38,200
+Si encuentra un error, avise al auxiliar o al
+administrador para corregirlo.
+

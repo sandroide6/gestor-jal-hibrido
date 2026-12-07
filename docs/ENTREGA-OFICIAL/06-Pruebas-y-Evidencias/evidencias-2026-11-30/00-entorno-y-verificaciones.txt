@@ -1,0 +1,13 @@
+Entorno: contenedor Linux, Node v22.23.5, PostgreSQL 16, LibreOffice LibreOffice 24.2.7.2 420(Build:2), Chromium (Playwright 1.63).
+Fecha: 2026-11-30. Rama claude/project-thread-s1z0zl (main 858d4c7 + PR 64, 59, 58 + corrección de privacidad).
+Base de datos de prueba recién migrada y sembrada; datos ficticios; sin credenciales reales.
+
+Instalador publicado (carpeta compartida instalador-windows-2.1.0):
+664fa96f43ac65efc291a26e0a6672b3903f1fd45f88a0c9c457792bbfcc782c  /mnt/project-files/instalador-windows-2.1.0/GestorJAL-Instalador.exe
+664fa96f43ac65efc291a26e0a6672b3903f1fd45f88a0c9c457792bbfcc782c  GestorJAL-Instalador.exe
+PE32 executable (GUI) Intel 80386 (stripped to external PDB), for MS Windows, Nullsoft Installer self-extracting archive, 7 sections
+Sin firma de código (Authenticode) verificada: Windows SmartScreen mostrará aviso de editor desconocido.
+
+Producción (solo lectura, navegador del equipo del responsable, 2026-11-30 ~20:05 UTC): https://gestor-jal.pages.dev/ responde y muestra la pantalla de ingreso con 'Continuar con Google'. El estado del backend no se pudo consultar (la ruta /v1/health la atiende el service worker). Desde el contenedor y la VM la red bloquea pages.dev.
+
+GitHub Actions (últimas 15 ejecuciones consultadas por API): Monitor y keepalive, Respaldo diario, CI y Portal en success; Respaldo diario corrió el 28, 29 y 30-11-2026.

@@ -1,0 +1,33 @@
+1
+00:00:00,000 --> 00:00:04,114
+Antes de crear su primer documento, registre su
+firma.
+
+2
+00:00:04,114 --> 00:00:06,400
+Se hace una sola vez.
+
+3
+00:00:07,200 --> 00:00:14,000
+Pulse «Registrar mi firma», o entre a «Mi
+perfil» desde su nombre en el menú.
+
+4
+00:00:14,800 --> 00:00:22,100
+En «Cargo en los documentos» escriba cómo debe
+salir debajo de su firma. Por ejemplo: Edil.
+
+5
+00:00:22,900 --> 00:00:32,000
+En «Firma», pulse «Subir mi firma» y elija una
+foto de su firma sobre fondo blanco, en PNG o JPG.
+
+6
+00:00:32,800 --> 00:00:37,800
+La firma se pone sola en los PDF que usted cree.
+
+7
+00:00:38,600 --> 00:00:46,800
+En esta misma página puede activar la
+verificación en dos pasos y cerrar sus sesiones en otros equipos.
+

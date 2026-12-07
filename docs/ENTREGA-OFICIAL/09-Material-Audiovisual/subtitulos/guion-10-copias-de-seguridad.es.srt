@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:07,300
+En este video verá cómo comprobar que la
+información de la Junta tiene copia de seguridad.
+
+2
+00:00:08,100 --> 00:00:12,600
+Entre a «Copias de seguridad», en el menú de
+administración.
+
+3
+00:00:13,400 --> 00:00:19,800
+En «Conexión con Google Drive» compruebe que la
+cuenta de la Junta está conectada.
+
+4
+00:00:20,600 --> 00:00:25,124
+En «Copia manual» verá la fecha de la última
+copia.
+
+5
+00:00:25,124 --> 00:00:30,100
+Para hacer una en este momento, pulse «Hacer una
+copia ahora».
+
+6
+00:00:30,900 --> 00:00:36,800
+En «Historial de copias en Drive» revise que las
+últimas copias digan «Completada».
+
+7
+00:00:37,600 --> 00:00:44,400
+Si ve un aviso en rojo o una copia que falló,
+avise al responsable técnico.
+

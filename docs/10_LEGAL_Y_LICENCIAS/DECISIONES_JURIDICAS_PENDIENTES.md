@@ -13,7 +13,7 @@ Cada decisión bloquea algo concreto. Las opciones son orientativas; la decisió
 | DJ-07 | Transferencia o transmisión de datos a proveedores en la nube (posible ubicación fuera de Colombia) | Mantener con acuerdos; cambiar a proveedores o servidores en Colombia | Operación en la nube | Responsable del tratamiento y jurídica | Términos y regiones de Supabase, Render, Vercel y Google |
 | DJ-08 | Uso de escudos y de la gráfica de los ODS en las plantillas | Autorizar; retirar | Replicación a otras JAL; plantillas | JAL, Distrito (imagen institucional) | Manual de imagen aplicable |
 | DJ-09 | Valor de la firma escaneada en los documentos emitidos | Mantener; firma electrónica; firma digital certificada | Validez de los documentos | JAL y jurídica | Tipo de actos que emite la JAL |
-| DJ-10 | Titular de las cuentas de servicio | Cuentas institucionales del Distrito, de la JAL o de la I.U. | Transferencia técnica | Subsecretaría | Políticas de TI del Distrito |
+| DJ-10 | Titular de las cuentas de servicio | **Decidido (30-11-2026): a nombre de la JAL.** En la réplica, cada JAL decide las suyas | Transferencia técnica | Responsable del proyecto | [Traspaso de cuentas a la JAL](../12_ENTREGA/TRASPASO_DE_CUENTAS_A_LA_JAL.md) |
 | DJ-11 | Si el sistema está sujeto a la Ley 1712 y la Resolución 1519 y con qué nivel | Sí / No / nivel | Alcance de la meta de accesibilidad | Jurídica | DJ-05 |
 
 ## Preguntas para el Archivo del Distrito
