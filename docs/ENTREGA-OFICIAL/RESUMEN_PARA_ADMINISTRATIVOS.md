@@ -72,7 +72,7 @@ Si se elige la instalación compartida para todas las JAL, se suman una sola vez
 
 **Recomendación:** un piloto con 2 a 4 JAL en línea, cada una con sus cuentas, y pasar a la instalación compartida si el piloto funciona.
 
-**Antes de llevarlo a otra JAL:** el Gestor y todas sus cuentas quedan a nombre de esa JAL, y cada JAL responde por sus datos personales. Hoy ninguna réplica está aprobada.
+**Antes de llevarlo a otra JAL:** el Gestor y todas sus cuentas quedan a nombre de esa JAL, y cada JAL responde por sus datos personales. Como la ley pide que quien responde por los datos sea una persona natural o jurídica, conviene precisar en una reunión con la administración y el área jurídica cómo asume cada JAL ese papel. Hoy ninguna réplica está aprobada.
 
 ### Qué tendría que aportar cada JAL nueva
 
@@ -134,4 +134,4 @@ Estas decisiones del desarrollador reemplazan lo que digan documentos anteriores
 | Capacitación por JAL | 6 a 8 horas | 2 a 3 horas |
 | Versión de Windows | Requería prueba presencial; no se declaraba compatible | Lista |
 | Cuentas y aplicativo | Cuentas de la Comuna 12 a nombre de la JAL | En cada JAL, el Gestor y todas sus cuentas quedan a nombre de esa JAL |
-| Datos personales | Responsable del tratamiento sin definir (se proponía el Distrito) | Cada JAL responde por sus datos personales |
+| Datos personales | Responsable del tratamiento sin definir (se proponía el Distrito) | Cada JAL responde por sus datos personales; cómo asume ese papel se precisa en una reunión con la administración y el área jurídica |
