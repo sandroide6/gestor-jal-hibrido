@@ -2,6 +2,7 @@
 
 > **BORRADOR — sujeto a aprobación de ______________________________** (responsable del tratamiento que designe la entidad).
 > Corte: 30-11-2026. No es un concepto jurídico. Todos los datos de ejemplo son ficticios.
+> **Decisión del 16-12-2026:** cada JAL responde por sus datos personales. Donde este documento diga que el responsable del tratamiento está sin definir, o proponga al Distrito, vale esta decisión. Ver el [resumen para administrativos](../RESUMEN_PARA_ADMINISTRATIVOS.md).
 
 Consolida y actualiza el material anterior. No lo reemplaza:
 
@@ -37,7 +38,7 @@ Consolida y actualiza el material anterior. No lo reemplaza:
 
 | # | Qué | Por qué | Quién (rol) | Documento | ¿Bloquea la entrega? |
 |---|---|---|---|---|---|
-| P-01 | Designar responsable del tratamiento | Casi todas las obligaciones son suyas | Jurídica del Distrito | Responsabilidades | **Sí**: sin responsable no se puede adoptar nada de este paquete |
+| P-01 | Responsable del tratamiento | Casi todas las obligaciones son suyas | **Decidido el 16-12-2026:** cada JAL | Responsabilidades | No: cada JAL adopta este paquete como responsable |
 | P-02 | Decidir base legal por tipo de documento | Sin función legal se necesita autorización | Responsable y jurídica | Formato de autorización | **Sí** para el uso con ciudadanos; no para entregar el software |
 | P-03 | Adoptar política (o anexo) y aviso | Deber de informar | Responsable | Política, Aviso | Sí para el uso con ciudadanos |
 | P-04 | Inscribir la base en el RNBD | Obligación de la persona jurídica pública | Distrito | Análisis RNBD | No para la entrega; sí es obligación vigente |

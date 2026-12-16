@@ -110,7 +110,7 @@ No son errores: nunca formaron parte del encargo. Están en la [hoja de ruta](08
 | C-02 | Se necesita un responsable técnico (2 a 4 h al mes) | Sin él nadie atiende incidentes, respaldos ni actualizaciones | Alta | Acuerdo de mantenimiento con horas asignadas | OP | `11_CONTINUIDAD_Y_RESPALDOS.md` §4 (PR #58) |
 | C-03 | La calidad del documento depende de los datos que se escriben y de la plantilla cargada | Documentos con errores si la información es incorrecta | Media | Paso de revisión antes de emitir; capacitación | Usuarios, AF | Flujo de creación por pasos |
 | C-04 | Cada JAL debe adaptar sus plantillas, su código de radicado (`JALC<n>`) y sus datos de contacto | Documentos con datos de otra JAL si no se configura | Media | `configurar-jal.js` y lista de verificación F-01 | AF, RT | `docs/14_CONFIGURACION_INSTITUCIONAL/` |
-| C-05 | Se requiere capacitación de 6 a 8 horas por JAL | Baja adopción sin ella | Media | Plan de capacitación | OP | `14_PLAN_DE_CAPACITACION.md` (PR #58) |
+| C-05 | Se requiere capacitación de 2 a 3 horas por JAL | Baja adopción sin ella | Media | Plan de capacitación | OP | `14_PLAN_DE_CAPACITACION.md` (PR #58) |
 | C-06 | Conocimientos mínimos: usar un navegador, descargar e imprimir un PDF | Personas sin esa base necesitan acompañamiento | Baja | Manual impreso, tutoriales, sesiones cortas | OP | Portal, tutoriales |
 | C-07 | Al cambiar el periodo de ediles deben desactivarse y crearse cuentas | Cuentas de personas que ya no están | Media | Incluir el aplicativo en el acta de empalme | AF | — |
 

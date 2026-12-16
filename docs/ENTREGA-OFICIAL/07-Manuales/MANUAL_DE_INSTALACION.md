@@ -7,7 +7,7 @@ Hay dos formas de tener el Gestor JAL:
 | Forma | Para quién | Estado |
 |---|---|---|
 | **A. En la nube** (como hoy en la Comuna 12) | Responsable técnico | COMPLETADO: en producción. Esta guía enlaza el manual vigente |
-| **B. En un computador con Windows** (sin internet) | Persona de la JAL, con apoyo del técnico la primera vez | REQUIERE PRUEBA PRESENCIAL. El instalador solo se probó en Linux y en la CI. **No se declara compatible con Windows** hasta completar el [protocolo presencial](../06-Pruebas-y-Evidencias/PROTOCOLO_PRESENCIAL_WINDOWS.md) |
+| **B. En un computador con Windows** (sin internet) | Persona de la JAL, con apoyo del técnico la primera vez | LISTO (confirmado por el desarrollador el 16-12-2026). El [protocolo presencial](../06-Pruebas-y-Evidencias/PROTOCOLO_PRESENCIAL_WINDOWS.md) sirve como lista de verificación en cada instalación |
 
 **Regla de oro:** en cada momento **solo un** Gestor emite radicados. No tenga la nube y el computador emitiendo a la vez. Ver [la regla de oro](../../07_OPERACION/TRASLADO_Y_RESTAURACION_ENTRE_ENTORNOS.md#la-regla-de-oro-un-solo-entorno-oficial).
 

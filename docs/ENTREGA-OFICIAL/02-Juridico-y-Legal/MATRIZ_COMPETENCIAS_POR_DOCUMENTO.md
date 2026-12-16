@@ -215,7 +215,7 @@ El archivo `backend/seeders/20260101000002-doc-types.js` crea **10 tipos activos
 | **Firmantes autorizados** | El aplicativo no distingue quién puede firmar cada tipo. Cualquier usuario activo con firma registrada puede emitir | PENDIENTE INSTITUCIONAL (definir por tipo y, si se pide, configurarlo) |
 | **Radicado** | `AAAA-JALC12-SERIE-000000`: único por JAL, consecutivo, se reinicia el 1 de enero, anulación con motivo. Cumple lo técnico del Acuerdo AGN 001 de 2024, art. 4.2.2 a 4.2.7 (verificado el 26-11-2026 en [RADICADOS.md §7](../../14_CONFIGURACION_INSTITUCIONAL/RADICADOS.md#7-qué-pide-la-norma-y-cómo-cumple-el-gestor)). Falta saber si la JAL debe usar la ventanilla única del Distrito (D-2) | PENDIENTE INSTITUCIONAL |
 | **Encabezados** | Unos dicen "MUNICIPIO DE MEDELLÍN", otros "DISTRITO ESPECIAL…", y el de residencia "ALCALDÍA DE MEDELLÍN…". Uso del escudo sin autorización documentada ([Informe de PI §9](INFORME_PROPIEDAD_INTELECTUAL.md#9-símbolos-escudos-y-logos-en-las-plantillas)) | PENDIENTE INSTITUCIONAL |
-| **Datos personales** | Cédula, dirección, teléfono y correo de ciudadanos. Responsable del tratamiento sin definir. Se trata en `03-Proteccion-de-Datos/` | PENDIENTE INSTITUCIONAL |
+| **Datos personales** | Cédula, dirección, teléfono y correo de ciudadanos. Cada JAL responde por sus datos personales (decisión del 16-12-2026). Se trata en `03-Proteccion-de-Datos/` | PENDIENTE INSTITUCIONAL |
 | **Retención** | Sin tabla de retención documental (D-1). Se trata en `04-Gestion-Documental/` | PENDIENTE INSTITUCIONAL |
 | **Prueba en papel** | No se ha impreso un documento de cada tipo en la JAL (V-02) | REQUIERE PRUEBA PRESENCIAL |
 

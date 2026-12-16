@@ -42,7 +42,7 @@ Duración en días hábiles, **[Estimación]**. Las etapas 3–5, 8–10 y 13–
 | 17 | Entrega formal | CI y RI | Validación positiva | [Acta de entrega](formatos/ACTA_DE_ENTREGA.md) y [acta de aceptación](formatos/ACTA_DE_ACEPTACION.md) | 1 | Actas firmadas | Firmas de las partes | Firmar sin haber probado | Actas escaneadas |
 | 18 | Seguimiento y mantenimiento | RT y AF | Entrega | Revisión mensual de consumos por el AF (con la lista de estado de la coordinación, M-13), actualizaciones de versión por el RT, soporte por el canal oficial, encuesta trimestral | Permanente | Informe trimestral | Respaldos verdes, incidentes atendidos | Soporte sin responsable | Registro de soporte |
 
-**Duración total estimada:** de la solicitud a la entrega, **8 a 14 semanas**, de las cuales 4 a 8 son de piloto.
+**Duración total estimada (actualizada el 16-12-2026):** 21 horas de trabajo continuo por JAL en la versión en línea y 19 horas en la instalada, unos 2,5 días hábiles, si la JAL entrega a tiempo su correo, plantillas y datos. El piloto de varias semanas descrito arriba es opcional. Detalle en el [resumen para administrativos](../ENTREGA-OFICIAL/RESUMEN_PARA_ADMINISTRATIVOS.md#6-tiempo-de-implementación-por-jal).
 
 ## Retiro de una JAL
 

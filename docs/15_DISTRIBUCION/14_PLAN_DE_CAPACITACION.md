@@ -22,7 +22,7 @@
 | S5 | Multiplicadores | 45 min | Cómo enseñar a una persona nueva con la guía impresa | Enseñar S2 a un compañero | CI |
 | Refuerzo | Quien lo necesite | 30 min, semanas 2 y 4 del piloto | Dudas reales del uso | — | AF |
 
-**Total por JAL:** ≈ 6 a 8 horas de sesiones, más el acompañamiento del piloto.
+**Total por JAL:** 2 a 3 horas de capacitación por persona (decisión del 16-12-2026; ver el [resumen para administrativos](../ENTREGA-OFICIAL/RESUMEN_PARA_ADMINISTRATIVOS.md)). Las sesiones de esta tabla se reparten entre los roles; nadie las toma todas.
 
 ## 3. Capacitación del responsable técnico
 
