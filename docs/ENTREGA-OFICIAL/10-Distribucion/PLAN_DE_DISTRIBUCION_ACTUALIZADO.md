@@ -65,7 +65,7 @@ En el repositorio **no hay archivo de licencia** (comprobado el 30-11-2026). Sin
 
 1. Traspasar las cuentas de la Comuna 12 a la JAL ([procedimiento](../05-Infraestructura/PROCEDIMIENTO_DE_TRANSFERENCIA.md)).
 2. Resolver titularidad y publicar la licencia (D-02, D-03 del plan maestro).
-3. Designar responsable del tratamiento de datos y decidir la transferencia internacional de datos.
+3. Cada JAL responde por sus datos personales (decisión del 16-12-2026); decidir con cada JAL la transferencia internacional de datos.
 4. Designar la entidad coordinadora (D-05).
 5. Hacer M-12 (dirección del backend por instalación; hoy está fija en `frontend/wrangler.toml`) antes de la segunda instalación en nube, y M-13 (lista de estado) antes de la tercera.
 6. Piloto con 1 o 2 JAL usando el [procedimiento de replicación](PROCEDIMIENTO_DE_REPLICACION.md).

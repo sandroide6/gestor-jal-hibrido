@@ -6,7 +6,7 @@ Corte: 01-12-2026. Esta carpeta es la **fuente vigente** para la entrega. Si un 
 
 | Si usted es… | Lea |
 |---|---|
-| Presidencia o mesa directiva de la JAL, Distrito | [Informe ejecutivo](00-Informe-Ejecutivo/INFORME_EJECUTIVO.md) |
+| Presidencia o mesa directiva de la JAL, Distrito | [Resumen para administrativos](RESUMEN_PARA_ADMINISTRATIVOS.md) (vigente desde el 16-12-2026) e [informe ejecutivo](00-Informe-Ejecutivo/INFORME_EJECUTIVO.md) |
 | Supervisión del contrato | [Informe final de cierre](INFORME_FINAL_DE_CIERRE.md) y [relación de entregables](14-Cierre-del-Proyecto/RELACION_DE_ENTREGABLES.md) |
 | Área jurídica | [02-Juridico-y-Legal](02-Juridico-y-Legal/README.md), [03-Proteccion-de-Datos](03-Proteccion-de-Datos/README.md), [delimitación de responsabilidades](14-Cierre-del-Proyecto/DELIMITACION_DE_RESPONSABILIDADES.md) |
 | Archivo del Distrito | [04-Gestion-Documental](04-Gestion-Documental/README.md) |

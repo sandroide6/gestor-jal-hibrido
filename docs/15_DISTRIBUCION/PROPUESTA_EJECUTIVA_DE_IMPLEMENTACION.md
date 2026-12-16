@@ -55,7 +55,7 @@ Lo creó **Santiago Andrés Echeverri Montoya** para la JAL de la Comuna 12 – 
 
 ## Cómo se implementa
 
-En 18 pasos, de la presentación a la entrega formal, con un piloto acompañado de 4 a 8 semanas. En total, de 8 a 14 semanas por JAL.
+En 7 pasos, de la recepción de los datos a la firma de actas: 21 horas de trabajo continuo en la versión en línea y 19 horas en la versión instalada (unos 2,5 días hábiles). Detalle en el [resumen para administrativos](../ENTREGA-OFICIAL/RESUMEN_PARA_ADMINISTRATIVOS.md#tiempo-de-implementación-por-jal).
 
 | Momento | Qué pasa |
 |---|---|
@@ -77,7 +77,7 @@ En 18 pasos, de la presentación a la entrega formal, con un piloto acompañado 
 | Sus plantillas vigentes y su logo autorizado | La designación del responsable del tratamiento de datos |
 | Una cuenta de Google de la JAL (no de una persona) | El acompañamiento del piloto |
 | Un computador con internet en la sede | — |
-| Tiempo para capacitarse (≈ 6 a 8 horas) | — |
+| Tiempo para capacitarse (2 a 3 horas) | — |
 
 ## Cómo se protege la información
 

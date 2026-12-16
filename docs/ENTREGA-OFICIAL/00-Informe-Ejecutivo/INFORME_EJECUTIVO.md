@@ -14,7 +14,7 @@ El Gestor JAL es un programa en internet que ayuda a la JAL a **hacer sus docume
 | ¿Cuesta? | **No**, mientras se usen los planes gratuitos y ninguna cuenta tenga tarjeta registrada. Los proveedores pueden cambiar sus condiciones |
 | ¿Está entregado? | **Todavía no.** Las cuentas siguen a nombre del desarrollador y faltan firmas, designaciones y pruebas con los usuarios |
 | ¿Se puede llevar a otras JAL? | **Más adelante.** Primero hay que aclarar quién es dueño de los derechos del programa y con qué licencia se comparte |
-| ¿Funciona sin internet en un computador? | Existe un instalador para Windows, pero **no se ha probado en un Windows real**. No se recomienda usarlo hasta probarlo |
+| ¿Funciona sin internet en un computador? | Sí: el instalador para Windows está listo (confirmado el 16-12-2026) y guarda copias cifradas en memoria USB |
 
 ## Lo que debe decidir o hacer la JAL
 

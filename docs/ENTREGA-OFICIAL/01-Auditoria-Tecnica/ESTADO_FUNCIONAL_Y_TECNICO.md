@@ -63,7 +63,7 @@ No se ejecutó: Windows real, impresión en papel, ingreso con Google real, copi
 | Trasladar la JAL (paquete cifrado, origen en solo lectura) | COMPLETADO | Pruebas automáticas y E2E del 27-11 con dos Gestores |
 | Modo sin conexión (PWA) | COMPLETADO | Solo pruebas unitarias. No probado sin red en la sede |
 | Portal público de ayuda y descarga | COMPLETADO CON EVIDENCIA | Compilado y probado (15/15) |
-| Instalador de Windows v2.1.0 | EN PROCESO; REQUIERE PRUEBA PRESENCIAL | Probado solo en Linux. **No se declara compatible con Windows.** [Protocolo presencial](../06-Pruebas-y-Evidencias/PROTOCOLO_PRESENCIAL_WINDOWS.md) |
+| Instalador de Windows v2.1.0 | LISTO | Confirmado por el desarrollador el 16-12-2026. [Protocolo presencial](../06-Pruebas-y-Evidencias/PROTOCOLO_PRESENCIAL_WINDOWS.md) |
 | Firma de código del instalador | PENDIENTE INSTITUCIONAL | Sin firma: Windows muestra aviso. Un certificado tiene costo; decisión de la entidad |
 | Alta de una JAL nueva | COMPLETADO (por script) | `backend/scripts/configurar-jal.js`; no hay pantalla. Ver [procedimiento de réplica](../10-Distribucion/PROCEDIMIENTO_DE_REPLICACION.md) |
 | Accesibilidad | EN PROCESO | Sin violaciones de axe en las pantallas (17-11); falta prueba con lectores de pantalla y con personas mayores |

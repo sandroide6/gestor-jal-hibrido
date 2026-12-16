@@ -30,11 +30,11 @@ Con la misma infraestructura de hoy (Cloudflare Pages, Render, Supabase, Google 
 
 ### 5. ¿Qué necesita cada JAL para adoptarlo?
 
-Una decisión escrita, un administrador funcional y un suplente, sus plantillas vigentes, una cuenta de Google propia de la JAL (no de una persona), un computador con internet en la sede y 6 a 8 horas de capacitación. No necesita dinero ni personal técnico ([formulario F-04](formatos/FORMULARIO_DE_DIAGNOSTICO_INSTITUCIONAL.md)).
+Una decisión escrita, un administrador funcional y un suplente, sus plantillas vigentes, una cuenta de Google propia de la JAL (no de una persona), un computador en la sede (con internet para la versión en línea) y 2 a 3 horas de capacitación. No necesita dinero ni personal técnico ([formulario F-04](formatos/FORMULARIO_DE_DIAGNOSTICO_INSTITUCIONAL.md)).
 
 ### 6. ¿Cómo se realizará la implementación?
 
-Por el [protocolo de 18 etapas](07_PROTOCOLO_DE_INCORPORACION.md), de 8 a 14 semanas por JAL con un piloto acompañado de 4 a 8 semanas, dentro de una [hoja de ruta de 8 fases](08_PLAN_DE_IMPLEMENTACION_Y_CRONOGRAMA.md): diagnóstico, preparación, piloto con 1 o 2 JAL, validación, transferencia, distribución por olas, expansión a otros municipios y sostenibilidad.
+Por el [protocolo de 18 etapas](07_PROTOCOLO_DE_INCORPORACION.md), en unos 2,5 días hábiles de trabajo continuo por JAL (21 h en línea, 19 h local; actualizado el 16-12-2026), dentro de una [hoja de ruta de 8 fases](08_PLAN_DE_IMPLEMENTACION_Y_CRONOGRAMA.md): diagnóstico, preparación, piloto con 1 o 2 JAL, validación, transferencia, distribución por olas, expansión a otros municipios y sostenibilidad.
 
 ### 7. ¿Quién administrará el aplicativo?
 

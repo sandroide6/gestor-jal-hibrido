@@ -20,11 +20,11 @@ Detalle por funcionalidad: [Estado funcional y técnico](01-Auditoria-Tecnica/ES
 |---|---|
 | Funciones principales (ingreso, documentos con radicado, Word y PDF, búsqueda, revisión, reportes, auditoría, usuarios, configuración, copias, traslado) | COMPLETADO; el flujo principal COMPLETADO CON EVIDENCIA |
 | Producción | Responde (verificado el 30-11-2026); sin prueba con sesión real en este cierre |
-| Instalador de Windows v2.1.0 | EN PROCESO; REQUIERE PRUEBA PRESENCIAL. No se declara compatible con Windows |
+| Instalador de Windows v2.1.0 | LISTO (confirmado por el desarrollador el 16-12-2026) |
 | Impresión | REQUIERE PRUEBA PRESENCIAL |
 | Cuentas de servicio | Personales del desarrollador; PENDIENTE INSTITUCIONAL el traspaso |
 | Titularidad y licencia | REQUIERE VALIDACIÓN JURÍDICA |
-| Datos personales | Controles técnicos implementados; responsable del tratamiento sin definir |
+| Datos personales | Controles técnicos implementados; cada JAL responde por sus datos personales (decisión del 16-12-2026) |
 | Competencia para expedir documentos | REQUIERE VALIDACIÓN JURÍDICA; residencia en riesgo alto |
 
 ## 3. Trabajo ejecutado en este cierre
@@ -143,7 +143,6 @@ Detalle y fuentes: [Auditoría de costo cero](11-Limitaciones-y-Costos/AUDITORIA
 | Datos en servidores de EE. UU. sin acuerdo de transmisión firmado | Medio | H-35 |
 | Cambio de condiciones de un plan gratuito | Medio | Escenario C y [plan de continuidad](13-Mantenimiento/PLAN_DE_CONTINUIDAD_OPERATIVA.md) |
 | Un solo administrador sin recuperación desde la pantalla | Medio | H-21 y T-01 |
-| Instalador de Windows sin probar en Windows | Medio para la versión local; nulo para la nube | H-19 |
 | Firma escaneada: un auxiliar puede emitir con la firma de un edil | Medio | PJ-10, G-06 |
 | Dependencia de conocimiento en una sola persona | Medio | Manuales, capacitación y sesión de transferencia |
 
@@ -180,6 +179,6 @@ El proyecto se puede declarar **cerrado y entregado** cuando se cumplan todos es
 | CA-09 | Constancia de borrado de las copias personales del desarrollador | Constancia firmada | PENDIENTE INSTITUCIONAL |
 | CA-10 | Acta de entrega y recepción firmada | Acta | PENDIENTE INSTITUCIONAL |
 
-Criterios para **replicar en otras JAL** (además de los anteriores): licencia publicada por el titular (H-30), responsable del tratamiento y política adoptados (H-33, H-34), tipos sembrados revisados (T-02), Windows probado si se ofrece la versión local (H-19).
+Criterios para **replicar en otras JAL** (además de los anteriores): licencia publicada por el titular (H-30), política de datos adoptada por cada JAL, que responde por sus datos (H-34), tipos sembrados revisados (T-02).
 
 **Conclusión:** el aplicativo está técnicamente preparado y documentado. Hay bloqueos institucionales y jurídicos abiertos, así que **no se declara listo para la entrega formal ni para la réplica** hasta cumplir los criterios CA-02 a CA-10.
