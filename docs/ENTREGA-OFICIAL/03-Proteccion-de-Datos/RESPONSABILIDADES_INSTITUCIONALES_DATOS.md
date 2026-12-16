@@ -2,6 +2,7 @@
 
 > **BORRADOR — sujeto a aprobación de ______________________________** (área jurídica del Distrito de Medellín).
 > Versión 1.0 · 30-11-2026 · **Este documento no designa a nadie.** Analiza escenarios para que la entidad decida (decisión DJ-05 de [Decisiones jurídicas pendientes](../../10_LEGAL_Y_LICENCIAS/DECISIONES_JURIDICAS_PENDIENTES.md)).
+> **Decisión del 16-12-2026:** cada JAL responde por sus datos personales. Donde este documento diga que el responsable del tratamiento está sin definir, o proponga al Distrito, vale esta decisión. Ver el [resumen para administrativos](../RESUMEN_PARA_ADMINISTRATIVOS.md).
 
 ## 1. Definiciones (Ley 1581 de 2012, art. 3)
 
