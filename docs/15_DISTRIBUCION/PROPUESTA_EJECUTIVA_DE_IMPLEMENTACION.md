@@ -55,7 +55,7 @@ Lo creó **Santiago Andrés Echeverri Montoya** para la JAL de la Comuna 12 – 
 
 ## Cómo se implementa
 
-En 7 pasos, de la recepción de los datos a la firma de actas: 21 horas de trabajo continuo en la versión en línea y 19 horas en la versión instalada (unos 2,5 días hábiles). Detalle en el [resumen para administrativos](../ENTREGA-OFICIAL/RESUMEN_PARA_ADMINISTRATIVOS.md#tiempo-de-implementación-por-jal).
+En 7 pasos, de la recepción de los datos a la firma de actas: 21 horas de trabajo continuo en la versión en línea y 19 horas en la versión instalada (unos 2,5 días hábiles). Detalle en el [resumen para administrativos](../ENTREGA-OFICIAL/RESUMEN_PARA_ADMINISTRATIVOS.md#6-tiempo-de-implementación-por-jal).
 
 | Momento | Qué pasa |
 |---|---|
